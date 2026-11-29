@@ -1,0 +1,9 @@
+# Resolve remaining dependency vulnerabilities
+## Current state
+The critical-fix branch is clean. GitHub's 137 default-branch alerts span the frontend lockfile, API-recon runtime lockfile, and `github.com/klauspost/compress` in `go.mod`. Local npm audits currently report 20 vulnerable frontend packages and 10 vulnerable recon-runtime packages. Earlier critical fixes are already on this branch but not merged to the default branch.
+## Dependency changes
+Apply compatible npm audit fixes to the frontend without `--force`, reviewing the resulting package and lockfile changes. Upgrade `github.com/klauspost/compress` from 1.18.6 to the published patched 1.18.7 release without broad Go dependency upgrades.
+Upgrade the isolated API-recon runtime from Puppeteer 23 to patched 25.19.0. Puppeteer 25 requires Node >=22.12.0, supported by the project's Docker Node 22.23.4 and the local Node runtime. Declare that minimum in the runtime package and replace the obsolete `headless: 'new'` launch value with the supported boolean form. Verify the CommonJS loading and browser APIs used by the script; adapt only APIs actually affected by the upgrade.
+## Validation and boundaries
+Audit both npm lockfiles after updates and confirm every GitHub-alert package is outside its vulnerable range. Run Go build/vet and dependency tests for compress plus frontend type-check/static-build gates. Check recon scripts for syntax and smoke-test the installed Puppeteer against an offline page using the local system browser; no target reconnaissance or changes to permissions, authentication, or scope policies.
+Re-read all changed files and inspect diffs. The existing PostgreSQL/Python/Windows-specific Go failures, unavailable race-test prerequisites, and existing Biome findings are not to be hidden by removing or weakening tests. Leave changes uncommitted and unpushed unless requested.
