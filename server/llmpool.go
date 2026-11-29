@@ -173,6 +173,7 @@ func (s *Server) RepairLLMProfiles(ctx context.Context) {
 		return
 	}
 	profs, err := s.m.pg.ListProfiles()
+	s.seedProfileFromEnv() // hive-providers: .env bootstrap
 	if err != nil {
 		log.Printf("[llmpool] boot repair: list profiles: %v", err)
 		return

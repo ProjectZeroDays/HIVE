@@ -1,0 +1,9 @@
+# hive-providers: ephemeral Cloudflare quick tunnel (no account, no DNS).
+# The public hostname is printed by: docker compose logs -f cloudflared
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --url http://hive:8080
+    depends_on:
+      - hive
+    restart: unless-stopped
