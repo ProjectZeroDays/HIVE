@@ -1,0 +1,14 @@
+# hive-providers: Tor hidden service for the web UI.
+# Read the .onion with: docker compose exec tor cat /var/lib/tor/hive/hostname
+services:
+  tor:
+    image: instrumentisto/tor:latest
+    volumes:
+      - ./deploy/access/torrc:/etc/tor/torrc:ro
+      - tor-keys:/var/lib/tor
+    depends_on:
+      - hive
+    restart: unless-stopped
+
+volumes:
+  tor-keys:

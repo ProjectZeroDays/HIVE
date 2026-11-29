@@ -31,6 +31,7 @@ import type { LLMPoolMember, LLMPoolStatus, LLMProfile, LLMRetryOverride } from 
 import { cn } from "@/lib/utils";
 
 import { ProfileRetryFields, RetryPolicyPanel, ZERO_OVERRIDE } from "./_components/retry";
+import { ProviderPresets, type ProviderPreset } from "./_components/presets"; // hive-providers
 
 // The thinking switch (thinking.type) and the thinking effort (reasoning_effort) are two [independent] fields,
 // each set on its own — some APIs have no thinking field and activate thinking via the effort parameter alone, hence the decoupling.
@@ -376,6 +377,18 @@ function ProfileSheet({
   }, [open, profile]);
 
   const profileId = profile ? Number(profile.id) : undefined;
+  // hive-providers: prefill from a preset. Free-only presets already carry the
+  // ":free" route, so the saved model cannot land on a paid variant.
+  function applyPreset(p: ProviderPreset) {
+    setName(p.name);
+    setFormat(p.format as ProfileFormat);
+    setModel(p.model);
+    setBaseUrl(p.baseUrl);
+    setProxy("");
+    setModels([]);
+    setModelsOpen(false);
+  }
+
 
   async function loadModels() {
     if (loadingModels) return;
@@ -502,6 +515,9 @@ function ProfileSheet({
         </SheetHeader>
 
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4">
+          {/* hive-providers */}
+          <ProviderPresets onPick={applyPreset} />
+
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-2">
               <Label htmlFor="p-name">Name</Label>

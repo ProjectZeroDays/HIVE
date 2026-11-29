@@ -1,0 +1,23 @@
+# hive-providers: dnscrypt-proxy resolver for outbound lookups.
+networks:
+  access:
+    ipam:
+      config:
+        - subnet: 172.31.240.0/24
+
+services:
+  dnscrypt:
+    image: klutchell/dnscrypt-proxy:latest
+    volumes:
+      - ./deploy/access/dnscrypt-proxy.toml:/config/dnscrypt-proxy.toml:ro
+    networks:
+      access:
+        ipv4_address: 172.31.240.53
+    restart: unless-stopped
+
+  hive:
+    dns:
+      - 172.31.240.53
+    networks:
+      - default
+      - access
