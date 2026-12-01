@@ -23,11 +23,11 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/Autumn-27/norma/llm"
+	"github.com/Autumn-27/norma/skill"
 	"github.com/ProjectZeroDays/edg-hive/agent"
 	"github.com/ProjectZeroDays/edg-hive/db"
 	"github.com/ProjectZeroDays/edg-hive/notify"
-	"github.com/Autumn-27/norma/llm"
-	"github.com/Autumn-27/norma/skill"
 )
 
 // validSkillName checks the agentskills.io name constraints, widened so a skill can
@@ -136,28 +136,6 @@ func (s *Server) pgDeleteTask(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		writeErr(w, http.StatusBadRequest, "invalid task id")
 		return
-	}
-	var agentIDs []int64
-	if body.Visibility != nil {
-		agentIDs = make([]int64, 0, len(body.Visibility))
-		for _, value := range body.Visibility {
-			id, err := strconv.ParseInt(value, 10, 64)
-			if err != nil || id <= 0 {
-				writeErr(w, 400, "invalid visibility agent ID")
-				return
-			}
-			agentIDs = append(agentIDs, id)
-		}
-	}
-	if body.MCPs == nil && s.m != nil && s.m.pg != nil {
-		mcps, err := s.m.pg.ListMCP()
-		if err != nil {
-			writeErr(w, 500, err.Error())
-			return
-		}
-		for _, m := range mcps {
-			body.MCPs = append(body.MCPs, m.Name)
-		}
 	}
 	var opts DeleteTaskOptions
 	if err := decode(r, &opts); err != nil && err != io.EOF {
@@ -275,23 +253,6 @@ func (s *Server) pgCreateAgent(w http.ResponseWriter, r *http.Request) {
 	if err := decode(r, &req); err != nil {
 		writeErr(w, 400, err.Error())
 		return
-	}
-	m := body.MCPServer
-	m.Enabled = true
-	if body.Enabled != nil {
-		m.Enabled = *body.Enabled
-	} else if m.ID != 0 {
-		all, err := pg.ListMCP()
-		if err != nil {
-			writeErr(w, 500, err.Error())
-			return
-		}
-		for _, existing := range all {
-			if existing.ID == m.ID {
-				m.Enabled = existing.Enabled
-				break
-			}
-		}
 	}
 	req.Key, req.Name = strings.TrimSpace(req.Key), strings.TrimSpace(req.Name)
 	if !reAgentKey.MatchString(req.Key) {
@@ -1009,6 +970,23 @@ func (s *Server) pgSaveMCP(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 400, err.Error())
 		return
 	}
+	m := body.MCPServer
+	m.Enabled = true
+	if body.Enabled != nil {
+		m.Enabled = *body.Enabled
+	} else if m.ID != 0 {
+		all, err := pg.ListMCP()
+		if err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+		for _, existing := range all {
+			if existing.ID == m.ID {
+				m.Enabled = existing.Enabled
+				break
+			}
+		}
+	}
 	isNew := m.ID == 0
 	if err := unmaskMCPEnv(pg, &m); err != nil {
 		writeErr(w, 400, err.Error())
@@ -1237,6 +1215,29 @@ func (s *Server) fsCreateSkill(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 400, "description is required")
 		return
 	}
+	var agentIDs []int64
+	if body.Visibility != nil {
+		agentIDs = make([]int64, 0, len(body.Visibility))
+		for _, value := range body.Visibility {
+			id, err := strconv.ParseInt(value, 10, 64)
+			if err != nil || id <= 0 {
+				writeErr(w, 400, "invalid visibility agent ID")
+				return
+			}
+			agentIDs = append(agentIDs, id)
+		}
+	}
+	if body.MCPs == nil && s.m != nil && s.m.pg != nil {
+		mcps, err := s.m.pg.ListMCP()
+		if err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+		for _, m := range mcps {
+			body.MCPs = append(body.MCPs, m.Name)
+		}
+	}
+
 	skillPath := filepath.Join(s.skillDir, body.Name)
 	if _, err := os.Stat(skillPath); err == nil {
 		writeErr(w, 409, "skill already exists")
