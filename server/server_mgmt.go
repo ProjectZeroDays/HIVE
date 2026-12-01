@@ -137,6 +137,28 @@ func (s *Server) pgDeleteTask(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, "invalid task id")
 		return
 	}
+	var agentIDs []int64
+	if body.Visibility != nil {
+		agentIDs = make([]int64, 0, len(body.Visibility))
+		for _, value := range body.Visibility {
+			id, err := strconv.ParseInt(value, 10, 64)
+			if err != nil || id <= 0 {
+				writeErr(w, 400, "invalid visibility agent ID")
+				return
+			}
+			agentIDs = append(agentIDs, id)
+		}
+	}
+	if body.MCPs == nil && s.m != nil && s.m.pg != nil {
+		mcps, err := s.m.pg.ListMCP()
+		if err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+		for _, m := range mcps {
+			body.MCPs = append(body.MCPs, m.Name)
+		}
+	}
 	var opts DeleteTaskOptions
 	if err := decode(r, &opts); err != nil && err != io.EOF {
 		writeErr(w, 400, "invalid JSON: "+err.Error())
@@ -253,6 +275,23 @@ func (s *Server) pgCreateAgent(w http.ResponseWriter, r *http.Request) {
 	if err := decode(r, &req); err != nil {
 		writeErr(w, 400, err.Error())
 		return
+	}
+	m := body.MCPServer
+	m.Enabled = true
+	if body.Enabled != nil {
+		m.Enabled = *body.Enabled
+	} else if m.ID != 0 {
+		all, err := pg.ListMCP()
+		if err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+		for _, existing := range all {
+			if existing.ID == m.ID {
+				m.Enabled = existing.Enabled
+				break
+			}
+		}
 	}
 	req.Key, req.Name = strings.TrimSpace(req.Key), strings.TrimSpace(req.Name)
 	if !reAgentKey.MatchString(req.Key) {
@@ -962,8 +1001,11 @@ func (s *Server) pgSaveMCP(w http.ResponseWriter, r *http.Request) {
 	if pg == nil {
 		return
 	}
-	var m db.MCPServer
-	if err := decode(r, &m); err != nil {
+	var body struct {
+		db.MCPServer
+		Enabled *bool `json:"enabled"`
+	}
+	if err := decode(r, &body); err != nil {
 		writeErr(w, 400, err.Error())
 		return
 	}
@@ -1180,6 +1222,7 @@ func (s *Server) fsCreateSkill(w http.ResponseWriter, r *http.Request) {
 		License       string   `json:"license"`       // optional
 		Compatibility string   `json:"compatibility"` // optional
 		MCPs          []string `json:"mcps"`          // optional; MCP servers this skill unlocks
+		Visibility    []string `json:"visibility"`    // omitted selects all agents; [] selects none
 		Instructions  string   `json:"instructions"`  // optional; scaffolded if empty
 	}
 	if err := decode(r, &body); err != nil {
@@ -1246,6 +1289,13 @@ func (s *Server) fsCreateSkill(w http.ResponseWriter, r *http.Request) {
 		_ = os.RemoveAll(skillPath)
 		writeErr(w, 400, "generated SKILL.md does not round-trip through the skill parser: "+err.Error())
 		return
+	}
+	if s.m != nil && s.m.pg != nil {
+		if err := s.m.pg.SetSkillAgents(body.Name, agentIDs); err != nil {
+			_ = os.RemoveAll(skillPath)
+			writeErr(w, 500, err.Error())
+			return
+		}
 	}
 	writeJSON(w, 201, map[string]any{"name": body.Name})
 }

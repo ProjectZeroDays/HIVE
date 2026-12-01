@@ -117,6 +117,33 @@ func scanProfile(sc interface{ Scan(...any) error }, into *string, p *LLMProfile
 	return err
 }
 
+// SetSkillAgents applies initial visibility atomically. nil selects all current
+// agents; an explicit empty list selects none.
+func (d *DB) SetSkillAgents(skillName string, agentIDs []int64) error {
+	tx, err := d.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if _, err := tx.Exec(`DELETE FROM agent_skill_visibility WHERE skill_name=$1`, skillName); err != nil {
+		return err
+	}
+	if agentIDs == nil {
+		if _, err := tx.Exec(`INSERT INTO agent_skill_visibility(agent_id,skill_name,enabled)
+SELECT id,$1,true FROM agents`, skillName); err != nil {
+			return err
+		}
+	} else {
+		for _, id := range agentIDs {
+			if _, err := tx.Exec(`INSERT INTO agent_skill_visibility(agent_id,skill_name,enabled)
+VALUES ($1,$2,true) ON CONFLICT DO NOTHING`, id, skillName); err != nil {
+				return err
+			}
+		}
+	}
+	return tx.Commit()
+}
+
 func (d *DB) ListProfiles() ([]*LLMProfile, error) {
 	rows, err := d.Query(`SELECT ` + profileCols + ` FROM llm_profiles ORDER BY id`)
 	if err != nil {
@@ -1000,10 +1027,22 @@ func (d *DB) SaveMCP(m *MCPServer) (int64, error) {
 		timeout = 120
 	}
 	if m.ID == 0 {
+		tx, err := d.Begin()
+		if err != nil {
+			return 0, err
+		}
+		defer tx.Rollback()
 		var id int64
-		err := d.QueryRow(`INSERT INTO mcp_servers(name,transport,command,args,env,url,enabled,insecure,timeout_seconds) VALUES ($1,$2,NULLIF($3,''),$4,$5,NULLIF($6,''),$7,$8,$9) RETURNING id`,
+		err = tx.QueryRow(`INSERT INTO mcp_servers(name,transport,command,args,env,url,enabled,insecure,timeout_seconds) VALUES ($1,$2,NULLIF($3,''),$4,$5,NULLIF($6,''),$7,$8,$9) RETURNING id`,
 			m.Name, m.Transport, m.Command, args, env, m.URL, m.Enabled, m.Insecure, timeout).Scan(&id)
-		return id, err
+		if err != nil {
+			return 0, err
+		}
+		if _, err := tx.Exec(`INSERT INTO agent_visibility(agent_id,resource_kind,resource_id,enabled)
+SELECT id,'mcp',$1,true FROM agents`, id); err != nil {
+			return 0, err
+		}
+		return id, tx.Commit()
 	}
 	_, err = d.Exec(`UPDATE mcp_servers SET name=$1,transport=$2,command=NULLIF($3,''),args=$4,env=$5,url=NULLIF($6,''),enabled=$7,insecure=$8,timeout_seconds=$9 WHERE id=$10`,
 		m.Name, m.Transport, m.Command, args, env, m.URL, m.Enabled, m.Insecure, timeout, m.ID)
@@ -1070,7 +1109,7 @@ func (d *DB) SetAgentSkillVisibility(agentID int64, names []string) error {
 		return err
 	}
 	defer tx.Rollback()
-	if _, err := tx.Exec(`DELETE FROM agent_skill_visibility WHERE agent_id=$1`, agentID); err != nil {
+	if _, err := tx.Exec(`UPDATE agent_skill_visibility SET enabled=false WHERE agent_id=$1`, agentID); err != nil {
 		return err
 	}
 	for _, name := range names {
@@ -1084,12 +1123,8 @@ ON CONFLICT (agent_id,skill_name) DO UPDATE SET enabled=true`, agentID, name); e
 
 // ToggleSkillVisibility sets one (agent, skill_name) visibility on/off.
 func (d *DB) ToggleSkillVisibility(agentID int64, skillName string, on bool) error {
-	if on {
-		_, err := d.Exec(`INSERT INTO agent_skill_visibility(agent_id,skill_name,enabled) VALUES ($1,$2,true)
-ON CONFLICT (agent_id,skill_name) DO UPDATE SET enabled=true`, agentID, skillName)
-		return err
-	}
-	_, err := d.Exec(`DELETE FROM agent_skill_visibility WHERE agent_id=$1 AND skill_name=$2`, agentID, skillName)
+	_, err := d.Exec(`INSERT INTO agent_skill_visibility(agent_id,skill_name,enabled) VALUES ($1,$2,$3)
+ON CONFLICT (agent_id,skill_name) DO UPDATE SET enabled=EXCLUDED.enabled`, agentID, skillName, on)
 	return err
 }
 
