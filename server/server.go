@@ -811,6 +811,12 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/campaigns/{id}/tasks", s.addCampaignTask)
 	mux.HandleFunc("GET /api/campaigns/{id}/stats", s.getCampaignStats)
 
+	// invites (admin-signed, single-use, 24-hour expiry)
+	mux.HandleFunc("GET /api/invites", s.listInvites)
+	mux.HandleFunc("POST /api/invites", s.createInvite)
+	mux.HandleFunc("POST /api/invites/accept", s.acceptInvite)
+	mux.HandleFunc("DELETE /api/invites/{id}", s.revokeInvite)
+
 	mux.HandleFunc("GET /api/exploration/frontier", s.frontier)
 	mux.HandleFunc("GET /api/exploration/findings", s.findings)
 	mux.HandleFunc("GET /api/exploration/findings/groups", s.findingGroups)
