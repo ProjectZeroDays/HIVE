@@ -25,12 +25,8 @@ import (
 // -ldflags "-X main.version=<tag>". Defaults to "dev" for local builds.
 var version = "dev"
 
-const banner = `
-`
-
-// printBanner writes the startup banner + version/runtime info to stdout.
+// printBanner writes the startup description and version/runtime info to stdout.
 func printBanner(addr string) {
-	fmt.Print(banner)
 	fmt.Println("  AI autonomous penetration testing system")
 	fmt.Printf("  version %s  ·  %s/%s  ·  %s  ·  listening on %s\n\n",
 		version, runtime.GOOS, runtime.GOARCH, runtime.Version(), addr)

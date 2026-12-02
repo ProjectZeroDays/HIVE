@@ -23,11 +23,11 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/Autumn-27/norma/llm"
+	"github.com/Autumn-27/norma/skill"
 	"github.com/ProjectZeroDays/edg-hive/agent"
 	"github.com/ProjectZeroDays/edg-hive/db"
 	"github.com/ProjectZeroDays/edg-hive/notify"
-	"github.com/Autumn-27/norma/llm"
-	"github.com/Autumn-27/norma/skill"
 )
 
 // validSkillName checks the agentskills.io name constraints, widened so a skill can
@@ -962,10 +962,30 @@ func (s *Server) pgSaveMCP(w http.ResponseWriter, r *http.Request) {
 	if pg == nil {
 		return
 	}
-	var m db.MCPServer
-	if err := decode(r, &m); err != nil {
+	var body struct {
+		db.MCPServer
+		Enabled *bool `json:"enabled"`
+	}
+	if err := decode(r, &body); err != nil {
 		writeErr(w, 400, err.Error())
 		return
+	}
+	m := body.MCPServer
+	m.Enabled = true
+	if body.Enabled != nil {
+		m.Enabled = *body.Enabled
+	} else if m.ID != 0 {
+		all, err := pg.ListMCP()
+		if err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+		for _, existing := range all {
+			if existing.ID == m.ID {
+				m.Enabled = existing.Enabled
+				break
+			}
+		}
 	}
 	isNew := m.ID == 0
 	if err := unmaskMCPEnv(pg, &m); err != nil {
@@ -1180,6 +1200,7 @@ func (s *Server) fsCreateSkill(w http.ResponseWriter, r *http.Request) {
 		License       string   `json:"license"`       // optional
 		Compatibility string   `json:"compatibility"` // optional
 		MCPs          []string `json:"mcps"`          // optional; MCP servers this skill unlocks
+		Visibility    []string `json:"visibility"`    // omitted selects all agents; [] selects none
 		Instructions  string   `json:"instructions"`  // optional; scaffolded if empty
 	}
 	if err := decode(r, &body); err != nil {
@@ -1194,6 +1215,29 @@ func (s *Server) fsCreateSkill(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 400, "description is required")
 		return
 	}
+	var agentIDs []int64
+	if body.Visibility != nil {
+		agentIDs = make([]int64, 0, len(body.Visibility))
+		for _, value := range body.Visibility {
+			id, err := strconv.ParseInt(value, 10, 64)
+			if err != nil || id <= 0 {
+				writeErr(w, 400, "invalid visibility agent ID")
+				return
+			}
+			agentIDs = append(agentIDs, id)
+		}
+	}
+	if body.MCPs == nil && s.m != nil && s.m.pg != nil {
+		mcps, err := s.m.pg.ListMCP()
+		if err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+		for _, m := range mcps {
+			body.MCPs = append(body.MCPs, m.Name)
+		}
+	}
+
 	skillPath := filepath.Join(s.skillDir, body.Name)
 	if _, err := os.Stat(skillPath); err == nil {
 		writeErr(w, 409, "skill already exists")
@@ -1246,6 +1290,13 @@ func (s *Server) fsCreateSkill(w http.ResponseWriter, r *http.Request) {
 		_ = os.RemoveAll(skillPath)
 		writeErr(w, 400, "generated SKILL.md does not round-trip through the skill parser: "+err.Error())
 		return
+	}
+	if s.m != nil && s.m.pg != nil {
+		if err := s.m.pg.SetSkillAgents(body.Name, agentIDs); err != nil {
+			_ = os.RemoveAll(skillPath)
+			writeErr(w, 500, err.Error())
+			return
+		}
 	}
 	writeJSON(w, 201, map[string]any{"name": body.Name})
 }

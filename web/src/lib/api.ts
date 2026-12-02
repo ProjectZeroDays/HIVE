@@ -1164,6 +1164,7 @@ export const api = {
     license?: string;
     compatibility?: string;
     mcps?: string[];
+    visibility?: string[];
     instructions?: string;
   }) => post<{ name: string }>("/skills", s),
   // uploadSkill installs a skill from a .zip (multipart). Surfaces the backend

@@ -320,9 +320,13 @@ export default function SkillsPage() {
   const [newLicense, setNewLicense] = React.useState("");
   const [newCompat, setNewCompat] = React.useState("");
   const [newInst, setNewInst] = React.useState("");
-  const [newMcps, setNewMcps] = React.useState<string[]>([]);
-  const [newVisibility, setNewVisibility] = React.useState<string[]>([]);
+  // null means untouched: select all options, including ones loaded after opening.
+  // [] is an explicit "select none" and must not fall back to the defaults.
+  const [newMcpSelection, setNewMcps] = React.useState<string[] | null>(null);
+  const [newVisibilitySelection, setNewVisibility] = React.useState<string[] | null>(null);
   const [mcpOptions, setMcpOptions] = React.useState<MCPServer[]>([]);
+  const newMcps = newMcpSelection ?? mcpOptions.map((m) => m.name);
+  const newVisibility = newVisibilitySelection ?? agents.map((a) => a.id);
   const [creatingSkill, setCreatingSkill] = React.useState(false);
   const [uploading, setUploading] = React.useState(false);
   const uploadRef = React.useRef<HTMLInputElement>(null);
@@ -574,15 +578,14 @@ export default function SkillsPage() {
         name, description: newDesc.trim(),
         license: newLicense.trim() || undefined,
         compatibility: newCompat.trim() || undefined,
-        mcps: newMcps.length ? newMcps : undefined,
+        mcps: newMcps,
+        visibility: newVisibility,
         instructions: newInst.trim() || undefined,
       });
-      // apply initial visibility (fire-and-forget per agent; best-effort)
-      await Promise.all(newVisibility.map((id) => api.toggleSkillVisibility(id, name, true)));
       toast.success("Skill created");
       setNewOpen(false);
       setNewName(""); setNewDesc(""); setNewLicense(""); setNewCompat(""); setNewInst("");
-      setNewMcps([]); setNewVisibility([]);
+      setNewMcps(null); setNewVisibility(null);
       load();
     } catch (e) {
       toast.error("Create failed: " + (e as Error).message);
@@ -1083,7 +1086,7 @@ export default function SkillsPage() {
                       <Checkbox
                         checked={newMcps.includes(m.name)}
                         onCheckedChange={(on) =>
-                          setNewMcps((cur) => on ? [...cur, m.name] : cur.filter((n) => n !== m.name))
+                          setNewMcps(on ? [...newMcps, m.name] : newMcps.filter((n) => n !== m.name))
                         }
                       />
                       {m.name}
@@ -1105,7 +1108,7 @@ export default function SkillsPage() {
                       <Checkbox
                         checked={newVisibility.includes(a.id)}
                         onCheckedChange={(on) =>
-                          setNewVisibility((cur) => on ? [...cur, a.id] : cur.filter((id) => id !== a.id))
+                          setNewVisibility(on ? [...newVisibility, a.id] : newVisibility.filter((id) => id !== a.id))
                         }
                       />
                       {a.name}
