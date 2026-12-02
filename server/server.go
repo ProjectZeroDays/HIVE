@@ -20,6 +20,9 @@ import (
 	"sync"
 	"time"
 
+	"github.com/Autumn-27/norma/llm"
+	actool "github.com/Autumn-27/norma/tool"
+	"github.com/Autumn-27/norma/transcript"
 	"github.com/ProjectZeroDays/edg-hive/agent"
 	"github.com/ProjectZeroDays/edg-hive/db"
 	"github.com/ProjectZeroDays/edg-hive/intercept"
@@ -27,9 +30,6 @@ import (
 	"github.com/ProjectZeroDays/edg-hive/llmrec"
 	"github.com/ProjectZeroDays/edg-hive/report"
 	"github.com/ProjectZeroDays/edg-hive/traffic"
-	"github.com/Autumn-27/norma/llm"
-	actool "github.com/Autumn-27/norma/tool"
-	"github.com/Autumn-27/norma/transcript"
 )
 
 // BuildVersion is the backend application version, injected from cmd/hive at
@@ -166,8 +166,8 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 		triggerActive: map[string]int{}, triggerCfg: map[string]triggerBehavior{},
 		profChatAgents: map[int64]*agent.ChatAgent{},
 		provByProfile:  map[int64]*provEntry{}, llmHealth: newLLMHealthRegistry(m.pg),
-		llmCatalogs:    llmpool.NewCatalogs(nil),
-		taskAgents: map[string]*taskAgentBundle{}, archiveWake: make(chan struct{}, 1),
+		llmCatalogs: llmpool.NewCatalogs(nil),
+		taskAgents:  map[string]*taskAgentBundle{}, archiveWake: make(chan struct{}, 1),
 		loginLimit: newLoginLimiter(time.Now)}
 	for _, o := range opts {
 		o(s)
@@ -247,6 +247,9 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 		s.seedOrchestrationTools()   // seed P2 cross-task orchestration tools into the tools table (bindable per agent)
 		if err := s.seedFindingRetester(); err != nil {
 			log.Printf("[retester] seed: %v", err)
+		}
+		if err := s.seedSkillMCPDefaults(); err != nil {
+			log.Printf("[skills/mcp] first-run defaults: %v", err)
 		}
 		go s.evidenceStore().RunGC(s.ctx)
 		s.seedPythonInterpreter()     // custom script tool: detect the python interpreter at boot and store it (only when empty)
@@ -790,6 +793,36 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("DELETE /api/companies/{id}", s.deleteCompany)
 	mux.HandleFunc("POST /api/companies/{id}/scope", s.addCompanyScope)
 	mux.HandleFunc("POST /api/companies/reattribute", s.reattribute)
+
+	// teams & campaigns (collaborative engagements)
+	mux.HandleFunc("GET /api/teams", s.listTeams)
+	mux.HandleFunc("POST /api/teams", s.createTeam)
+	mux.HandleFunc("GET /api/teams/{id}", s.getTeam)
+	mux.HandleFunc("PATCH /api/teams/{id}", s.updateTeam)
+	mux.HandleFunc("DELETE /api/teams/{id}", s.deleteTeam)
+	mux.HandleFunc("GET /api/campaigns", s.listCampaigns)
+	mux.HandleFunc("POST /api/campaigns", s.createCampaign)
+	mux.HandleFunc("GET /api/campaigns/{id}", s.getCampaign)
+	mux.HandleFunc("PATCH /api/campaigns/{id}", s.updateCampaign)
+	mux.HandleFunc("DELETE /api/campaigns/{id}", s.deleteCampaign)
+	mux.HandleFunc("GET /api/campaigns/{id}/members", s.listCampaignMembers)
+	mux.HandleFunc("POST /api/campaigns/{id}/members", s.addCampaignMember)
+	mux.HandleFunc("GET /api/campaigns/{id}/tasks", s.listCampaignTasks)
+	mux.HandleFunc("POST /api/campaigns/{id}/tasks", s.addCampaignTask)
+	mux.HandleFunc("GET /api/campaigns/{id}/stats", s.getCampaignStats)
+
+	// invites (admin-signed, single-use, 24-hour expiry)
+	mux.HandleFunc("GET /api/invites", s.listInvites)
+	mux.HandleFunc("POST /api/invites", s.createInvite)
+	mux.HandleFunc("POST /api/invites/accept", s.acceptInvite)
+	mux.HandleFunc("DELETE /api/invites/{id}", s.revokeInvite)
+
+	// messaging channels (iMessage, Telegram, Signal, Discord)
+	mux.HandleFunc("GET /api/messaging/channels", s.listMessagingChannels)
+	mux.HandleFunc("POST /api/messaging/channels", s.createMessagingChannel)
+	mux.HandleFunc("DELETE /api/messaging/channels/{id}", s.deleteMessagingChannel)
+	mux.HandleFunc("POST /api/messaging/test", s.testMessagingChannel)
+	mux.HandleFunc("POST /api/messaging/command", s.receiveMessagingCommand)
 
 	mux.HandleFunc("GET /api/exploration/frontier", s.frontier)
 	mux.HandleFunc("GET /api/exploration/findings", s.findings)
@@ -1615,12 +1648,12 @@ type createTaskReq struct {
 	CategoryID           *int64   `json:"category_id,omitempty"`
 	Description          string   `json:"description"`
 	Goal                 string   `json:"goal"`
-	LLMProfileID         *int64   `json:"llm_profile_id,omitempty"`    // the LLM profile to run this task on; omitted/null = use the active profile
-	LLMProfileIDs        []int64  `json:"llm_profile_ids,omitempty"`   // ordered task-level profile chain; the first entry takes effect initially
-	SourceTaskIDs        []string `json:"source_task_ids,omitempty"`   // direct, read-only inherited source tasks
-	CompanyIDs           []int64  `json:"company_ids,omitempty"`       // links the company scope and snapshots its current assets; does not copy assets or force intent generation
+	LLMProfileID         *int64   `json:"llm_profile_id,omitempty"`  // the LLM profile to run this task on; omitted/null = use the active profile
+	LLMProfileIDs        []int64  `json:"llm_profile_ids,omitempty"` // ordered task-level profile chain; the first entry takes effect initially
+	SourceTaskIDs        []string `json:"source_task_ids,omitempty"` // direct, read-only inherited source tasks
+	CompanyIDs           []int64  `json:"company_ids,omitempty"`     // links the company scope and snapshots its current assets; does not copy assets or force intent generation
 	TimeoutSeconds       int      `json:"timeout_seconds"`
-	LLMRotate            *bool    `json:"llm_rotate"`             // task-level timeout (seconds); 0/omitted = no limit
+	LLMRotate            *bool    `json:"llm_rotate"`                  // task-level timeout (seconds); 0/omitted = no limit
 	PlanHeartbeatSeconds int      `json:"plan_heartbeat_seconds"`      // planner heartbeat interval (seconds); 0/omitted = default 600 (10min); floor = default = 600, lower values are raised to 600
 	PlanQuietMode        *bool    `json:"plan_quiet_mode,omitempty"`   // planner quiet-mode switch (#86); omitted = default on; false = edge rounds always plan
 	TargetGate           *bool    `json:"target_gate,omitempty"`       // approval gate for asset targets, opt-in; omitted/null = off

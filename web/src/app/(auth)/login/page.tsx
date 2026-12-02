@@ -104,9 +104,10 @@ export default function LoginPage() {
           <div className="space-y-8">
             <div className="space-y-3 text-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/cia2.png" alt="Hive" width={72} height={72} className="mx-auto rounded-full" />
+              <img src="/cia2.png" alt="Hive" width={144} height={144} className="mx-auto rounded-full" />
               <h2 className="text-2xl font-medium tracking-tight">Sign in</h2>
-              <p className="text-sm text-muted-foreground">Welcome back — enter your password to continue using Hive</p>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/hive-wordmark.png" alt="Hive" width={200} className="mx-auto" />
             </div>
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">

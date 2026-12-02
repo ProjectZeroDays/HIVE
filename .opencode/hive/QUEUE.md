@@ -6,7 +6,7 @@
 04 | pending | permissions and notifications
 05 | pending | status bar
 06 | pending | settings and server connections
-07 | pending | extensibility install surface
+07 | active | extensibility install surface
 08 | pending | skill format validation
 09 | pending | arsenal upload and archive import
 10 | pending | remote access and mobile persistence

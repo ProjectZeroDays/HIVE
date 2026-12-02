@@ -2,6 +2,10 @@ package db
 
 import "database/sql"
 
+// SkillMCPDefaultsSetting tracks fresh-install initialization after all agents
+// and filesystem skills are available. Existing installations are preserved.
+const SkillMCPDefaultsSetting = "skill_mcp_defaults_v1"
+
 // Settings is a tiny key-value store for global app config the UI toggles at
 // runtime (e.g. traffic_capture). Missing keys fall back to caller defaults.
 

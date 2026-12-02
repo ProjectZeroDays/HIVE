@@ -210,3 +210,111 @@ func indexOf(s, sub string) int {
 	}
 	return -1
 }
+
+// TestSetSkillAgentsNilSelectsAll covers "apply visibility through the creation
+// API": passing nil to SetSkillAgents selects every current agent, so a newly
+// created skill is visible to all agents by default.
+func TestSetSkillAgentsNilSelectsAll(t *testing.T) {
+	d, err := Open(testDSN(t))
+	if err != nil {
+		t.Skipf("postgres unavailable (%v) — skipping", err)
+	}
+	defer d.Close()
+
+	var totalAgents int64
+	if err := d.QueryRow(`SELECT count(*) FROM agents`).Scan(&totalAgents); err != nil {
+		t.Fatal(err)
+	}
+	if totalAgents == 0 {
+		t.Fatal("no agents seeded — cannot assert all-agents visibility")
+	}
+
+	skill := "t-regression-skill-all"
+	if err := d.SetSkillAgents(skill, nil); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = d.DeleteSkillVisibility(skill) })
+
+	// Count agents that can see the skill.
+	var seen int64
+	if err := d.QueryRow(`SELECT count(*) FROM agent_skill_visibility WHERE skill_name=$1 AND enabled`, skill).Scan(&seen); err != nil {
+		t.Fatal(err)
+	}
+	if seen != totalAgents {
+		t.Fatalf("nil visibility: want all %d agents to see skill, got %d", totalAgents, seen)
+	}
+}
+
+// TestSetSkillAgentsEmptySelectsNone covers "preserve explicit empty
+// selections": passing a non-nil empty list selects no agents.
+func TestSetSkillAgentsEmptySelectsNone(t *testing.T) {
+	d, err := Open(testDSN(t))
+	if err != nil {
+		t.Skipf("postgres unavailable (%v) — skipping", err)
+	}
+	defer d.Close()
+
+	skill := "t-regression-skill-none"
+	if err := d.SetSkillAgents(skill, []int64{}); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = d.DeleteSkillVisibility(skill) })
+
+	var seen int64
+	if err := d.QueryRow(`SELECT count(*) FROM agent_skill_visibility WHERE skill_name=$1 AND enabled`, skill).Scan(&seen); err != nil {
+		t.Fatal(err)
+	}
+	if seen != 0 {
+		t.Fatalf("empty visibility: want no agents to see skill, got %d", seen)
+	}
+}
+
+// TestSaveMCPDefaultsEnabledAndGrantsAllAgents covers "default enabled=true
+// when omitted" and "grant all current agents visibility when an MCP is
+// created".
+func TestSaveMCPDefaultsEnabledAndGrantsAllAgents(t *testing.T) {
+	d, err := Open(testDSN(t))
+	if err != nil {
+		t.Skipf("postgres unavailable (%v) — skipping", err)
+	}
+	defer d.Close()
+
+	var totalAgents int64
+	if err := d.QueryRow(`SELECT count(*) FROM agents`).Scan(&totalAgents); err != nil {
+		t.Fatal(err)
+	}
+	if totalAgents == 0 {
+		t.Fatal("no agents seeded — cannot assert all-agents visibility")
+	}
+
+	// Enabled is left at its Go zero value (false) to simulate "omitted".
+	mid, err := d.SaveMCP(&MCPServer{
+		Name:      "t-regression-mcp-defaults",
+		Transport: "stdio",
+		Command:   "npx",
+		Args:      json.RawMessage(`["server-x"]`),
+		Env:       json.RawMessage(`{}`),
+		// Enabled deliberately NOT set → SaveMCP must default to true.
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = d.DeleteMCP(mid) })
+
+	var enabled bool
+	if err := d.QueryRow(`SELECT enabled FROM mcp_servers WHERE id=$1`, mid).Scan(&enabled); err != nil {
+		t.Fatal(err)
+	}
+	if !enabled {
+		t.Fatalf("SaveMCP: want enabled=true by default, got false")
+	}
+
+	// Every agent should have visibility to the new MCP.
+	var seen int64
+	if err := d.QueryRow(`SELECT count(*) FROM agent_visibility WHERE resource_kind='mcp' AND resource_id=$1 AND enabled`, mid).Scan(&seen); err != nil {
+		t.Fatal(err)
+	}
+	if seen != totalAgents {
+		t.Fatalf("SaveMCP: want all %d agents to see MCP, got %d", totalAgents, seen)
+	}
+}

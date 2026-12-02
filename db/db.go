@@ -272,6 +272,13 @@ var builtinAgents = []builtinAgent{
 
 // seedBuiltins inserts the fixed built-in agents and their variable catalog (idempotent).
 func (d *DB) seedBuiltins() error {
+	// Mark fresh installs before inserting agents. Existing installations retain
+	// their configured visibility, including absent rows that mean "off".
+	if _, err := d.Exec(`INSERT INTO settings(key,value)
+SELECT $1, CASE WHEN EXISTS (SELECT 1 FROM agents) THEN 'preserved' ELSE 'pending' END
+ON CONFLICT (key) DO NOTHING`, SkillMCPDefaultsSetting); err != nil {
+		return fmt.Errorf("prepare skill/MCP defaults: %w", err)
+	}
 	for _, a := range builtinAgents {
 		var agentID int64
 		err := d.QueryRow(`
