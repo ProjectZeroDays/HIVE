@@ -817,6 +817,13 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/invites/accept", s.acceptInvite)
 	mux.HandleFunc("DELETE /api/invites/{id}", s.revokeInvite)
 
+	// messaging channels (iMessage, Telegram, Signal, Discord)
+	mux.HandleFunc("GET /api/messaging/channels", s.listMessagingChannels)
+	mux.HandleFunc("POST /api/messaging/channels", s.createMessagingChannel)
+	mux.HandleFunc("DELETE /api/messaging/channels/{id}", s.deleteMessagingChannel)
+	mux.HandleFunc("POST /api/messaging/test", s.testMessagingChannel)
+	mux.HandleFunc("POST /api/messaging/command", s.receiveMessagingCommand)
+
 	mux.HandleFunc("GET /api/exploration/frontier", s.frontier)
 	mux.HandleFunc("GET /api/exploration/findings", s.findings)
 	mux.HandleFunc("GET /api/exploration/findings/groups", s.findingGroups)
