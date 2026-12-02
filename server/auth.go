@@ -158,13 +158,69 @@ func samePath(a, b string) bool {
 	return a == b
 }
 
-// signJWT issues a 7-day HS256 token for user HIVE.
+// signJWT issues a 7-day HS256 token for user HIVE at authentication version 0.
+// Kept for test fixtures and pre-WebAuthn sessions.
 func signJWT(key []byte) (string, error) {
-	return jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.RegisteredClaims{
-		Subject:   "HIVE",
-		ExpiresAt: jwt.NewNumericDate(time.Now().Add(jwtTTL)),
-		IssuedAt:  jwt.NewNumericDate(time.Now()),
+	return signJWTVersion(key, 0)
+}
+
+// signJWTVersion binds a session to the persisted authentication version.
+func signJWTVersion(key []byte, version int64) (string, error) {
+	return jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
+		"sub": "HIVE",
+		"exp": time.Now().Add(jwtTTL).Unix(),
+		"iat": time.Now().Unix(),
+		"av":  version,
 	}).SignedString(key)
+}
+
+// issueSession reads the current authentication version before signing.
+func (s *Server) issueSession() (string, error) {
+	var version int64
+	if s.m != nil && s.m.pg != nil {
+		if err := s.m.pg.QueryRow(`SELECT auth_version FROM webauthn_identity WHERE id=1`).Scan(&version); err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return "", err
+		}
+	}
+	return signJWTVersion(s.jwtKey, version)
+}
+
+func jwtAuthVersion(tokenStr string, key []byte) int64 {
+	claims := jwt.MapClaims{}
+	t, err := jwt.ParseWithClaims(tokenStr, &claims, func(t *jwt.Token) (any, error) {
+		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
+			return nil, fmt.Errorf("unexpected signing method")
+		}
+		return key, nil
+	})
+	if err != nil || !t.Valid {
+		return -1
+	}
+	switch v := claims["av"].(type) {
+	case float64:
+		return int64(v)
+	case json.Number:
+		n, _ := v.Int64()
+		return n
+	default:
+		return 0 // legacy session, valid until the first password reset
+	}
+}
+
+// validSession verifies signature, expiry, and the persisted auth version.
+func (s *Server) validSession(r *http.Request) bool {
+	token := extractToken(r)
+	if token == "" || !verifyJWT(token, s.jwtKey) {
+		return false
+	}
+	if s.m == nil || s.m.pg == nil {
+		return false
+	}
+	var current int64
+	if err := s.m.pg.QueryRow(`SELECT auth_version FROM webauthn_identity WHERE id=1`).Scan(&current); err != nil {
+		return false
+	}
+	return jwtAuthVersion(token, s.jwtKey) == current
 }
 
 // verifyJWT returns true when tokenStr is a valid, non-expired HS256 token.

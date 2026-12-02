@@ -1,18 +1,15 @@
-2026/11/29 10:05:34 [config] config file: C:\Users\Anonymous\Desktop\HIVE\config.json (not found — will only try the environment variable HIVE_PG_DSN)
-2026/11/29 10:05:34 [pg] database config source: environment variable HIVE_PG_DSN
-2026/11/29 10:05:44 [secrets] new secret key written to C:\Users\Anonymous\Desktop\HIVE\secret.key
-2026/11/29 10:05:44 [secrets] at-rest encryption ready; backfill encrypted 1 plaintext value(s)
-2026/11/29 10:05:45 [traffic] recording proxy on 127.0.0.1:8788 (set HTTP_PROXY=http://127.0.0.1:8788 + trust _ca CA)
-time="2026-11-29T10:05:45-06:00" level=info msg="Proxy start listen at 127.0.0.1:8788\n"
-2026/11/29 10:05:45 [egress] noise profile: off
-2026/11/29 10:05:45 [mcp] browser MCP capture proxy configuration removed
-2026/11/29 10:05:45 [config] skill directory: C:\Users\Anonymous\Desktop\HIVE\skills
-2026/11/29 10:05:45 [config] JWT key directory: C:\Users\Anonymous\Desktop\HIVE
-2026/11/29 10:05:45 [auth] new JWT key written to C:\Users\Anonymous\Desktop\HIVE\jwt.key
-2026/11/29 10:05:45 [auth] no admin password is set. Setup token for the /setup page: 44a7c96148a1c1bef82f3dc1feceeda4
-2026/11/29 10:05:46 [tools] refreshed orchestration/platform tool schemas to code defaults (one-time)
-2026/11/29 10:05:46 [reporter] seeded the 'report writer' agent + finding trigger
-2026/11/29 10:05:46 [custom-tool] auto-detected python interpreter: C:\Users\Anonymous\AppData\Local\Microsoft\WindowsApps\python3.exe
-2026/11/29 10:05:46 [engine] no LLM provider configured — engine idle until set via /api/llm or env
-2026/11/29 10:05:47 Hive dev backend listening on 127.0.0.1:8787 (data=C:\Users\Anonymous\Desktop\HIVE\data, workers=3)
-2026/11/29 10:05:48 [llmpool] boot repair: no usable LLM profile: none configured, or every configured profile is disabled, tripped, or invalid — check System → LLM Profiles
+2026/12/01 19:19:10 [config] config file: C:\Users\Anonymous\Desktop\HIVE\config.json (not found — will only try the environment variable HIVE_PG_DSN)
+2026/12/01 19:19:10 [pg] database config source: environment variable HIVE_PG_DSN
+2026/12/01 19:19:16 [secrets] at-rest encryption ready; backfill encrypted 0 plaintext value(s)
+2026/12/01 19:19:16 [traffic] recording proxy on 127.0.0.1:8788 (set HTTP_PROXY=http://127.0.0.1:8788 + trust _ca CA)
+time="2026-12-01T19:19:16-06:00" level=info msg="Proxy start listen at 127.0.0.1:8788\n"
+2026/12/01 19:19:16 [egress] noise profile: off
+2026/12/01 19:19:17 [mcp] browser MCP now has the capture proxy http://127.0.0.1:8788 attached (CA C:\Users\Anonymous\Desktop\HIVE\data\traffic\_ca\mitmproxy-ca-cert.pem)
+2026/12/01 19:19:17 [config] skill directory: C:\Users\Anonymous\Desktop\HIVE\skills
+2026/12/01 19:19:17 [config] JWT key directory: C:\Users\Anonymous\Desktop\HIVE
+2026/12/01 19:19:18 [engine] built provider for LLM profile 1 (openai / deepseek/deepseek-v4.1-flash:free)
+2026/12/01 19:19:18 [engine] LLM configured from DB: openai / deepseek/deepseek-v4.1-flash:free
+2026/12/01 19:19:18 Hive dev backend listening on 127.0.0.1:8787 (data=C:\Users\Anonymous\Desktop\HIVE\data, workers=3)
+2026/12/01 19:19:20 [llmpool] boot repair: profile "Numes": no catalog from https://api.numes.ai/api/v1 (catalog: status 401); keeping model "deepseek/deepseek-v4.1-flash:free"
+2026/12/01 19:19:22 [llmpool] boot repair: profile "Numes" (openai/deepseek/deepseek-v4.1-flash:free) validated
+2026/12/01 20:00:43 shutting down...
