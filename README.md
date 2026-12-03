@@ -584,5 +584,3 @@ Hive is provided for **authorized security testing only**. Running it against sy
 
 </div>
 
-
-[hive](https://github.com/ProjectZeroDays/EDG-HIVE/blob/master/web/public/hive-README.png)
