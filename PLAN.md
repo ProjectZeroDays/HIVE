@@ -471,3 +471,12 @@ With Improvements ON:
   Hypotheses
   Evidence Validation
   Experiments Observability
+
+Phase 0 Review Artifacts
+  Architecture review: docs/phase-0-architecture-review.md
+  Proposed ADRs: docs/adr/0001-authorization-and-approval-authority.md
+                docs/adr/0002-observation-evidence-finding-lifecycle.md
+                docs/adr/0003-coordination-and-event-delivery.md
+                docs/adr/0004-isolated-experimentation.md
+  Gate: resolve the authorization-scope gap and review the proposed ADRs before
+        expanding autonomous execution or scheduling.
