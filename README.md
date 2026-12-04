@@ -1,29 +1,22 @@
 <div align="center">
 
-  <p align="center">
-  <img src="/web/public/logo.png" alt=" HIVE Logo" width="200" height=200">
-</p>
-
-──────────▼──────────
-
-
 <p align="center">
-  <img src="/web/public/HIVE-README.png" alt=" HIVE Logo" width="600">
+  <img src="./web/public/hive-wordmark.png" alt="HIVE" width="600">
 </p>
 
 ---
 
-** HIVE turns high-level security objectives into verifiable offensive testing with full receipts. Instead of running static checklists,  HIVE decomposes goals into intents, coordinates multi-worker tool execution, and records reasoning and target state across linked exploration and asset graphs. Built as a single Go binary with an embedded Next.js UI and PostgreSQL 16 backing, it pairs autonomous execution with scope enforcement, human intercept approvals, traffic-bound evidence, and multi-provider LLM failover.**
+**HIVE turns high-level security objectives into verifiable offensive testing with full receipts. Instead of running static checklists, HIVE decomposes goals into intents, coordinates multi-worker tool execution, and records reasoning and target state across linked exploration and asset graphs. Built as a single Go binary with an embedded Next.js UI and PostgreSQL 16 backing, it pairs autonomous execution with scope enforcement, human intercept approvals, traffic-bound evidence, and multi-provider LLM failover.**
 
 ----
 
-[![Release](https://img.shields.io/github/v/release/ProjectZeroDays/  HIVE?label=release&color=6b34db)](https://github.com/ProjectZeroDays/  HIVE/releases)
-[![License](https://img.shields.io/github/license/ProjectZeroDays/  HIVE?color=6b34db)](LICENSE)
-[![CI](https://github.com/ProjectZeroDays/  HIVE/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ProjectZeroDays/  HIVE/actions/workflows/ci.yml)
-[![Go](https://img.shields.io/github/go-mod/go-version/ProjectZeroDays/  HIVE?color=6b34db)](go.mod)
-[![Platform](https://img.shields.io/badge/platform-linux%20%7C%20windows%20%7C%20macos-6b34db)](https://github.com/ProjectZeroDays/  HIVE/releases)
+[![Release](https://img.shields.io/github/v/release/ProjectZeroDays/HIVE?label=release&color=6b34db)](https://github.com/ProjectZeroDays/HIVE/releases)
+[![License](https://img.shields.io/github/license/ProjectZeroDays/HIVE?color=6b34db)](LICENSE)
+[![CI](https://github.com/ProjectZeroDays/HIVE/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ProjectZeroDays/HIVE/actions/workflows/ci.yml)
+[![Go](https://img.shields.io/github/go-mod/go-version/ProjectZeroDays/HIVE?color=6b34db)](go.mod)
+[![Platform](https://img.shields.io/badge/platform-linux%20%7C%20windows%20%7C%20macos-6b34db)](https://github.com/ProjectZeroDays/HIVE/releases)
 [![Security](https://img.shields.io/badge/security-AGPL--3.0%20%2B%20scope%20gates-6b34db)](SECURITY.md)
-[![Maintained](https://img.shields.io/badge/maintained-yes-6b34db)](https://github.com/ProjectZeroDays/  HIVE/commits/main)
+[![Maintained](https://img.shields.io/badge/maintained-yes-6b34db)](https://github.com/ProjectZeroDays/HIVE/commits/main)
 
 <a href="#quick-start">Quick Start</a> ·
   <a href="#architecture">Architecture</a> ·
@@ -32,7 +25,7 @@
   <a href="#api-documentation">API</a> ·
   <a href="#security-considerations">Security</a> ·
   <a href="#troubleshooting">Troubleshooting</a> ·
-  <a href="https://github.com/ProjectZeroDays/  HIVE/wiki/ HIVE">Wiki</a> 
+  <a href="https://github.com/ProjectZeroDays/HIVE/wiki">Wiki</a>
 </div>
 
 ---
@@ -71,7 +64,7 @@
 
 ## Executive Summary
 
- HIVE is a self-hosted, LLM-driven penetration testing platform. It is not a chat wrapper around a scanner: a **planner** decomposes an engagement goal into intents, **workers** execute those intents with real tools, and results are written back into **two linked graphs** — one describing what is known about the target, one describing what has been tried and what it proved. Every finding can carry the captured HTTP request/response that justifies it, and every autonomous action passes through scope rules, approval gates, and budgets.
+HIVE is a self-hosted, LLM-driven penetration testing platform. It is not a chat wrapper around a scanner: a **planner** decomposes an engagement goal into intents, **workers** execute those intents with real tools, and results are written back into **two linked graphs** — one describing what is known about the target, one describing what has been tried and what it proved. Every finding can carry the captured HTTP request/response that justifies it, and every autonomous action passes through scope rules, approval gates, and budgets.
 
 - **Language:** Go (backend, single static binary) · TypeScript / Next.js (embedded frontend)
 - **Database:** PostgreSQL 16
@@ -144,8 +137,8 @@
 ## Repository Structure
 
 ```text
- HIVE/
-├── cmd/ HIVE/            # application entrypoint
+HIVE/
+├── cmd/hive/            # application entrypoint
 ├── server/               # HTTP API, engine, planner, workers, intercept, LLM pool
 ├── agent/                # agent runtime, prompts, tool dispatch
 ├── skills/               # bundled skill packs (SKILL.md format)
@@ -170,8 +163,8 @@
 ## Quick Start
 
 ```bash
-git clone https://github.com/ProjectZeroDays/  HIVE.git
-cd  HIVE
+git clone https://github.com/ProjectZeroDays/HIVE.git
+cd HIVE
 cp .env.example .env            # set POSTGRES_PASSWORD (and optionally an LLM key)
 docker compose up -d --build    # builds from this checkout, starts PostgreSQL
 ```
@@ -179,7 +172,7 @@ docker compose up -d --build    # builds from this checkout, starts PostgreSQL
 Open **http://localhost:8787**. On first visit, `/setup` asks for the one-time setup token printed at startup:
 
 ```bash
-docker compose logs  HIVE | grep "Setup token"
+docker compose logs hive | grep "Setup token"
 ```
 
 > There is no prebuilt image to pull; the image is always built from your checkout.
@@ -192,7 +185,7 @@ docker compose logs  HIVE | grep "Setup token"
 <summary><strong>Docker Compose (recommended)</strong></summary>
 
 ```bash
-git clone https://github.com/ProjectZeroDays/  HIVE.git && cd  HIVE
+git clone https://github.com/ProjectZeroDays/HIVE.git && cd HIVE
 cp .env.example .env
 docker compose up -d --build
 ```
@@ -214,7 +207,7 @@ The script detects Docker, offers an all-Docker deployment or a local build-and-
 <summary><strong>One-shot bootstrap (Ubuntu/Debian, as root)</strong></summary>
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ProjectZeroDays/  HIVE/main/init_install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ProjectZeroDays/HIVE/main/init_install.sh | bash
 ```
 
 Performs, in order: dependency install → clone/build + systemd unit → PostgreSQL container → optional Cloudflare quick tunnel → admin setup → optional local Ollama with a default model → engagement target creation.
@@ -229,7 +222,7 @@ A PowerShell equivalent is provided as `init_install.ps1`.
 ```bash
 cd web && npm ci && npm run build:static
 rsync -a --delete web/out/ server/webui/dist/
-GOTOOLCHAIN=auto ./build.sh     # produces dist/ HIVE-<os>-<arch>/ HIVE
+GOTOOLCHAIN=auto ./build.sh     # produces dist/HIVE-<os>-<arch>/HIVE
 ```
 
 The release binary embeds the exported frontend (`-tags embedui`); the result is a single self-contained executable.
@@ -243,7 +236,7 @@ The release binary embeds the exported frontend (`-tags embedui`); the result is
 | Component | Requirement | Notes |
 |---|---|---|
 | Go | 1.26+ (toolchain auto-downloads) | backend build |
-| Node.js + npm | 24 LTS recommended | frontend build |
+| Node.js + npm | 22 LTS / 22.12+ | frontend build |
 | PostgreSQL | 16+ | required at runtime |
 | Docker / Compose | any recent release | optional but recommended |
 | LLM provider | Anthropic, OpenAI-compatible, or Ollama | user-supplied |
@@ -253,19 +246,19 @@ The release binary embeds the exported frontend (`-tags embedui`); the result is
 
 ## Configuration
 
- HIVE reads `config.json` (override with ` HIVE_CONFIG`). Only database and skill root live here; LLM profiles and operational settings are managed in the UI.
+HIVE reads `config.json` (override with `HIVE_CONFIG`). Only database and skill root live here; LLM profiles and operational settings are managed in the UI.
 
 ```json
 {
   "database": {
     "host": "127.0.0.1",
     "port": 5432,
-    "user": " HIVE",
+    "user": "hive",
     "password": "change-me",
-    "dbname": " HIVE",
+    "dbname": "hive",
     "sslmode": "disable"
   },
-  "skill_dir": "/opt/ HIVE/skills"
+  "skill_dir": "/opt/hive/skills"
 }
 ```
 
@@ -273,13 +266,13 @@ The release binary embeds the exported frontend (`-tags embedui`); the result is
 
 | Variable | Purpose |
 |---|---|
-| ` HIVE_CONFIG` | path to config file |
-| ` HIVE_PG_DSN` | full PostgreSQL DSN |
-| ` HIVE_SKILL_DIR` | skill root directory |
+| `HIVE_CONFIG` | path to config file |
+| `HIVE_PG_DSN` | full PostgreSQL DSN |
+| `HIVE_SKILL_DIR` | skill root directory |
 
 LLM profiles (provider, model, base URL, keys, rate limits, failover priority) are created under **System → LLM** in the UI and stored in PostgreSQL. A one-time setup token gates the first-run admin account; it is printed once at startup.
 
-**Database defaults.** With no ` HIVE_PG_DSN` and no `database` section in the config file, the app connects to the built-in default `postgres:// HIVE: HIVE@127.0.0.1:5432/ HIVE?sslmode=disable` (the user/password/database the quick-start `init_install.sh` creates). While those default credentials are in effect, every login shows a prompt to rotate the database password; the new password is written into `config.json` (`0600`). Set ` HIVE_PG_DSN` or a `database` section to opt out of the defaults.
+**Database defaults.** With no `HIVE_PG_DSN` and no `database` section in the config file, the app connects to the built-in default `postgres://hive:hive@127.0.0.1:5432/hive?sslmode=disable`. While those default credentials are in effect, every login shows a prompt to rotate the database password; the new password is written into `config.json` (`0600`). Set `HIVE_PG_DSN` or a `database` section to opt out of the defaults.
 
 ---
 
@@ -296,16 +289,16 @@ LLM profiles (provider, model, base URL, keys, rate limits, failover priority) a
 
 ## CLI Reference
 
- HIVE ships as a single binary; day-to-day operation is via the UI and API.
+HIVE ships as a single binary; day-to-day operation is via the UI and API.
 
 ```bash
- HIVE                      # start server (config from  HIVE_CONFIG or ./config.json)
- HIVE -config /path/config.json   # explicit config path
+./hive -addr 127.0.0.1:8787 -data ./data -proxy 127.0.0.1:8788
+HIVE_CONFIG=/path/config.json ./hive
 ```
 
 | Surface | Command / path |
 |---|---|
-| Service (systemd) | `systemctl status  HIVE` |
+| Service (systemd) | `systemctl status hive` |
 | Reset admin password | `./reset-password.sh` |
 | Update | `./update.sh` |
 | Build release | `./build.sh [--release]` |
@@ -374,7 +367,7 @@ Export via the API (`/api/tasks/{id}/outcome`, findings endpoints) for inclusion
 
 ## Logging
 
-- Backend: structured logs to stdout/journald (`journalctl -u  HIVE -f`).
+- Backend: structured logs to stdout/journald (`journalctl -u hive -f`).
 - LLM records: every call logged with tokens, latency, and profile (UI: System → LLM records).
 - Traffic: full request/response pairs recorded by the proxy, reviewable per finding.
 
@@ -382,7 +375,7 @@ Export via the API (`/api/tasks/{id}/outcome`, findings endpoints) for inclusion
 
 ## Security Considerations
 
- HIVE is an offensive tool. Treat deployment accordingly.
+HIVE is an offensive tool. Treat deployment accordingly.
 
 - **Authorization only.** Use exclusively against systems you own or are explicitly authorized to test. See [Disclaimer](#disclaimer).
 - **Bind locally.** Default deployment listens on loopback; put it behind authenticated reverse proxy/tunnel for remote access.
@@ -402,7 +395,7 @@ Export via the API (`/api/tasks/{id}/outcome`, findings endpoints) for inclusion
 | Symptom | Cause | Fix |
 |---|---|---|
 | `Frontend is not embedded in this binary` | binary built without `-tags embedui` | rebuild via `./build.sh` |
-| `connection refused` on 8787 | service not running / wrong bind | `systemctl status  HIVE`; check `OLLAMA_HOST`-style env and config |
+| `connection refused` on 8787 | service not running / wrong bind | `systemctl status hive`; check `OLLAMA_HOST`-style env and config |
 | Setup token not shown | logs rotated | restart once to print a fresh token |
 
 </details>
@@ -412,7 +405,7 @@ Export via the API (`/api/tasks/{id}/outcome`, findings endpoints) for inclusion
 
 | Symptom | Fix |
 |---|---|
-| `database ... does not exist` | create role/db or point ` HIVE_PG_DSN` at a valid DSN |
+| `database ... does not exist` | create role/db or point `HIVE_PG_DSN` at a valid DSN |
 | migrations fail after downgrade | restore from backup; downgrade is not supported |
 
 </details>
@@ -445,8 +438,8 @@ Export via the API (`/api/tasks/{id}/outcome`, findings endpoints) for inclusion
 ## FAQ
 
 <details>
-<summary><strong>Is  HIVE a scanner?</strong></summary>
-No. Scanners execute fixed checks;  HIVE plans against a goal, chooses tools, and keeps an auditable reasoning trail bound to evidence.
+<summary><strong>Is HIVE a scanner?</strong></summary>
+No. Scanners execute fixed checks; HIVE plans against a goal, chooses tools, and keeps an auditable reasoning trail bound to evidence.
 
 </details>
 
@@ -458,7 +451,7 @@ Anthropic, any OpenAI-compatible endpoint (including OpenRouter), and local Olla
 
 <details>
 <summary><strong>Does it run on Windows?</strong></summary>
-Yes — release arc HIVEs include Windows binaries, and `init_install.ps1` bootstraps a native install. Linux is the primary target.
+Yes — release archives include Windows binaries, and `init_install.ps1` bootstraps a native install. Linux is the primary target.
 
 </details>
 
@@ -519,7 +512,7 @@ Entirely in your PostgreSQL instance and on-disk config. No telemetry, no cloud 
 - Enhanced multi-target campaign orchestration
 - Performance work on large exploration graphs
 
-Track progress via [GitHub issues](https://github.com/ProjectZeroDays/  HIVE/issues) and [releases](https://github.com/ProjectZeroDays/  HIVE/releases).
+Track progress via [GitHub issues](https://github.com/ProjectZeroDays/HIVE/issues) and [releases](https://github.com/ProjectZeroDays/HIVE/releases).
 
 ---
 
@@ -542,7 +535,7 @@ Be professional, specific, and respectful. Security work attracts strong opinion
 
 ## Support
 
-- Issues: [github.com/ProjectZeroDays/  HIVE/issues](https://github.com/ProjectZeroDays/  HIVE/issues)
+- Issues: [github.com/ProjectZeroDays/HIVE/issues](https://github.com/ProjectZeroDays/HIVE/issues)
 - Security issues: see [SECURITY.md](SECURITY.md) (do not open public issues)
 - Documentation: [docs/](docs)
 
@@ -570,17 +563,5 @@ Distributed under the [GNU AGPL v3.0](LICENSE). Commercial licensing inquiries: 
 
 ## Disclaimer
 
- HIVE is provided for **authorized security testing only**. Running it against systems without explicit written authorization is illegal in most jurisdictions and may result in criminal penalties. The authors accept no liability for misuse. You are solely responsible for complying with all applicable laws and engagement rules of scope. If you are unsure whether a target is in scope, do not test it.
-
----
-
-<div align="center">
-  
-<p align="center">
-  <img src="/web/public/ HIVE-README.png" alt=" HIVE Logo" width="600">
-</p>
-
----
-
-</div>
+HIVE is provided for **authorized security testing only**. Running it against systems without explicit written authorization is illegal in most jurisdictions and may result in criminal penalties. The authors accept no liability for misuse. You are solely responsible for complying with all applicable laws and engagement rules of scope. If you are unsure whether a target is in scope, do not test it.
 
