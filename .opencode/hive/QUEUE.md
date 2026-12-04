@@ -1,37 +1,43 @@
 # Hive Build Queue
 
-01 | done | LLM pool repair
-02 | done | rebrand to Hive
-03 | pending | design system, tokens, tooltips, typography
-04 | pending | permissions and notifications
-05 | pending | status bar
-06 | pending | settings and server connections
-07 | active | extensibility install surface
-08 | pending | skill format validation
-09 | pending | arsenal upload and archive import
-10 | pending | remote access and mobile persistence
-11 | pending | auth core, single admin
-12 | pending | invite tokens
-13 | pending | passkeys and FIDO2
-14 | pending | liability disclosure gate
-15 | pending | user states and management actions
-16 | pending | usage monitoring and key source
-17 | pending | teaming, cap 4
-18 | pending | username, avatar, message TTL, idle logout
-19 | pending | chat tabs and offline queue
-20 | pending | telegram binding
-21 | pending | wiki popup
-22 | pending | diagnostics and self-healing agents
-23 | pending | rotating snapshots and rollback
-24 | pending | logs page and dump logs
-25 | pending | change identity
-26 | pending | kill switch
-27 | pending | docs set
-28 | pending | network panel
-29 | pending | DNS resolver policy
-30 | pending | proxy server mode
-31 | pending | tunnel target scan
-32 | pending | local subnet scan
-33 | pending | network manager agent
-34 | pending | anonymity agent
-35 | pending | release
+Percentages are code-evidence estimates: route/UI/store/migration presence, not aspirational checkbox state.
+
+| Part | Request | Status | Completion |
+|---:|---|---|---:|
+| 01 | LLM pool repair | done | 100% |
+| 02 | Rebrand to HIVE | done | 100% |
+| 03 | Design system and tokens | in progress | 90% |
+| 04 | Permissions and notifications | in progress | 70% |
+| 05 | Status bar | in progress | 85% |
+| 06 | Settings and server connections | in progress | 60% |
+| 07 | Extensibility install surface | in progress | 85% |
+| 08 | Skill format validation | in progress | 95% |
+| 09 | Arsenal upload and archive import | pending | 10% |
+| 10 | Remote access and mobile persistence | pending | 15% |
+| 11 | Auth core, single admin | implemented | 90% |
+| 12 | Invite tokens | implemented | 95% |
+| 13 | Passkeys and FIDO2 | implemented | 85% |
+| 14 | Liability disclosure gate | in progress | 75% |
+| 15 | User states and management actions | partial | 35% |
+| 16 | Usage monitoring and key source | partial | 70% |
+| 17 | Teaming, cap 4 | partial | 40% |
+| 18 | Username, avatar, TTL, idle logout | partial | 35% |
+| 19 | Chat tabs and offline queue | partial | 20% |
+| 20 | Telegram binding | partial | 30% |
+| 21 | Wiki popup | partial | 35% |
+| 22 | Diagnostics and self-healing | pending | 30% |
+| 23 | Rotating snapshots and rollback | partial | 25% |
+| 24 | Logs page and dump | in progress | 95% |
+| 25 | Change identity | pending | 10% |
+| 26 | Kill switch | pending | 10% |
+| 27 | Documentation set | in progress | 80% |
+| 28 | Network panel | pending | 10% |
+| 29 | DNS resolver policy | pending | 10% |
+| 30 | Proxy server mode | partial | 30% |
+| 31 | Tunnel target scan | pending | 10% |
+| 32 | Local subnet scan | pending | 10% |
+| 33 | Network manager agent | pending | 10% |
+| 34 | Anonymity agent | pending | 10% |
+| 35 | Release | in progress | 30% |
+
+**Overall queue completion:** 48%.

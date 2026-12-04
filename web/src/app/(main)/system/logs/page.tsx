@@ -139,6 +139,29 @@ export default function LogsPage() {
     return { warn, error, total: lines.length };
   }, [lines]);
 
+  function redactLogText(text: string): string {
+    return text
+      .replace(/(Authorization:\s*Bearer\s+)[^,\s]+/gi, "$1[REDACTED]")
+      .replace(/((?:api[_-]?key|password|secret|token|cookie)\s*[=:]\s*)[^\s,&;]+/gi, "$1[REDACTED]")
+      .replace(/(postgres(?:ql)?:\/\/)[^@\s]+@/gi, "$1[REDACTED]@")
+      .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "[REDACTED_JWT]");
+  }
+
+  function exportLogs() {
+    const body = filtered
+      .map((l) => `${l.ts}\t${l.level.toUpperCase()}\t${l.tag ? `[${l.tag}] ` : ""}${redactLogText(l.text)}`)
+      .join("\n");
+    const blob = new Blob([body + "\n"], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `hive-logs-${new Date().toISOString().replace(/[:.]/g, "-")}.txt`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <div className="flex flex-1 flex-col gap-3">
       <div>
@@ -176,6 +199,9 @@ export default function LogsPage() {
           </Button>
           <Button size="sm" variant="outline" className="h-8" onClick={() => setLines([])}>
             Clear
+          </Button>
+          <Button size="sm" variant="outline" className="h-8" onClick={exportLogs} disabled={filtered.length === 0}>
+            Export
           </Button>
           <span className="ml-auto text-xs text-muted-foreground">
             {counts.total} lines ·{" "}

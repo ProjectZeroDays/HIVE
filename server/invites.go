@@ -19,25 +19,25 @@ import (
 // =====================================================================
 
 type Invite struct {
-	ID         int64     `json:"id"`
-	Email      string    `json:"email"`
-	Token      string    `json:"token,omitempty"`
-	Role       string    `json:"role"`
-	ExpiresAt  time.Time `json:"expires_at"`
+	ID         int64      `json:"id"`
+	Email      string     `json:"email"`
+	Token      string     `json:"token,omitempty"`
+	Role       string     `json:"role"`
+	ExpiresAt  time.Time  `json:"expires_at"`
 	UsedAt     *time.Time `json:"used_at,omitempty"`
-	UsedBy     *int64    `json:"used_by,omitempty"`
-	CreatedAt  time.Time `json:"created_at"`
-	CreatedBy  int64     `json:"created_by"`
-	CampaignID *int64    `json:"campaign_id,omitempty"`
-	TeamID     *int64    `json:"team_id,omitempty"`
-	Used       bool      `json:"used"`
+	UsedBy     *int64     `json:"used_by,omitempty"`
+	CreatedAt  time.Time  `json:"created_at"`
+	CreatedBy  int64      `json:"created_by"`
+	CampaignID *int64     `json:"campaign_id,omitempty"`
+	TeamID     *int64     `json:"team_id,omitempty"`
+	Used       bool       `json:"used"`
 }
 
 type InviteCreateRequest struct {
-	Email      string  `json:"email"`
-	Role       string  `json:"role"`
-	CampaignID *int64  `json:"campaign_id,omitempty"`
-	TeamID     *int64  `json:"team_id,omitempty"`
+	Email      string `json:"email"`
+	Role       string `json:"role"`
+	CampaignID *int64 `json:"campaign_id,omitempty"`
+	TeamID     *int64 `json:"team_id,omitempty"`
 }
 
 type InviteAcceptRequest struct {
@@ -226,6 +226,13 @@ func (s *Server) acceptInvite(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 500, err.Error())
 		return
 	}
+	inv.Used = usedAt.Valid
+	if usedAt.Valid {
+		inv.UsedAt = &usedAt.Time
+	}
+	if usedBy.Valid {
+		inv.UsedBy = &usedBy.Int64
+	}
 	if inv.Used {
 		writeErr(w, 403, "invite already used")
 		return
@@ -241,8 +248,8 @@ func (s *Server) acceptInvite(w http.ResponseWriter, r *http.Request) {
 	}
 	var userID int64
 	err = s.m.pg.QueryRow(`
-		INSERT INTO users (email, password_hash, role, team_id)
-		VALUES ($1, $2, $3, $4)
+		INSERT INTO users (id, email, password_hash, role, team_id)
+		VALUES ((SELECT COALESCE(MAX(id), 0) + 1 FROM users), $1, $2, $3, $4)
 		ON CONFLICT (email) DO UPDATE SET password_hash = $2, role = $3, team_id = $4
 		RETURNING id
 	`, inv.Email, hash, inv.Role, inv.TeamID).Scan(&userID)

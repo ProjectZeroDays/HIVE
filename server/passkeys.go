@@ -3,7 +3,6 @@ package server
 import (
 	"crypto/rand"
 	"crypto/sha256"
-	"database/sql"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -21,9 +20,9 @@ import (
 )
 
 const (
-	webAuthnCookieName = "hive_webauthn"
-	webAuthnMaxBody    = 1 << 20
-	webAuthnMaxStored  = 4096
+	webAuthnCookieName  = "hive_webauthn"
+	webAuthnMaxBody     = 1 << 20
+	webAuthnMaxStored   = 4096
 	webAuthnCeremonyTTL = 5 * time.Minute
 	webAuthnGrantTTL    = 10 * time.Minute
 )
@@ -125,9 +124,9 @@ func (s *Server) webAuthn() (*webauthn.WebAuthn, webAuthnSettings, error) {
 		return nil, cfg, errors.New(cfg.Reason)
 	}
 	wa, err := webauthn.New(&webauthn.Config{
-		RPID:          cfg.RPID,
-		RPDisplayName: cfg.DisplayName,
-		RPOrigins:     cfg.Origins,
+		RPID:                  cfg.RPID,
+		RPDisplayName:         cfg.DisplayName,
+		RPOrigins:             cfg.Origins,
 		AttestationPreference: protocol.PreferNoAttestation,
 		AuthenticatorSelection: protocol.AuthenticatorSelection{
 			ResidentKey:      protocol.ResidentKeyRequirementPreferred,
@@ -202,12 +201,12 @@ func setWebAuthnCookie(w http.ResponseWriter, token []byte, origin string, ttl t
 }
 
 type storedCeremony struct {
-	Session       webauthn.SessionData
-	RPID          string
-	Origin        string
-	UserHandle    []byte
-	AuthSession   []byte
-	GrantPurpose  string
+	Session      webauthn.SessionData
+	RPID         string
+	Origin       string
+	UserHandle   []byte
+	AuthSession  []byte
+	GrantPurpose string
 }
 
 func (s *Server) createCeremony(w http.ResponseWriter, purpose string, session webauthn.SessionData, cfg webAuthnSettings, origin string, authSession []byte, grantPurpose string) error {
@@ -385,7 +384,9 @@ func (s *Server) passkeyLoginBegin(w http.ResponseWriter, r *http.Request) {
 	}
 	origin, err := validateWebAuthnOrigin(r, cfg)
 	if err != nil || !s.passkeyRateLimit(w, r) {
-		if err != nil { writeErr(w, 403, err.Error()) }
+		if err != nil {
+			writeErr(w, 403, err.Error())
+		}
 		return
 	}
 	assertion, session, err := wa.BeginDiscoverableLogin(webauthn.WithUserVerification(protocol.VerificationRequired))
@@ -408,7 +409,9 @@ func (s *Server) passkeyLoginFinish(w http.ResponseWriter, r *http.Request) {
 	}
 	origin, err := validateWebAuthnOrigin(r, cfg)
 	if err != nil || !s.passkeyRateLimit(w, r) {
-		if err != nil { writeErr(w, 403, err.Error()) }
+		if err != nil {
+			writeErr(w, 403, err.Error())
+		}
 		return
 	}
 	ceremony, err := s.consumeCeremony(r, "login", cfg, origin)
@@ -482,10 +485,14 @@ func (s *Server) passkeyRegisterBegin(w http.ResponseWriter, r *http.Request) {
 	}
 	origin, err := validateWebAuthnOrigin(r, cfg)
 	if err != nil || !s.passkeyRateLimit(w, r) {
-		if err != nil { writeErr(w, 403, err.Error()) }
+		if err != nil {
+			writeErr(w, 403, err.Error())
+		}
 		return
 	}
-	var body struct{ Password string `json:"password"` }
+	var body struct {
+		Password string `json:"password"`
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, 16384)
 	if err := decode(r, &body); err != nil && err.Error() != "EOF" {
 		writeErr(w, 400, "Invalid request")
@@ -531,7 +538,9 @@ func (s *Server) passkeyRegisterFinish(w http.ResponseWriter, r *http.Request) {
 	}
 	origin, err := validateWebAuthnOrigin(r, cfg)
 	if err != nil || !s.passkeyRateLimit(w, r) {
-		if err != nil { writeErr(w, 403, err.Error()) }
+		if err != nil {
+			writeErr(w, 403, err.Error())
+		}
 		return
 	}
 	ceremony, err := s.consumeCeremony(r, "register", cfg, origin)
@@ -598,7 +607,9 @@ func (s *Server) passkeyReverifyBegin(w http.ResponseWriter, r *http.Request) {
 	}
 	origin, err := validateWebAuthnOrigin(r, cfg)
 	if err != nil || !s.passkeyRateLimit(w, r) {
-		if err != nil { writeErr(w, 403, err.Error()) }
+		if err != nil {
+			writeErr(w, 403, err.Error())
+		}
 		return
 	}
 	purpose := r.URL.Query().Get("purpose")
@@ -635,7 +646,9 @@ func (s *Server) passkeyReverifyFinish(w http.ResponseWriter, r *http.Request) {
 	}
 	origin, err := validateWebAuthnOrigin(r, cfg)
 	if err != nil || !s.passkeyRateLimit(w, r) {
-		if err != nil { writeErr(w, 403, err.Error()) }
+		if err != nil {
+			writeErr(w, 403, err.Error())
+		}
 		return
 	}
 	ceremony, err := s.consumeCeremony(r, "reverify", cfg, origin)
@@ -753,7 +766,9 @@ func (s *Server) passkeyRevoke(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 403, err.Error())
 		return
 	}
-	var body struct{ Password string `json:"password"` }
+	var body struct {
+		Password string `json:"password"`
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, 16384)
 	if err := decode(r, &body); err != nil && err.Error() != "EOF" {
 		writeErr(w, 400, "Invalid request")
@@ -820,7 +835,9 @@ func (s *Server) passkeyResetPassword(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 403, err.Error())
 		return
 	}
-	var body struct{ NewPassword string `json:"new_password"` }
+	var body struct {
+		NewPassword string `json:"new_password"`
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, 16384)
 	if err := decode(r, &body); err != nil {
 		writeErr(w, 400, "Invalid request")

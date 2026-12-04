@@ -45,3 +45,18 @@ Commit `a63a225` — `hive(01): repair model pool resolution and fallback`.
 - `pkill -f llmpool.test` also matches the wrapping bash -c (the pattern string is in its own cmdline) and SIGKILLs your own exec shell. Use `pkill -f 'llmpool[.]test'`.
 - Model slot keep-alive is ~5 min (`--load-mode none`); idle pools pay a multi-minute cold load on this box.
 - 02 (deep rename, second pass): module path → github.com/ProjectZeroDays/edg-hive; binary/service/dir/docker/db all hive-named; ARTEX_* env mirrored by server/legacy.go init; artex_* browser storage copied forward by web/src/lib/legacy.ts (wired in api.ts getToken); legacy artex_token cookie still accepted. Product grep for artex now returns only those two migration files. Box: /root/ARTEX → /root/HIVE, hive.service (artex.service removed), container hive-pg, DB user+name hive (269 tables preserved). Suite green, build clean, service live on 8787.
+
+## 2026-12-04 — README, design, validation, and documentation progress
+
+- Pushed the README/logo branch update as `e7e457c`.
+- Replaced the broken absolute HIVE README image paths with the tracked `hive-wordmark.png` asset and removed the duplicate footer logo.
+- Added exact light/dark default design tokens and a 400 ms tooltip provider.
+- Added browser Notification permission, mute/DND controls, and test-alert behavior.
+- Added backend connection health in the main header.
+- Added browser-local server connection profiles with add/edit/remove/test.
+- Added custom-agent enabled/disabled support through the database/API/extensibility surface.
+- Added strict skill frontmatter validation for `name`, `description`, `version`, `tags`, 64 KB SKILL.md size, matching directory slug, and a non-empty body.
+- Added redacted log export in the logs page.
+- Added the liability acceptance timestamp marker after the scroll-gated terms.
+- Added `TROUBLESHOOTING.md`, `HELP.md`, `CONTRIBUTING.md`, `TUTORIALS.md`, and `API_DOCS.md`.
+- Current evidence-estimated queue completion: 48%.

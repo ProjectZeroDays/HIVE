@@ -24,6 +24,27 @@ Logs go to `automation.log`. Smoke checks verify: Go vet, Go build, health endpo
 
 ---
 
+## Current completion snapshot
+
+Percentages are evidence estimates based on implemented routes, migrations, pages, stores, tests, and build state. They are not release claims.
+
+| Phase / request group | Completion | Current evidence |
+|---|---:|---|
+| Foundation and infrastructure | 80% | Go backend, static frontend, PostgreSQL, CI, and LLM pool are present; smoke automation still needs verification |
+| Python setup | 35% | `setup.py` exists; OS/deployment matrix is not fully verified |
+| Debian package | 0% | No package layout or `.deb` build is present |
+| Remote access | 15% | Install/tunnel pieces exist; public URL and tunnel workflows are not complete |
+| User and security management | 50% | Invites, passkeys, auth, logs, and terms UI exist; child lifecycle controls are partial |
+| Messaging integrations | 15% | In-app chat exists; Telegram/Discord bindings and offline delivery are incomplete |
+| PWA | 60% | Manifest, service worker, install toast, browser notification controls, and theme PWA setup exist; platform download flows are partial |
+| OSINT/attack tools | 10% | Skills and custom tools exist; no dedicated arsenal/catalog/import pipeline |
+| Testing/refactor | 70% | Authoritative Go/TypeScript gates exist; the full Go suite and static frontend build pass with PostgreSQL test infrastructure |
+| Release | 20% | README and branch push progress exist; cross-target release artifacts are not published |
+
+**Master task-list checkbox completion:** 6 of 49 explicitly checked items = 12%.
+
+---
+
 ## Phase 1: Foundation & Infrastructure (mostly complete)
 
 - [x] 1.1 Install and authenticate GitHub CLI (`gh`) — `gh 2.106.0` installed

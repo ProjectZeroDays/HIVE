@@ -289,7 +289,11 @@ func (s *Server) pgUpdateAgent(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 400, "built-in agent name/description cannot be modified")
 		return
 	}
-	var req struct{ Name, Description string }
+	var req struct {
+		Name        string
+		Description string
+		Enabled     *bool
+	}
 	if err := decode(r, &req); err != nil {
 		writeErr(w, 400, err.Error())
 		return
@@ -302,6 +306,12 @@ func (s *Server) pgUpdateAgent(w http.ResponseWriter, r *http.Request) {
 	if err := pg.UpdateAgentMeta(a.Key, req.Name, req.Description); err != nil {
 		writeErr(w, 500, err.Error())
 		return
+	}
+	if req.Enabled != nil {
+		if err := pg.SetAgentEnabled(a.Key, *req.Enabled); err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
 	}
 	writeJSON(w, 200, map[string]any{"ok": true})
 }
@@ -987,6 +997,7 @@ func (s *Server) pgSaveMCP(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
+	m.EnabledSet = body.Enabled != nil
 	isNew := m.ID == 0
 	if err := unmaskMCPEnv(pg, &m); err != nil {
 		writeErr(w, 400, err.Error())
@@ -1197,6 +1208,8 @@ func (s *Server) fsCreateSkill(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Name          string   `json:"name"`
 		Description   string   `json:"description"`   // required per agentskills.io spec
+		Version       string   `json:"version"`       // optional; defaults to 1.0.0
+		Tags          []string `json:"tags"`          // optional; defaults to the skill name
 		License       string   `json:"license"`       // optional
 		Compatibility string   `json:"compatibility"` // optional
 		MCPs          []string `json:"mcps"`          // optional; MCP servers this skill unlocks
@@ -1214,6 +1227,16 @@ func (s *Server) fsCreateSkill(w http.ResponseWriter, r *http.Request) {
 	if strings.TrimSpace(body.Description) == "" {
 		writeErr(w, 400, "description is required")
 		return
+	}
+	body.Name = strings.TrimSpace(body.Name)
+	body.Description = strings.TrimSpace(body.Description)
+	body.Version = strings.TrimSpace(body.Version)
+	if body.Version == "" {
+		body.Version = "1.0.0"
+	}
+	body.Tags = cleanStrs(body.Tags)
+	if len(body.Tags) == 0 {
+		body.Tags = []string{body.Name}
 	}
 	var agentIDs []int64
 	if body.Visibility != nil {
@@ -1255,6 +1278,12 @@ func (s *Server) fsCreateSkill(w http.ResponseWriter, r *http.Request) {
 	sb.WriteString("---\n")
 	fmt.Fprintf(&sb, "name: %s\n", yamlScalar(body.Name))
 	fmt.Fprintf(&sb, "description: %s\n", yamlScalar(body.Description))
+	fmt.Fprintf(&sb, "version: %s\n", yamlScalar(body.Version))
+	quotedTags := make([]string, len(body.Tags))
+	for i, tag := range body.Tags {
+		quotedTags[i] = yamlScalar(tag)
+	}
+	fmt.Fprintf(&sb, "tags: [%s]\n", strings.Join(quotedTags, ", "))
 	if body.License != "" {
 		fmt.Fprintf(&sb, "license: %s\n", yamlScalar(body.License))
 	}
@@ -1281,6 +1310,11 @@ func (s *Server) fsCreateSkill(w http.ResponseWriter, r *http.Request) {
 	if err := os.WriteFile(filepath.Join(skillPath, "SKILL.md"), []byte(sb.String()), 0o644); err != nil {
 		_ = os.RemoveAll(skillPath)
 		writeErr(w, 500, err.Error())
+		return
+	}
+	if err := validateSkillMarkdown([]byte(sb.String()), body.Name, body.Name); err != nil {
+		_ = os.RemoveAll(skillPath)
+		writeErr(w, 400, err.Error())
 		return
 	}
 	// Verify with the real parser: a description containing ": " (or any value that
@@ -1471,10 +1505,11 @@ func rewriteSkillFrontmatter(content []byte, mcps *[]string, description, licens
 
 // zip-upload safety caps (defeat zip bombs / runaway archives).
 const (
-	maxSkillZipBytes   = 20 << 20  // 20MB compressed request body
-	maxSkillTotalBytes = 100 << 20 // 100MB total uncompressed
-	maxSkillFileBytes  = 20 << 20  // 20MB per extracted file
-	maxSkillEntries    = 4000      // max files in the archive
+	maxSkillZipBytes      = 20 << 20  // 20MB compressed request body
+	maxSkillTotalBytes    = 100 << 20 // 100MB total uncompressed
+	maxSkillFileBytes     = 20 << 20  // 20MB per extracted file
+	maxSkillEntries       = 4000      // max files in the archive
+	maxSkillMarkdownBytes = 64 << 10  // 64KB SKILL.md frontmatter/body
 )
 
 // skillNameFromFrontmatter extracts the `name:` value from a SKILL.md's YAML
@@ -1499,6 +1534,127 @@ func skillNameFromFrontmatter(md []byte) string {
 	return ""
 }
 
+// skillFrontmatterValue reads one scalar field from the block between the first
+// two --- lines. It intentionally uses the real SKILL.md convention rather than
+// importing a YAML dependency for a few scalar fields.
+func skillFrontmatterValue(md []byte, key string) string {
+	lines := strings.Split(string(md), "\n")
+	inFM := false
+	for _, ln := range lines {
+		t := strings.TrimSpace(ln)
+		if t == "---" {
+			if !inFM {
+				inFM = true
+				continue
+			}
+			break
+		}
+		if !inFM {
+			continue
+		}
+		if !strings.HasPrefix(t, key+":") {
+			continue
+		}
+		v := strings.TrimSpace(strings.TrimPrefix(t, key+":"))
+		v = strings.Trim(v, `"'`)
+		v = strings.ReplaceAll(v, "''", "'")
+		return strings.TrimSpace(v)
+	}
+	return ""
+}
+
+var skillVersionPattern = regexp.MustCompile(`^v?[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$`)
+
+func skillFrontmatterTags(md []byte) []string {
+	raw := skillFrontmatterValue(md, "tags")
+	raw = strings.TrimSpace(raw)
+	raw = strings.TrimPrefix(raw, "[")
+	raw = strings.TrimSuffix(raw, "]")
+	if raw == "" {
+		return nil
+	}
+	out := make([]string, 0)
+	for _, item := range strings.Split(raw, ",") {
+		tag := strings.Trim(strings.TrimSpace(item), `"'`)
+		if tag != "" {
+			out = append(out, tag)
+		}
+	}
+	return out
+}
+
+// validateSkillMarkdown enforces the uploadable skill contract:
+// valid name, matching directory slug, trigger-style description, version,
+// tags, 64 KB SKILL.md cap, and a non-empty instruction body.
+func validateSkillMarkdown(md []byte, wantName, wantDir string) error {
+	if len(md) > maxSkillMarkdownBytes {
+		return fmt.Errorf("SKILL.md must be 64 KB or smaller")
+	}
+	name := skillNameFromFrontmatter(md)
+	if name == "" {
+		return fmt.Errorf("SKILL.md frontmatter field \"name\" is required")
+	}
+	if !validSkillName(name) {
+		return fmt.Errorf("SKILL.md field \"name\" is invalid: %q", name)
+	}
+	if wantName != "" && name != wantName {
+		return fmt.Errorf("SKILL.md field \"name\" %q does not match directory slug %q", name, wantName)
+	}
+	if wantDir != "" && name != wantDir {
+		return fmt.Errorf("SKILL.md field \"name\" %q does not match directory slug %q", name, wantDir)
+	}
+
+	description := skillFrontmatterValue(md, "description")
+	if description == "" {
+		return fmt.Errorf("SKILL.md frontmatter field \"description\" is required")
+	}
+	if len([]rune(description)) > 1024 {
+		return fmt.Errorf("SKILL.md field \"description\" must be 1024 runes or fewer")
+	}
+	descLower := strings.ToLower(description)
+	if !strings.HasPrefix(descLower, "use this skill when ") &&
+		!strings.HasPrefix(descLower, "invoke this skill when ") &&
+		!strings.HasPrefix(descLower, "use when ") {
+		return fmt.Errorf("SKILL.md field \"description\" must start with \"Use this skill when\" or \"Invoke this skill when\"")
+	}
+
+	version := skillFrontmatterValue(md, "version")
+	if version == "" {
+		return fmt.Errorf("SKILL.md frontmatter field \"version\" is required")
+	}
+	if !skillVersionPattern.MatchString(version) {
+		return fmt.Errorf("SKILL.md field \"version\" must be a semantic version such as 1.0.0")
+	}
+	if len(skillFrontmatterTags(md)) == 0 {
+		return fmt.Errorf("SKILL.md frontmatter field \"tags\" is required")
+	}
+
+	lines := strings.Split(string(md), "\n")
+	bodyLines := make([]string, 0)
+	frontmatterClosed := false
+	sawOpening := false
+	for _, ln := range lines {
+		t := strings.TrimSpace(ln)
+		if t == "---" {
+			if !sawOpening {
+				sawOpening = true
+				continue
+			}
+			frontmatterClosed = true
+			continue
+		}
+		if frontmatterClosed {
+			bodyLines = append(bodyLines, ln)
+		}
+	}
+	body := strings.TrimSpace(strings.Join(bodyLines, "\n"))
+	body = strings.TrimSpace(strings.Trim(body, "<!-- -->"))
+	if body == "" {
+		return fmt.Errorf("SKILL.md instruction body is required")
+	}
+	return nil
+}
+
 // fsUploadSkill installs a skill from an uploaded .zip. The archive must contain a
 // SKILL.md (at the root or under a single top-level dir); the skill name is taken
 // from that file's `name:` frontmatter (falling back to the top dir / zip name).
@@ -1507,7 +1663,7 @@ func skillNameFromFrontmatter(md []byte) string {
 // existing skill of the same name.
 func (s *Server) fsUploadSkill(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxSkillZipBytes)
-	file, hdr, err := r.FormFile("file")
+	file, _, err := r.FormFile("file")
 	if err != nil {
 		writeErr(w, 400, "missing upload file (form field file) or size limit exceeded")
 		return
@@ -1528,6 +1684,12 @@ func (s *Server) fsUploadSkill(w http.ResponseWriter, r *http.Request) {
 	if err := checkSkillZipMethods(entriesAll); err != nil {
 		writeErr(w, 400, err.Error())
 		return
+	}
+	for _, entry := range entriesAll {
+		if _, msg := skillRelPath(entry.name); msg != "" {
+			writeErr(w, 400, "archive contains an illegal path "+entry.name+": "+msg)
+			return
+		}
 	}
 
 	// locate the shallowest SKILL.md → its directory is the skill root inside the zip.
@@ -1558,16 +1720,24 @@ func (s *Server) fsUploadSkill(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	name := skillNameFromFrontmatter(md)
-	if name == "" && prefix != "" {
-		name = path.Base(strings.TrimSuffix(prefix, "/"))
-	}
 	if name == "" {
-		base := path.Base(filepath.ToSlash(hdr.Filename))
-		name = strings.TrimSuffix(base, path.Ext(base))
+		writeErr(w, 400, "SKILL.md frontmatter field \"name\" is required")
+		return
 	}
 	if !validSkillName(name) {
 		writeErr(w, 400, "invalid skill name (taken from the name field of SKILL.md): "+name+
 			"(max 64 chars, starts with a letter, only lowercase letters/digits/hyphens or non-ASCII letters such as Chinese, no spaces, dots, or path separators)")
+		return
+	}
+	dirName := ""
+	if prefix != "" {
+		dirName = path.Base(strings.TrimSuffix(prefix, "/"))
+	}
+	if dirName == "" {
+		dirName = name
+	}
+	if err := validateSkillMarkdown(md, name, dirName); err != nil {
+		writeErr(w, 400, err.Error())
 		return
 	}
 

@@ -19,13 +19,13 @@ import (
 // =====================================================================
 
 type Team struct {
-	ID        int64     `json:"id"`
-	Name      string    `json:"name"`
-	Slug      string    `json:"slug"`
-	OwnerID   int64     `json:"owner_id"`
-	MemberCount int    `json:"member_count"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	ID          int64     `json:"id"`
+	Name        string    `json:"name"`
+	Slug        string    `json:"slug"`
+	OwnerID     int64     `json:"owner_id"`
+	MemberCount int       `json:"member_count"`
+	CreatedAt   time.Time `json:"created_at"`
+	UpdatedAt   time.Time `json:"updated_at"`
 }
 
 type TeamMember struct {
@@ -49,20 +49,20 @@ type Campaign struct {
 }
 
 type CampaignTask struct {
-	ID          string    `json:"id"`
-	Name        string    `json:"name"`
-	Goal        string    `json:"goal"`
-	Status      string    `json:"status"`
-	CreatedAt   time.Time `json:"created_at"`
-	CompletedAt time.Time `json:"completed_at,omitempty"`
+	ID          string     `json:"id"`
+	Name        string     `json:"name"`
+	Goal        string     `json:"goal"`
+	Status      string     `json:"status"`
+	CreatedAt   time.Time  `json:"created_at"`
+	CompletedAt *time.Time `json:"completed_at,omitempty"`
 }
 
 type CampaignStats struct {
-	TotalTasks     int `json:"total_tasks"`
-	RunningTasks   int `json:"running_tasks"`
-	DoneTasks      int `json:"done_tasks"`
-	FailedTasks    int `json:"failed_tasks"`
-	TotalFindings  int `json:"total_findings"`
+	TotalTasks    int `json:"total_tasks"`
+	RunningTasks  int `json:"running_tasks"`
+	DoneTasks     int `json:"done_tasks"`
+	FailedTasks   int `json:"failed_tasks"`
+	TotalFindings int `json:"total_findings"`
 }
 
 // =====================================================================
@@ -113,8 +113,8 @@ func (s *Server) createTeam(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		Name  string `json:"name"`
-		Slug  string `json:"slug"`
+		Name string `json:"name"`
+		Slug string `json:"slug"`
 	}
 	body := json.NewDecoder(r.Body)
 	body.DisallowUnknownFields()
@@ -151,6 +151,12 @@ func (s *Server) createTeam(w http.ResponseWriter, r *http.Request) {
 	`, req.Name, req.Slug, ownerID).Scan(&teamID)
 	if err != nil {
 		if strings.Contains(err.Error(), "unique") {
+			var existingID int64
+			if lookupErr := s.m.pg.QueryRow(`SELECT id FROM teams WHERE slug=$1 AND owner_id=$2 AND name=$3`, req.Slug, ownerID, req.Name).Scan(&existingID); lookupErr == nil {
+				_, _ = s.m.pg.Exec(`UPDATE users SET team_id=$2 WHERE id=$1`, ownerID, existingID)
+				writeJSON(w, 201, map[string]any{"id": existingID, "created": false})
+				return
+			}
 			writeErr(w, 409, "team slug already exists")
 			return
 		}
@@ -158,13 +164,9 @@ func (s *Server) createTeam(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Make the owner a member of their own team.
-	if _, err := s.m.pg.Exec(`
-		INSERT INTO users (email, password_hash, role, team_id)
-		VALUES ($1, '', 'owner', $2)
-		ON CONFLICT (email) DO UPDATE SET team_id = $2
-		RETURNING id
-	`, fmt.Sprintf("owner+%d@team.local", teamID), teamID); err != nil {
+	// Make the existing owner account a member of their own team. Creating a
+	// synthetic user row is unnecessary and can collide with the seeded owner id.
+	if _, err := s.m.pg.Exec(`UPDATE users SET team_id=$2 WHERE id=$1`, ownerID, teamID); err != nil {
 		log.Printf("[teams] could not ensure owner user row: %v", err)
 	}
 
@@ -220,8 +222,8 @@ func (s *Server) updateTeam(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		Name  string `json:"name,omitempty"`
-		Slug  string `json:"slug,omitempty"`
+		Name string `json:"name,omitempty"`
+		Slug string `json:"slug,omitempty"`
 	}
 	if !decodeJSON(w, r, &req) {
 		return
@@ -407,6 +409,7 @@ func (s *Server) createCampaign(w http.ResponseWriter, r *http.Request) {
 		Name        string `json:"name"`
 		Description string `json:"description"`
 		Goal        string `json:"goal"`
+		Status      string `json:"status"`
 	}
 	if !decodeJSON(w, r, &req) {
 		return
@@ -418,6 +421,16 @@ func (s *Server) createCampaign(w http.ResponseWriter, r *http.Request) {
 	}
 	if req.TeamID == 0 {
 		writeErr(w, 400, "team_id required")
+		return
+	}
+	status := strings.TrimSpace(req.Status)
+	if status == "" {
+		status = "active"
+	}
+	switch status {
+	case "active", "paused", "completed", "archived":
+	default:
+		writeErr(w, 400, "invalid campaign status")
 		return
 	}
 
@@ -437,10 +450,10 @@ func (s *Server) createCampaign(w http.ResponseWriter, r *http.Request) {
 
 	var campaignID int64
 	err = s.m.pg.QueryRow(`
-		INSERT INTO campaigns (team_id, name, description, goal, owner_id)
-		VALUES ($1, $2, $3, $4, $5)
+		INSERT INTO campaigns (team_id, name, description, goal, status, owner_id)
+		VALUES ($1, $2, $3, $4, $5, $6)
 		RETURNING id
-	`, req.TeamID, req.Name, req.Description, req.Goal, ownerID).Scan(&campaignID)
+	`, req.TeamID, req.Name, req.Description, req.Goal, status, ownerID).Scan(&campaignID)
 	if err != nil {
 		writeErr(w, 500, err.Error())
 		return
@@ -765,9 +778,13 @@ func (s *Server) listCampaignTasks(w http.ResponseWriter, r *http.Request) {
 	var tasks []CampaignTask
 	for rows.Next() {
 		var t CampaignTask
-		if err := rows.Scan(&t.ID, &t.Name, &t.Goal, &t.Status, &t.CreatedAt, &t.CompletedAt); err != nil {
+		var completedAt sql.NullTime
+		if err := rows.Scan(&t.ID, &t.Name, &t.Goal, &t.Status, &t.CreatedAt, &completedAt); err != nil {
 			writeErr(w, 500, err.Error())
 			return
+		}
+		if completedAt.Valid {
+			t.CompletedAt = &completedAt.Time
 		}
 		tasks = append(tasks, t)
 	}
@@ -792,12 +809,29 @@ func (s *Server) addCampaignTask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		TaskID int64 `json:"task_id"`
+		TaskID json.RawMessage `json:"task_id"`
 	}
 	if !decodeJSON(w, r, &req) {
 		return
 	}
-	if req.TaskID == 0 {
+	if len(req.TaskID) == 0 {
+		writeErr(w, 400, "task_id required")
+		return
+	}
+	var taskID int64
+	if err := json.Unmarshal(req.TaskID, &taskID); err != nil {
+		var taskIDText string
+		if err2 := json.Unmarshal(req.TaskID, &taskIDText); err2 != nil {
+			writeErr(w, 400, "invalid task_id")
+			return
+		}
+		taskID, err = strconv.ParseInt(taskIDText, 10, 64)
+		if err != nil {
+			writeErr(w, 400, "invalid task_id")
+			return
+		}
+	}
+	if taskID == 0 {
 		writeErr(w, 400, "task_id required")
 		return
 	}
@@ -824,7 +858,7 @@ func (s *Server) addCampaignTask(w http.ResponseWriter, r *http.Request) {
 
 	// Verify the task exists.
 	var exists bool
-	err = s.m.pg.QueryRow(`SELECT EXISTS(SELECT 1 FROM tasks WHERE id=$1)`, req.TaskID).Scan(&exists)
+	err = s.m.pg.QueryRow(`SELECT EXISTS(SELECT 1 FROM tasks WHERE id=$1)`, taskID).Scan(&exists)
 	if err != nil || !exists {
 		writeErr(w, 404, "task not found")
 		return
@@ -834,7 +868,7 @@ func (s *Server) addCampaignTask(w http.ResponseWriter, r *http.Request) {
 		INSERT INTO campaign_tasks (campaign_id, task_id)
 		VALUES ($1, $2)
 		ON CONFLICT DO NOTHING
-	`, campaignID, req.TaskID); err != nil {
+	`, campaignID, taskID); err != nil {
 		writeErr(w, 500, err.Error())
 		return
 	}

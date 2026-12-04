@@ -653,6 +653,13 @@ func (d *DB) UpdateAgentMeta(key, name, description string) error {
 	return err
 }
 
+// SetAgentEnabled toggles a custom agent without changing its identity or
+// configuration. Built-in agents are protected by the builtin=false guard.
+func (d *DB) SetAgentEnabled(key string, enabled bool) error {
+	_, err := d.Exec(`UPDATE agents SET enabled=$2 WHERE key=$1 AND builtin=false`, key, enabled)
+	return err
+}
+
 // DeleteAgent removes a custom agent. Built-in agents are protected by the
 // builtin=false guard. agent_prompts / agent_prompt_vars / visibility rows cascade
 // via FK; tools.agents bindings for the key are cleaned by the caller.
@@ -897,6 +904,7 @@ type MCPServer struct {
 	Env            json.RawMessage `json:"env"`
 	URL            string          `json:"url,omitempty"`
 	Enabled        bool            `json:"enabled"`
+	EnabledSet     bool            `json:"-"`
 	Insecure       bool            `json:"insecure"`        // http: skip TLS cert verification (self-signed servers, issue #108)
 	TimeoutSeconds int             `json:"timeout_seconds"` // http: per-request timeout in seconds; 0 = default 120
 	LastConnectAt  *time.Time      `json:"last_connect_at,omitempty"`
@@ -1032,9 +1040,13 @@ func (d *DB) SaveMCP(m *MCPServer) (int64, error) {
 			return 0, err
 		}
 		defer tx.Rollback()
+		enabled := m.Enabled
+		if !m.EnabledSet && !enabled {
+			enabled = true
+		}
 		var id int64
 		err = tx.QueryRow(`INSERT INTO mcp_servers(name,transport,command,args,env,url,enabled,insecure,timeout_seconds) VALUES ($1,$2,NULLIF($3,''),$4,$5,NULLIF($6,''),$7,$8,$9) RETURNING id`,
-			m.Name, m.Transport, m.Command, args, env, m.URL, m.Enabled, m.Insecure, timeout).Scan(&id)
+			m.Name, m.Transport, m.Command, args, env, m.URL, enabled, m.Insecure, timeout).Scan(&id)
 		if err != nil {
 			return 0, err
 		}

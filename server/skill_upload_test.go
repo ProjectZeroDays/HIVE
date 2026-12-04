@@ -127,7 +127,7 @@ func uploadZip(t *testing.T, skillDir string, filename string, data []byte) (*ht
 	return rr, out
 }
 
-const zhSkillMD = "---\nname: chinese-skill\ndescription: test\n---\nbody\n"
+const zhSkillMD = "---\nname: chinese-skill\ndescription: Use this skill when a Chinese-language API reconnaissance task is in scope.\nversion: 1.0.0\ntags: [recon, api]\n---\n## Steps\n1. Confirm scope.\n2. Run recon.\n"
 
 // A zstd-compressed archive (an optional WinZip compression method) used to blow up with
 // "zip: unsupported compression"; it now installs like any Deflate archive.
@@ -239,5 +239,23 @@ func TestSkillNameFromFrontmatterQuoted(t *testing.T) {
 	got := skillNameFromFrontmatter([]byte("---\nname: \"chinese-skill\"\ndescription: x\n---\n"))
 	if got != "chinese-skill" {
 		t.Fatalf("name = %q, want chinese-skill", got)
+	}
+}
+
+func TestUploadSkillRejectsIncompleteSchema(t *testing.T) {
+	data := buildZip(t,
+		zipFile{
+			name:   "demo/SKILL.md",
+			body:   "---\nname: demo\ndescription: Use this skill when a recon task is in scope.\ntags: [recon]\n---\n## Steps\n1. Confirm scope.\n",
+			method: zip.Deflate,
+		},
+	)
+	rr, out := uploadZip(t, t.TempDir(), "demo.zip", data)
+	if rr.Code != 400 {
+		t.Fatalf("status = %d, want 400 (body %v)", rr.Code, out)
+	}
+	msg, _ := out["error"].(string)
+	if !strings.Contains(msg, "version") {
+		t.Fatalf("error = %q, want named version field", msg)
 	}
 }

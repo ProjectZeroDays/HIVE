@@ -13,6 +13,10 @@ Below is a compressed, coding-agent-ready architecture blueprint that incorporat
   Experiment framework
   Governance-first swarm model
 
+## Implementation status snapshot
+
+The 35-item execution queue is tracked in `.opencode/hive/QUEUE.md`. The current code-evidence average is **48%**. Parts 01 and 02 are complete; 03, 04, 05, 06, 07, 08, 14, 24, and 27 are being advanced in the active workstream. Parts 09–10 and 17–34 remain gated by remaining implementation, authorization review, and verification.
+
 The goal is maximum implementation guidance with minimum verbosity.
 
 HIVE ULTIMATE BLUEPRINT (CODING AGENT VERSION)

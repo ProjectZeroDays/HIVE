@@ -87,6 +87,9 @@ func TestMgmtAPI(t *testing.T) {
 	}
 	mid := int64(out["id"].(float64))
 
+	// SaveMCP grants all agents on create. Isolate this test to planner-only
+	// visibility before exercising the resource-side endpoint.
+	m.pg.Exec(`DELETE FROM agent_visibility WHERE resource_kind='mcp' AND resource_id=$1`, mid)
 	ag, _ := m.pg.GetAgentByKey("planner")
 	code, _ = do("PUT", "/api/agents/planner/visibility", map[string]any{"mcp": []int64{mid}, "skill": []int64{}})
 	if code != 200 {

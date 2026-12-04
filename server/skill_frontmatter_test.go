@@ -70,3 +70,68 @@ func TestSkillFrontmatterRoundTrip(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 }
+
+func TestValidateSkillMarkdownSchema(t *testing.T) {
+	valid := []byte(`---
+name: port-sweep
+description: Use this skill when a fast TCP port sweep is needed for an in-scope host.
+version: 1.0.0
+tags: [recon, tcp]
+---
+
+## Steps
+1. Confirm target scope.
+2. Run the approved port-sweep command.
+`)
+	if err := validateSkillMarkdown(valid, "port-sweep", "port-sweep"); err != nil {
+		t.Fatalf("valid skill rejected: %v", err)
+	}
+
+	cases := []struct {
+		name string
+		md   string
+		want string
+	}{
+		{
+			name: "missing name",
+			md:   "---\ndescription: Use this skill when recon is needed.\nversion: 1.0.0\ntags: [recon]\n---\n## Steps\n1. Run recon.\n",
+			want: "field \"name\"",
+		},
+		{
+			name: "name directory mismatch",
+			md:   "---\nname: other\ndescription: Use this skill when recon is needed.\nversion: 1.0.0\ntags: [recon]\n---\n## Steps\n1. Run recon.\n",
+			want: "does not match directory",
+		},
+		{
+			name: "bad description",
+			md:   "---\nname: port-sweep\ndescription: Fast recon.\nversion: 1.0.0\ntags: [recon]\n---\n## Steps\n1. Run recon.\n",
+			want: "description",
+		},
+		{
+			name: "missing version",
+			md:   "---\nname: port-sweep\ndescription: Use this skill when recon is needed.\ntags: [recon]\n---\n## Steps\n1. Run recon.\n",
+			want: "version",
+		},
+		{
+			name: "missing tags",
+			md:   "---\nname: port-sweep\ndescription: Use this skill when recon is needed.\nversion: 1.0.0\n---\n## Steps\n1. Run recon.\n",
+			want: "tags",
+		},
+		{
+			name: "missing body",
+			md:   "---\nname: port-sweep\ndescription: Use this skill when recon is needed.\nversion: 1.0.0\ntags: [recon]\n---\n",
+			want: "instruction body",
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			err := validateSkillMarkdown([]byte(tc.md), "port-sweep", "port-sweep")
+			if err == nil {
+				t.Fatal("invalid skill unexpectedly accepted")
+			}
+			if !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("error %q does not contain %q", err, tc.want)
+			}
+		})
+	}
+}

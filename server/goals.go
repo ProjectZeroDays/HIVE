@@ -30,6 +30,22 @@ func (s *Server) launchTask(t *Task, seedText string, seedFirstIntent bool) {
 		return
 	}
 	s.seed(t, seedText)
+	// The HTTP/API contract should return with at least one durable goal node,
+	// even before an LLM provider answers or a background decomposition round
+	// finishes. createGoals will replace/expand this with decomposed goals when
+	// decomposition succeeds.
+	if t != nil && t.Store != nil {
+		if existing, err := t.Store.ListByKind(db.KindGoal, 10); err == nil && len(existing) == 0 {
+			raw := strings.TrimSpace(t.Goal)
+			if raw != "" {
+				origin, _ := t.Store.OriginFactID()
+				id, _ := t.Store.AddNode(db.KindGoal, map[string]any{"text": raw}, 0, "open", "system", nil)
+				if origin > 0 && id > 0 {
+					_ = t.Store.Link(origin, db.RelSpawns, id)
+				}
+			}
+		}
+	}
 	if seedFirstIntent {
 		s.seedFirstIntent(t)
 	}

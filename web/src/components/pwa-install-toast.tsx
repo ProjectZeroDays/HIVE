@@ -25,6 +25,14 @@ export function PWAInstallToast() {
   useEffect(() => {
     setPlatform(detectPlatform());
 
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker
+        .register("/sw.js")
+        .catch((registrationError) => {
+          console.log("SW registration failed: ", registrationError);
+        });
+    }
+
     // Detect if already running as PWA
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches;
     const isInStandaloneMode = (window.navigator as any).standalone === true;

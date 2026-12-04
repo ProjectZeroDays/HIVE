@@ -82,12 +82,12 @@ export default function ExtensibilityPage() {
   const [uploading, setUploading] = useState(false);
 
   // paste path
-  const [pasteKind, setPasteKind] = useState<"custom-tool" | "mcp">("custom-tool");
+  const [pasteKind, setPasteKind] = useState<"custom-tool" | "mcp" | "agent">("custom-tool");
   const [pasteConfig, setPasteConfig] = useState("");
   const [pasting, setPasting] = useState(false);
 
   // template path
-  const [templateKind, setTemplateKind] = useState<"skill" | "custom-tool" | "mcp">("skill");
+  const [templateKind, setTemplateKind] = useState<"skill" | "custom-tool" | "mcp" | "agent">("skill");
   const [templateName, setTemplateName] = useState("");
   const [templateDesc, setTemplateDesc] = useState("");
   const [templating, setTemplating] = useState(false);
@@ -184,8 +184,8 @@ export default function ExtensibilityPage() {
           const m = (await api.mcpServers()).find((x) => x.id === id);
           if (m) await api.saveMcpServer({ ...m, enabled: next });
         } else if (item.type === "agent") {
-          // agent enabled toggle lives on the Agents page; refresh here
-          await Promise.resolve();
+          const key = item.id.slice("agent:".length);
+          await api.updateAgent(key, item.name, item.description ?? "", next);
         }
         toast.success(`${item.name} ${next ? "enabled" : "disabled"}`);
       } catch (e) {
@@ -206,8 +206,7 @@ export default function ExtensibilityPage() {
       else if (item.type === "custom-tool") await api.deleteCustomTool(item.name);
       else if (item.type === "mcp") await api.deleteMcpServer(Number(item.id.split(":")[1]));
       else if (item.type === "agent") {
-        toast.warning("Agent removal is handled on the Agents page");
-        return;
+        await api.deleteAgent(item.id.slice("agent:".length));
       }
       toast.success(`Uninstalled ${item.name}`);
       load();
@@ -225,7 +224,33 @@ export default function ExtensibilityPage() {
         if (installType === "skill") {
           await api.uploadSkill(uploadFile);
         } else {
-          throw new Error("Upload install is currently supported for skills (.zip with SKILL.md)");
+          const parsed = JSON.parse(await uploadFile.text());
+          if (installType === "custom-tool") {
+            if (!parsed.key || !parsed.description) throw new Error("custom tool needs key + description");
+            await api.createCustomTool({
+              key: parsed.key,
+              description: parsed.description,
+              schema: parsed.schema ?? { type: "object", properties: {} },
+              agents: parsed.agents ?? [],
+              enabled: parsed.enabled ?? true,
+              kind: parsed.kind ?? "command",
+              exec: parsed.exec ?? {},
+              deferred: parsed.deferred ?? false,
+            });
+          } else if (installType === "mcp") {
+            await api.saveMcpServer({
+              name: parsed.name,
+              transport: parsed.transport ?? "stdio",
+              command: parsed.command,
+              args: parsed.args ?? [],
+              env: parsed.env ?? {},
+              url: parsed.url,
+              enabled: parsed.enabled ?? true,
+            });
+          } else {
+            if (!parsed.key || !parsed.name) throw new Error("agent needs key + name");
+            await api.createAgent(parsed.key, parsed.name, parsed.description ?? "");
+          }
         }
         toast.success(`Installed ${uploadFile.name}`);
       } else if (installPath === "paste") {
@@ -243,7 +268,7 @@ export default function ExtensibilityPage() {
             exec: parsed.exec ?? {},
             deferred: parsed.deferred ?? false,
           });
-        } else {
+        } else if (pasteKind === "mcp") {
           await api.saveMcpServer({
             name: parsed.name,
             transport: parsed.transport ?? "stdio",
@@ -253,6 +278,9 @@ export default function ExtensibilityPage() {
             url: parsed.url,
             enabled: parsed.enabled ?? true,
           });
+        } else {
+          if (!parsed.key || !parsed.name) throw new Error("agent needs key + name");
+          await api.createAgent(parsed.key, parsed.name, parsed.description ?? "");
         }
         toast.success(`Installed via paste`);
       } else {
@@ -261,7 +289,9 @@ export default function ExtensibilityPage() {
           if (!templateName.trim()) throw new Error("name is required");
           await api.createSkill({
             name: templateName.trim(),
-            description: templateDesc.trim() || "Skill created from template",
+            description: templateDesc.trim() || `Use this skill when performing the ${templateName.trim()} workflow.`,
+            version: "1.0.0",
+            tags: [templateName.trim()],
           });
         } else if (templateKind === "custom-tool") {
           if (!templateName.trim()) throw new Error("name is required");
@@ -275,7 +305,7 @@ export default function ExtensibilityPage() {
             exec: {},
             deferred: false,
           });
-        } else {
+        } else if (templateKind === "mcp") {
           if (!templateName.trim()) throw new Error("name is required");
           await api.saveMcpServer({
             name: templateName.trim(),
@@ -285,6 +315,19 @@ export default function ExtensibilityPage() {
             env: {},
             enabled: true,
           });
+        } else {
+          if (!templateName.trim()) throw new Error("name is required");
+          const key = templateName
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "_")
+            .replace(/^_+|_+$/g, "");
+          if (!key) throw new Error("agent name must include a letter or digit");
+          await api.createAgent(
+            key,
+            templateName.trim(),
+            templateDesc.trim() || "Custom agent created from template",
+          );
         }
         toast.success(`Installed from template`);
       }
@@ -452,7 +495,6 @@ export default function ExtensibilityPage() {
                 <input
                   id="ext-upload"
                   type="file"
-                  ref={null as any}
                   className="hidden"
                   onChange={onUploadPick}
                 />
@@ -472,7 +514,7 @@ export default function ExtensibilityPage() {
                   <p className="text-muted-foreground text-xs">
                     {installType === "skill"
                       ? "A .zip archive containing SKILL.md"
-                      : "Upload install for skills (.zip with SKILL.md)"}
+                      : "A JSON configuration file for the selected extension type"}
                   </p>
                 )}
               </div>
@@ -484,7 +526,7 @@ export default function ExtensibilityPage() {
                 <Label htmlFor="ext-paste-kind">Paste as <span className="text-destructive">*</span></Label>
                 <Select
                   value={pasteKind}
-                  onValueChange={(v) => setPasteKind(v as "custom-tool" | "mcp")}
+                  onValueChange={(v) => setPasteKind(v as "custom-tool" | "mcp" | "agent")}
                 >
                   <SelectTrigger className="w-48">
                     <SelectValue placeholder="Choose kind" />
@@ -492,6 +534,7 @@ export default function ExtensibilityPage() {
                   <SelectContent>
                     <SelectItem value="custom-tool">Custom tool (JSON)</SelectItem>
                     <SelectItem value="mcp">MCP server (JSON)</SelectItem>
+                    <SelectItem value="agent">Agent (JSON)</SelectItem>
                   </SelectContent>
                 </Select>
                 <Label htmlFor="ext-paste">Configuration JSON <span className="text-destructive">*</span></Label>
@@ -514,7 +557,7 @@ export default function ExtensibilityPage() {
                 <Label htmlFor="ext-template-kind">Create <span className="text-destructive">*</span></Label>
                 <Select
                   value={templateKind}
-                  onValueChange={(v) => setTemplateKind(v as "skill" | "custom-tool" | "mcp")}
+                  onValueChange={(v) => setTemplateKind(v as "skill" | "custom-tool" | "mcp" | "agent")}
                 >
                   <SelectTrigger className="w-48">
                     <SelectValue placeholder="Choose kind" />
@@ -523,6 +566,7 @@ export default function ExtensibilityPage() {
                     <SelectItem value="skill">Skill</SelectItem>
                     <SelectItem value="custom-tool">Custom tool</SelectItem>
                     <SelectItem value="mcp">MCP server</SelectItem>
+                    <SelectItem value="agent">Agent</SelectItem>
                   </SelectContent>
                 </Select>
                 <div className="grid gap-1.5">

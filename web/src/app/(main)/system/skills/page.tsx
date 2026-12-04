@@ -317,6 +317,8 @@ export default function SkillsPage() {
   const [newOpen, setNewOpen] = React.useState(false);
   const [newName, setNewName] = React.useState("");
   const [newDesc, setNewDesc] = React.useState("");
+  const [newVersion, setNewVersion] = React.useState("1.0.0");
+  const [newTags, setNewTags] = React.useState("");
   const [newLicense, setNewLicense] = React.useState("");
   const [newCompat, setNewCompat] = React.useState("");
   const [newInst, setNewInst] = React.useState("");
@@ -576,6 +578,8 @@ export default function SkillsPage() {
       const name = newName.trim();
       await api.createSkill({
         name, description: newDesc.trim(),
+        version: newVersion.trim() || "1.0.0",
+        tags: newTags.split(",").map((tag) => tag.trim()).filter(Boolean),
         license: newLicense.trim() || undefined,
         compatibility: newCompat.trim() || undefined,
         mcps: newMcps,
@@ -584,7 +588,8 @@ export default function SkillsPage() {
       });
       toast.success("Skill created");
       setNewOpen(false);
-      setNewName(""); setNewDesc(""); setNewLicense(""); setNewCompat(""); setNewInst("");
+      setNewName(""); setNewDesc(""); setNewVersion("1.0.0"); setNewTags("");
+      setNewLicense(""); setNewCompat(""); setNewInst("");
       setNewMcps(null); setNewVisibility(null);
       load();
     } catch (e) {
@@ -1052,8 +1057,18 @@ export default function SkillsPage() {
               <div className="grid gap-1.5">
                 <Label htmlFor="sk-desc">Description <span className="text-destructive">*</span></Label>
                 <Textarea id="sk-desc" rows={2} className="resize-none"
-                  placeholder="What this skill does and when to use it."
+                  placeholder="Use this skill when ... (one trigger-focused sentence)"
                   value={newDesc} onChange={(e) => setNewDesc(e.target.value)} />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="grid gap-1.5">
+                  <Label className="text-muted-foreground text-xs">Version</Label>
+                  <Input placeholder="1.0.0" value={newVersion} onChange={(e) => setNewVersion(e.target.value)} />
+                </div>
+                <div className="grid gap-1.5">
+                  <Label className="text-muted-foreground text-xs">Tags</Label>
+                  <Input placeholder="recon, api" value={newTags} onChange={(e) => setNewTags(e.target.value)} />
+                </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="grid gap-1.5">

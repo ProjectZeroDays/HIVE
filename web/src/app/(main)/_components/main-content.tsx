@@ -4,7 +4,7 @@ import { type ReactNode, useEffect, useState } from "react";
 
 import { usePathname } from "next/navigation";
 
-import { X } from "lucide-react";
+import { LoaderCircle, Wifi, WifiOff, X } from "lucide-react";
 
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
@@ -40,19 +40,59 @@ export function MainContent({ children }: { children: ReactNode }) {
   const currentUser = useCurrentUser();
   const pathname = usePathname();
   const [version, setVersion] = useState("");
+  const [connectionState, setConnectionState] = useState<"active" | "reconnecting" | "error">("reconnecting");
   // Only set when the backend has the opt-in update check on (HIVE_UPDATE_CHECK env) and found a newer release.
   const [latest, setLatest] = useState("");
 
   useEffect(() => {
-    api
-      .health()
-      .then((h) => {
+    let alive = true;
+
+    const checkConnection = async () => {
+      if (!navigator.onLine) {
+        if (alive) setConnectionState("error");
+        return;
+      }
+      if (alive) setConnectionState("reconnecting");
+      try {
+        const h = await api.health();
+        if (!alive) return;
+        setConnectionState("active");
         setVersion((h.version ?? "").replace(/^v(?=\d)/, ""));
         const l = h.latest_version ?? "";
         setLatest(l && getLocalStorageValue(UPDATE_DISMISSED_KEY) !== l ? l : "");
-      })
-      .catch(() => setVersion(""));
+      } catch {
+        if (alive) {
+          setConnectionState("error");
+          setVersion("");
+        }
+      }
+    };
+
+    const handleOnline = () => {
+      void checkConnection();
+    };
+    const handleOffline = () => setConnectionState("error");
+
+    void checkConnection();
+    const timer = window.setInterval(() => void checkConnection(), 30_000);
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
   }, []);
+
+  const connectionMeta =
+    connectionState === "active"
+      ? { label: "Connected", dot: "bg-emerald-500", icon: Wifi }
+      : connectionState === "reconnecting"
+        ? { label: "Reconnecting", dot: "bg-amber-500", icon: LoaderCircle }
+        : { label: "Connection error", dot: "bg-red-500", icon: WifiOff };
+  const ConnectionIcon = connectionMeta.icon;
 
   const updateBanner = latest ? (
     <div className="flex shrink-0 items-center justify-center gap-2 border-b bg-muted/50 px-4 py-1 text-xs">
@@ -101,6 +141,20 @@ export function MainContent({ children }: { children: ReactNode }) {
             <SearchDialog />
           </div>
           <div className="flex items-center gap-2">
+            <span
+              role="status"
+              aria-live="polite"
+              aria-label={`Backend status: ${connectionMeta.label}`}
+              title={`Backend status: ${connectionMeta.label}`}
+              className="flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs text-muted-foreground"
+            >
+              <span className={`size-1.5 rounded-full ${connectionMeta.dot}`} aria-hidden="true" />
+              <ConnectionIcon
+                className={`size-3.5 ${connectionState === "reconnecting" ? "animate-spin" : ""}`}
+                aria-hidden="true"
+              />
+              <span className="hidden sm:inline">{connectionMeta.label}</span>
+            </span>
             {version && (
               <span className="font-medium text-muted-foreground text-xs tabular-nums">Version · {version}</span>
             )}

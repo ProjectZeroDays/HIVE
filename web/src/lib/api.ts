@@ -1018,8 +1018,12 @@ export const api = {
   agents: () => get<{ agents: Agent[] }>("/agents").then((r) => arr(r.agents)),
   getAgent: (key: string) => get<AgentDetail>(`/agents/${key}`),
   createAgent: (key: string, name: string, description = "") => post<Agent>("/agents", { key, name, description }),
-  updateAgent: (key: string, name: string, description = "") =>
-    patch<{ ok: boolean }>(`/agents/${key}`, { name, description }),
+  updateAgent: (key: string, name: string, description = "", enabled?: boolean) =>
+    patch<{ ok: boolean }>(`/agents/${key}`, {
+      name,
+      description,
+      ...(enabled === undefined ? {} : { enabled }),
+    }),
   deleteAgent: (key: string) => del<{ deleted: string }>(`/agents/${key}`),
 
   // ---- conversations (chat page) ----
@@ -1161,6 +1165,8 @@ export const api = {
   createSkill: (s: {
     name: string;
     description: string;
+    version?: string;
+    tags?: string[];
     license?: string;
     compatibility?: string;
     mcps?: string[];

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ProjectZeroDays/edg-hive/db"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/ProjectZeroDays/edg-hive/db"
 )
 
 // Platform operation tools (for the built-in Auto agent): create/edit skills,
@@ -87,16 +87,38 @@ func (s *Server) toolCreateSkill() actool.CoreTool {
 		objSchema(map[string]any{
 			"name":         strParam("skill name (starts with a lowercase letter; letters/digits/hyphens)"),
 			"description":  strParam("skill description (required; what it does / when to use it)"),
+			"version":      strParam("semantic version, for example 1.0.0"),
+			"tags":         []string{"recon", "tcp"},
 			"instructions": strParam("Markdown body instructions (optional)"),
 		}, "name", "description"),
 		func(_ context.Context, in json.RawMessage) (actool.Result, error) {
-			var a struct{ Name, Description, Instructions string }
+			var a struct {
+				Name         string
+				Description  string
+				Version      string
+				Tags         []string
+				Instructions string
+			}
 			_ = json.Unmarshal(in, &a)
 			if !validSkillName(a.Name) {
 				return actool.Errorf("invalid skill name (must start with a lowercase letter, only letters/digits/hyphens, max 64)"), nil
 			}
 			if strings.TrimSpace(a.Description) == "" {
 				return actool.Errorf("description is required"), nil
+			}
+			descLower := strings.ToLower(strings.TrimSpace(a.Description))
+			if !strings.HasPrefix(descLower, "use this skill when ") &&
+				!strings.HasPrefix(descLower, "invoke this skill when ") &&
+				!strings.HasPrefix(descLower, "use when ") {
+				a.Description = "Use this skill when " + strings.Trim(strings.TrimSpace(a.Description), ".") + "."
+			}
+			a.Version = strings.TrimSpace(a.Version)
+			if a.Version == "" {
+				a.Version = "1.0.0"
+			}
+			a.Tags = cleanStrs(a.Tags)
+			if len(a.Tags) == 0 {
+				a.Tags = []string{a.Name}
 			}
 			path := filepath.Join(s.skillDir, a.Name)
 			if _, err := os.Stat(path); err == nil {
@@ -108,7 +130,13 @@ func (s *Server) toolCreateSkill() actool.CoreTool {
 			var b strings.Builder
 			b.WriteString("---\n")
 			fmt.Fprintf(&b, "name: %s\n", a.Name)
-			fmt.Fprintf(&b, "description: %s\n", a.Description)
+			fmt.Fprintf(&b, "description: %s\n", yamlScalar(a.Description))
+			fmt.Fprintf(&b, "version: %s\n", yamlScalar(a.Version))
+			quotedTags := make([]string, len(a.Tags))
+			for i, tag := range a.Tags {
+				quotedTags[i] = yamlScalar(tag)
+			}
+			fmt.Fprintf(&b, "tags: [%s]\n", strings.Join(quotedTags, ", "))
 			b.WriteString("---\n")
 			if strings.TrimSpace(a.Instructions) != "" {
 				b.WriteString(a.Instructions)
@@ -116,6 +144,10 @@ func (s *Server) toolCreateSkill() actool.CoreTool {
 				fmt.Fprintf(&b, "## %s\n\n1. \n2. \n3. \n", a.Name)
 			}
 			if err := os.WriteFile(filepath.Join(path, "SKILL.md"), []byte(b.String()), 0o644); err != nil {
+				_ = os.RemoveAll(path)
+				return actool.Errorf(err.Error()), nil
+			}
+			if err := validateSkillMarkdown([]byte(b.String()), a.Name, a.Name); err != nil {
 				_ = os.RemoveAll(path)
 				return actool.Errorf(err.Error()), nil
 			}

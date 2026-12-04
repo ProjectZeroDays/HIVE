@@ -27,7 +27,11 @@ func TestSkillTools(t *testing.T) {
 	if err != nil {
 		t.Fatalf("SKILL.md not written: %v", err)
 	}
-	if !strings.Contains(string(md), "name: my-skill") || !strings.Contains(string(md), "description: does X") || !strings.Contains(string(md), "1. a") {
+	if !strings.Contains(string(md), "name: my-skill") ||
+		!strings.Contains(string(md), "description: Use this skill when does X.") ||
+		!strings.Contains(string(md), "version: 1.0.0") ||
+		!strings.Contains(string(md), "tags: [my-skill]") ||
+		!strings.Contains(string(md), "1. a") {
 		t.Fatalf("SKILL.md content:\n%s", md)
 	}
 

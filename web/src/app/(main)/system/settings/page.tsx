@@ -2,7 +2,18 @@
 
 import * as React from "react";
 
-import { CpuIcon, FlaskConicalIcon, KeyboardIcon, RadioTowerIcon, SearchIcon, ShieldAlertIcon } from "lucide-react";
+import {
+  CpuIcon,
+  FlaskConicalIcon,
+  KeyboardIcon,
+  LinkIcon,
+  PlusIcon,
+  RadioTowerIcon,
+  SearchIcon,
+  ServerIcon,
+  ShieldAlertIcon,
+  Trash2Icon,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -16,6 +27,12 @@ import { CHAT_SEND_MODE_OPTIONS, type ChatSendMode, setChatSendMode, useChatSend
 import type { Settings } from "@/lib/types";
 
 export default function SystemSettingsPage() {
+  type SavedServerConnection = {
+    id: string;
+    name: string;
+    url: string;
+  };
+
   const [trafficCapture, setTrafficCapture] = React.useState(false);
   const [agentTrafficBinding, setAgentTrafficBinding] = React.useState(false);
   const [webSearch, setWebSearch] = React.useState(false);
@@ -41,6 +58,11 @@ export default function SystemSettingsPage() {
   const [injectWorker, setInjectWorker] = React.useState(true);
   // Experimental: noa context compaction (off by default).
   const [noaCompaction, setNoaCompaction] = React.useState(false);
+  const [serverConnections, setServerConnections] = React.useState<SavedServerConnection[]>([]);
+  const [serverConnectionId, setServerConnectionId] = React.useState("");
+  const [serverConnectionName, setServerConnectionName] = React.useState("");
+  const [serverConnectionUrl, setServerConnectionUrl] = React.useState("");
+  const [testingServerConnection, setTestingServerConnection] = React.useState(false);
   // Pure frontend preference: bypasses /api/settings, reads and writes localStorage directly.
   const sendMode = useChatSendMode();
 
@@ -104,6 +126,17 @@ export default function SystemSettingsPage() {
       .catch(() => undefined)
       .finally(() => setLoaded(true));
   }, [apply]);
+
+  React.useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem("hive-server-connections");
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as SavedServerConnection[];
+      if (Array.isArray(parsed)) setServerConnections(parsed.filter((item) => item.id && item.name && item.url));
+    } catch {
+      window.localStorage.removeItem("hive-server-connections");
+    }
+  }, []);
 
   const toggleTraffic = (v: boolean) => {
     setTrafficCapture(v); // optimistic
@@ -249,6 +282,77 @@ export default function SystemSettingsPage() {
       .finally(() => setTesting(false));
   };
 
+  const persistServerConnections = (next: SavedServerConnection[]) => {
+    setServerConnections(next);
+    window.localStorage.setItem("hive-server-connections", JSON.stringify(next));
+  };
+
+  const saveServerConnection = () => {
+    const name = serverConnectionName.trim();
+    const rawURL = serverConnectionUrl.trim();
+    if (!name) {
+      toast.error("Connection name is required");
+      return;
+    }
+    let parsedURL: URL;
+    try {
+      parsedURL = new URL(rawURL);
+    } catch {
+      toast.error("Enter a valid HTTP or HTTPS server URL");
+      return;
+    }
+    if (parsedURL.protocol !== "http:" && parsedURL.protocol !== "https:") {
+      toast.error("Server URL must use HTTP or HTTPS");
+      return;
+    }
+    const url = parsedURL.toString().replace(/\/+$/, "");
+    const id = serverConnectionId || `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const next = serverConnections.some((item) => item.id === id)
+      ? serverConnections.map((item) => (item.id === id ? { id, name, url } : item))
+      : [...serverConnections, { id, name, url }];
+    persistServerConnections(next);
+    setServerConnectionId("");
+    setServerConnectionName("");
+    setServerConnectionUrl("");
+    toast.success(serverConnectionId ? "Server connection updated" : "Server connection saved");
+  };
+
+  const editServerConnection = (connection: SavedServerConnection) => {
+    setServerConnectionId(connection.id);
+    setServerConnectionName(connection.name);
+    setServerConnectionUrl(connection.url);
+  };
+
+  const removeServerConnection = (id: string) => {
+    persistServerConnections(serverConnections.filter((item) => item.id !== id));
+    if (serverConnectionId === id) {
+      setServerConnectionId("");
+      setServerConnectionName("");
+      setServerConnectionUrl("");
+    }
+  };
+
+  const testServerConnection = async (url: string) => {
+    setTestingServerConnection(true);
+    try {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 8000);
+      const response = await fetch(`${url.replace(/\/+$/, "")}/api/health`, {
+        method: "GET",
+        signal: controller.signal,
+      });
+      window.clearTimeout(timer);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const body = await response.json() as { ok?: boolean };
+      if (body.ok === false) throw new Error("health check returned ok=false");
+      toast.success("Server connection is reachable");
+    } catch (e) {
+      toast.error("Server connection test failed: " + (e as Error).message);
+    } finally {
+      setTestingServerConnection(false);
+    }
+  };
+
   // brave-free selected but no key stored and none being entered → tool stays off.
   const braveNeedsKey = webSearch && backend === "brave-free" && !braveKeySet;
 
@@ -265,6 +369,93 @@ export default function SystemSettingsPage() {
           balance-fill by content height. Card spacing uses mb rather than gap — in a multi-column layout
           column-gap only covers the gaps between columns; row spacing must come from the children. */}
       <div className="columns-1 gap-4 md:gap-6 lg:columns-2">
+        <Card className="mb-4 break-inside-avoid md:mb-6">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <ServerIcon className="size-4" />
+              Server connections
+            </CardTitle>
+            <CardDescription>
+              Save frequently used HIVE endpoints in this browser. Profiles are local; credentials and secrets are never written to the repository.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            <div className="grid gap-2">
+              <Label htmlFor="server-name">Name</Label>
+              <Input
+                id="server-name"
+                placeholder="Home lab"
+                value={serverConnectionName}
+                onChange={(e) => setServerConnectionName(e.target.value)}
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="server-url">Server URL</Label>
+              <Input
+                id="server-url"
+                placeholder="https://hive.example.com"
+                value={serverConnectionUrl}
+                onChange={(e) => setServerConnectionUrl(e.target.value)}
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <Button type="button" size="sm" onClick={saveServerConnection}>
+                {serverConnectionId ? "Update" : "Add"}
+                {!serverConnectionId && <PlusIcon className="size-3.5" />}
+              </Button>
+              {serverConnectionId && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setServerConnectionId("");
+                    setServerConnectionName("");
+                    setServerConnectionUrl("");
+                  }}
+                >
+                  Cancel
+                </Button>
+              )}
+            </div>
+            {serverConnections.length > 0 && (
+              <div className="space-y-2">
+                {serverConnections.map((connection) => (
+                  <div key={connection.id} className="flex items-center gap-2 rounded-md border px-2 py-2">
+                    <LinkIcon className="size-3.5 shrink-0 text-muted-foreground" />
+                    <button
+                      type="button"
+                      className="min-w-0 flex-1 text-left"
+                      onClick={() => editServerConnection(connection)}
+                    >
+                      <p className="truncate text-sm font-medium">{connection.name}</p>
+                      <p className="truncate text-xs text-muted-foreground">{connection.url}</p>
+                    </button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={testingServerConnection}
+                      onClick={() => void testServerConnection(connection.url)}
+                    >
+                      Test
+                    </Button>
+                    <Button
+                      type="button"
+                      size="icon-sm"
+                      variant="ghost"
+                      aria-label={`Remove ${connection.name}`}
+                      onClick={() => removeServerConnection(connection.id)}
+                    >
+                      <Trash2Icon className="size-3.5" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
         <Card className="mb-4 break-inside-avoid md:mb-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">

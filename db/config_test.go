@@ -158,6 +158,7 @@ func TestConfigStores(t *testing.T) {
 	// dedicated table. Clear any pre-existing MCP visibility rows so the assertions
 	// below isolate on exactly what this test sets.
 	d.Exec(`DELETE FROM agent_visibility WHERE agent_id = $1 AND resource_kind = 'mcp'`, ag.ID)
+	d.Exec(`DELETE FROM agent_visibility WHERE resource_kind = 'mcp' AND resource_id = $1`, mid)
 	if err := d.ToggleVisibility(ag.ID, "mcp", mid, true); err != nil {
 		t.Fatal(err)
 	}
@@ -288,6 +289,7 @@ func TestSaveMCPDefaultsEnabledAndGrantsAllAgents(t *testing.T) {
 	}
 
 	// Enabled is left at its Go zero value (false) to simulate "omitted".
+	d.Exec(`DELETE FROM mcp_servers WHERE name = 't-regression-mcp-defaults'`)
 	mid, err := d.SaveMCP(&MCPServer{
 		Name:      "t-regression-mcp-defaults",
 		Transport: "stdio",

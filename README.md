@@ -537,7 +537,12 @@ Be professional, specific, and respectful. Security work attracts strong opinion
 
 - Issues: [github.com/ProjectZeroDays/HIVE/issues](https://github.com/ProjectZeroDays/HIVE/issues)
 - Security issues: see [SECURITY.md](SECURITY.md) (do not open public issues)
-- Documentation: [docs/](docs)
+- Help: [HELP.md](HELP.md)
+- Troubleshooting: [TROUBLESHOOTING.md](TROUBLESHOOTING.md)
+- Tutorials: [TUTORIALS.md](TUTORIALS.md)
+- API: [API_DOCS.md](API_DOCS.md)
+- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Architecture and operations: [docs/](docs)
 
 ---
 

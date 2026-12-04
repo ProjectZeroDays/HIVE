@@ -59,12 +59,27 @@ export default function LoginPage() {
       .finally(() => setChecking(false));
   }, [router]);
 
+  function recordDisclosureAcceptance() {
+    try {
+      window.localStorage.setItem(
+        "hive-liability-disclosure-v1.1",
+        JSON.stringify({
+          version: "v1.1",
+          accepted_at: new Date().toISOString(),
+        }),
+      );
+    } catch {
+      // Login remains available if storage is blocked; this does not bypass the scroll gate.
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!agreed) {
       setError("Please read and agree to the Terms of Use first");
       return;
     }
+    recordDisclosureAcceptance();
     setLoading(true);
     setError("");
     try {
@@ -302,6 +317,7 @@ export default function LoginPage() {
                 type="button"
                 disabled={!readToEnd}
                 onClick={() => {
+                  recordDisclosureAcceptance();
                   setAgreed(true);
                   setError("");
                 }}

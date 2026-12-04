@@ -68,6 +68,9 @@ export default function NotifyPage() {
   const [digestMin, setDigestMin] = React.useState("");
   const [summaryMax, setSummaryMax] = React.useState("");
   const [assetsMax, setAssetsMax] = React.useState("");
+  const [browserPermission, setBrowserPermission] = React.useState<NotificationPermission | "unsupported">("default");
+  const [browserMuted, setBrowserMuted] = React.useState(false);
+  const [browserDnd, setBrowserDnd] = React.useState(false);
 
   const load = React.useCallback(() => {
     api
@@ -96,6 +99,49 @@ export default function NotifyPage() {
   React.useEffect(() => {
     load();
   }, [load]);
+
+  React.useEffect(() => {
+    if (!("Notification" in window)) {
+      setBrowserPermission("unsupported");
+      return;
+    }
+    setBrowserPermission(Notification.permission);
+    setBrowserMuted(window.localStorage.getItem("hive-browser-alert-muted") === "true");
+    setBrowserDnd(window.localStorage.getItem("hive-browser-alert-dnd") === "true");
+  }, []);
+
+  const requestBrowserPermission = async () => {
+    if (!("Notification" in window)) return;
+    try {
+      const permission = await Notification.requestPermission();
+      setBrowserPermission(permission);
+      if (permission === "granted") {
+        new Notification("HIVE browser alerts enabled", {
+          body: "Agent questions, errors, and alerts can now appear on this device.",
+        });
+        toast.success("Browser notifications enabled");
+      } else {
+        toast.error("Browser notification permission was not granted");
+      }
+    } catch (e) {
+      toast.error("Could not request browser notifications: " + (e as Error).message);
+    }
+  };
+
+  const testBrowserAlert = () => {
+    if (!("Notification" in window) || Notification.permission !== "granted") {
+      toast.error("Enable browser notifications first");
+      return;
+    }
+    if (browserDnd) {
+      toast.info("Do Not Disturb is on; the test alert was suppressed");
+      return;
+    }
+    new Notification("HIVE test alert", {
+      body: "Browser notifications are working.",
+      silent: browserMuted,
+    });
+  };
 
   function setF(patch: Partial<ChannelForm>) {
     setForm((f) => ({ ...f, ...patch }));
@@ -450,6 +496,76 @@ export default function NotifyPage() {
             <Button onClick={saveGlobal} disabled={globalSaving}>
               Save global settings
             </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="gap-3">
+        <CardHeader>
+          <CardTitle className="text-base">Browser alerts</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
+          <div className="space-y-1">
+            <p className="text-sm font-medium">
+              Permission:{" "}
+              <span className="text-muted-foreground">
+                {browserPermission === "unsupported"
+                  ? "Unsupported"
+                  : browserPermission === "granted"
+                    ? "Granted"
+                    : browserPermission === "denied"
+                      ? "Denied"
+                      : "Not requested"}
+              </span>
+            </p>
+            <p className="text-muted-foreground text-xs">
+              Browser alerts are device-local. Denied permission must be reset in the browser site settings.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={browserPermission === "unsupported" || browserPermission === "granted"}
+              onClick={() => void requestBrowserPermission()}
+            >
+              Enable
+            </Button>
+            <Button
+              size="sm"
+              disabled={browserPermission !== "granted"}
+              onClick={testBrowserAlert}
+            >
+              Test
+            </Button>
+          </div>
+          <div className="flex items-center justify-between rounded-md border px-3 py-2 sm:col-span-2">
+            <div>
+              <Label htmlFor="browser-muted">Mute alert sounds</Label>
+              <p className="text-muted-foreground text-xs">Silence browser notification sounds.</p>
+            </div>
+            <Switch
+              id="browser-muted"
+              checked={browserMuted}
+              onCheckedChange={(v) => {
+                setBrowserMuted(v);
+                window.localStorage.setItem("hive-browser-alert-muted", String(v));
+              }}
+            />
+          </div>
+          <div className="flex items-center justify-between rounded-md border px-3 py-2 sm:col-span-2">
+            <div>
+              <Label htmlFor="browser-dnd">Do Not Disturb</Label>
+              <p className="text-muted-foreground text-xs">Suppress new browser alerts on this device.</p>
+            </div>
+            <Switch
+              id="browser-dnd"
+              checked={browserDnd}
+              onCheckedChange={(v) => {
+                setBrowserDnd(v);
+                window.localStorage.setItem("hive-browser-alert-dnd", String(v));
+              }}
+            />
           </div>
         </CardContent>
       </Card>
