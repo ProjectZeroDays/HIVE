@@ -269,10 +269,9 @@ func TestSetSkillAgentsEmptySelectsNone(t *testing.T) {
 	}
 }
 
-// TestSaveMCPDefaultsEnabledAndGrantsAllAgents covers "default enabled=true
-// when omitted" and "grant all current agents visibility when an MCP is
-// created".
-func TestSaveMCPDefaultsEnabledAndGrantsAllAgents(t *testing.T) {
+// TestSaveMCPGrantsAllAgentsVisibility covers "grant all current agents
+// visibility when an MCP is created" and preservation of explicit enabled=false.
+func TestSaveMCPGrantsAllAgentsVisibility(t *testing.T) {
 	d, err := Open(testDSN(t))
 	if err != nil {
 		t.Skipf("postgres unavailable (%v) — skipping", err)
@@ -287,14 +286,15 @@ func TestSaveMCPDefaultsEnabledAndGrantsAllAgents(t *testing.T) {
 		t.Fatal("no agents seeded — cannot assert all-agents visibility")
 	}
 
-	// Enabled is left at its Go zero value (false) to simulate "omitted".
+	// Keep the test idempotent after interrupted local runs as well as normal passes.
+	d.Exec(`DELETE FROM mcp_servers WHERE name = 't-regression-mcp-defaults'`)
 	mid, err := d.SaveMCP(&MCPServer{
 		Name:      "t-regression-mcp-defaults",
 		Transport: "stdio",
 		Command:   "npx",
 		Args:      json.RawMessage(`["server-x"]`),
 		Env:       json.RawMessage(`{}`),
-		// Enabled deliberately NOT set → SaveMCP must default to true.
+		Enabled:   false, // explicit false must be preserved at the DB layer
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -305,8 +305,8 @@ func TestSaveMCPDefaultsEnabledAndGrantsAllAgents(t *testing.T) {
 	if err := d.QueryRow(`SELECT enabled FROM mcp_servers WHERE id=$1`, mid).Scan(&enabled); err != nil {
 		t.Fatal(err)
 	}
-	if !enabled {
-		t.Fatalf("SaveMCP: want enabled=true by default, got false")
+	if enabled {
+		t.Fatalf("SaveMCP: explicit enabled=false was not preserved")
 	}
 
 	// Every agent should have visibility to the new MCP.

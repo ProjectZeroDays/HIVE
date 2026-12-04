@@ -284,21 +284,22 @@ OPENAI_API_KEY=
     log(f"Written {env_path}", "ok")
 
 
-def write_config(repo_dir):
-    """Write config.json."""
+def write_config(repo_dir, db_password):
+    """Write config.json with an explicit local database configuration."""
     config_path = repo_dir / "config.json"
     config = {
         "database": {
             "host": "127.0.0.1",
             "port": 5432,
             "user": "hive",
-            "password": "${POSTGRES_PASSWORD}",
+            "password": db_password,
             "dbname": "hive",
             "sslmode": "disable"
         },
         "skill_dir": "skills/"
     }
-    config_path.write_text(json.dumps(config, indent=2))
+    config_path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+    os.chmod(config_path, 0o600)
     log(f"Written {config_path}", "ok")
 
 
@@ -332,17 +333,30 @@ def build_binary(repo_dir):
                     shutil.copy2(item, dest)
         os.chdir(repo_dir)
 
-    # Build Go binary
-    rc, out, err = run_cmd(
-        f"CGO_ENABLED=0 GOOS={platform.system()} GOARCH={platform.machine()} "
-        f"go build -tags embedui -trimpath -ldflags \"-s -w -buildid= -X main.version=dev\" "
-        f"-o hive.exe ./cmd/hive",
-        timeout=600
-    )
+    # Build Go binary using Go's GOOS/GOARCH names (not Python's platform names).
+    os_name = detect_os()
+    goos = {"windows": "windows", "macos": "darwin", "ios": "darwin"}.get(os_name, "linux")
+    goarch = {
+        "x86_64": "amd64", "amd64": "amd64", "aarch64": "arm64", "arm64": "arm64",
+        "i386": "386", "i686": "386", "armv7l": "arm",
+    }.get(detect_arch(), "amd64")
+    binary = "hive.exe" if goos == "windows" else "hive"
+    build_env = os.environ.copy()
+    build_env.update(CGO_ENABLED="0", GOOS=goos, GOARCH=goarch)
+    try:
+        result = subprocess.run(
+            ["go", "build", "-tags", "embedui", "-trimpath",
+             "-ldflags", "-s -w -buildid= -X main.version=dev",
+             "-o", binary, "./cmd/hive"],
+            cwd=repo_dir, env=build_env, capture_output=True, text=True, timeout=600,
+        )
+        rc, out, err = result.returncode, result.stdout, result.stderr
+    except (OSError, subprocess.SubprocessError) as exc:
+        rc, out, err = -1, "", str(exc)
     if rc != 0:
         log(f"Go build failed: {err}", "error")
         return False
-    log("Binary built successfully", "ok")
+    log(f"Binary built successfully: {binary}", "ok")
     return True
 
 
@@ -355,9 +369,13 @@ def run_server(repo_dir, env_vars):
         os.environ[k] = v
 
     log("Starting HIVE server...", "info")
+    binary = repo_dir / ("hive.exe" if detect_os() == "windows" else "hive")
     proc = subprocess.Popen(
-        ["./hive.exe", "-addr", "127.0.0.1:8787", "-proxy", "127.0.0.1:8788"],
-        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+        [str(binary), "-addr", "127.0.0.1:8787", "-proxy", "127.0.0.1:8788"],
+        cwd=repo_dir,
+        stdout=open(repo_dir / "run.log", "a", encoding="utf-8"),
+        stderr=open(repo_dir / "run.err.log", "a", encoding="utf-8"),
+        text=True,
     )
     time.sleep(5)
     if proc.poll() is None:
@@ -365,8 +383,10 @@ def run_server(repo_dir, env_vars):
         log(f"Recording proxy on http://127.0.0.1:{PROXY_PORT}", "ok")
         return proc
     else:
-        out, err = proc.communicate()
-        log(f"Server failed to start: {err}", "error")
+        proc.wait(timeout=5)
+        error_log = repo_dir / "run.err.log"
+        details = error_log.read_text(encoding="utf-8", errors="replace")[-1000:] if error_log.exists() else "see run.err.log"
+        log(f"Server failed to start: {details}", "error")
         return None
 
 
@@ -431,7 +451,7 @@ def main():
 
     # Write config
     write_env(repo_dir, db_password, secret_key, jwt_key)
-    write_config(repo_dir)
+    write_config(repo_dir, db_password)
 
     # Build
     if not build_binary(repo_dir):

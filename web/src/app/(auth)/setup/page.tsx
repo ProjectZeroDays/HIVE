@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 
 import { useRouter } from "next/navigation";
 
+import { KeyRound } from "lucide-react";
+
+import { AuthError, AuthLink, AuthShell, authInputClass } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,9 +21,8 @@ export default function SetupPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
-  // when the initialization state cannot be fetched, do not default to "not initialized" — that would show the setup form to an
-  // instance that already has a password, and following it would overwrite the original. Close the entrance instead.
   const [unavailable, setUnavailable] = useState(false);
+  const [completed, setCompleted] = useState(false);
 
   useEffect(() => {
     api
@@ -50,7 +52,7 @@ export default function SetupPage() {
     try {
       const { token } = await api.initPassword(password, setupToken.trim());
       auth.setToken(token);
-      router.replace("/function/tasks");
+      setCompleted(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Initialization failed");
     } finally {
@@ -58,86 +60,95 @@ export default function SetupPage() {
     }
   }
 
-  if (checking) return null;
-
   return (
-    <div className="flex h-dvh">
-      {/* Left panel */}
-      <div className="hidden flex-col items-center justify-center bg-primary p-12 text-center lg:flex lg:w-1/3">
-        <div className="relative flex items-center justify-center">
-          <div className="absolute size-80 rounded-full border border-primary-foreground/10" />
-          <div className="absolute size-60 rounded-full border border-primary-foreground/15" />
-          <div className="absolute size-40 rounded-full border border-primary-foreground/20" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/cia2.png" alt="Hive" width={160} height={160} className="relative rounded-full" />
+    <AuthShell
+      title={completed ? "HIVE is ready" : unavailable ? "Setup unavailable" : "Set initial password"}
+      description={
+        completed
+          ? "Your administrator password is configured. A passkey is optional and requires your authenticator."
+          : unavailable
+            ? "The backend or database is temporarily unavailable. Setup is closed to avoid overwriting an existing password."
+            : "Enter the setup token from the server log, then choose a password of at least 12 characters."
+      }
+      footer={!completed && <AuthLink href="/login">Return to sign in</AuthLink>}
+    >
+      {checking ? (
+        <p role="status" className="py-12 text-center text-slate-300">
+          Checking initialization state…
+        </p>
+      ) : completed ? (
+        <div className="space-y-3">
+          <Button className="w-full" onClick={() => router.replace("/system/security?enroll=1")}>
+            <KeyRound className="size-4" /> Set up a passkey (optional)
+          </Button>
+          <Button
+            variant="outline"
+            className="w-full border-white/25 bg-transparent text-slate-100 hover:bg-white/10 hover:text-white"
+            onClick={() => router.replace("/function/tasks")}
+          >
+            Continue to HIVE
+          </Button>
+          <p className="text-center text-xs text-slate-400">
+            Your password remains available even if you skip passkey enrollment.
+          </p>
         </div>
-      </div>
-
-      {/* Right panel */}
-      <div className="flex w-full items-center justify-center bg-background p-8 lg:w-2/3">
-        <div className="w-full max-w-md space-y-10 py-24 lg:py-32">
-          <div className="space-y-4 text-center">
-            <h2 className="text-2xl font-medium tracking-tight">{unavailable ? "Cannot confirm initialization state" : "Set initial password"}</h2>
-            <p className="mx-auto max-w-xl text-muted-foreground">
-              {unavailable
-                ? "The backend or database is temporarily unavailable. To avoid overwriting a password already set on this instance, setup is temporarily closed — restore the service and try again."
-                : "First time using Hive? Enter the setup token from the server log, then set a login password for the account (at least 12 characters)"}
-            </p>
+      ) : unavailable ? (
+        <div className="flex flex-col gap-4">
+          <AuthError>{error}</AuthError>
+          <Button type="button" className="w-full" onClick={() => window.location.reload()}>
+            Retry
+          </Button>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="setup-token" className="text-slate-200">
+              Setup token
+            </Label>
+            <Input
+              id="setup-token"
+              value={setupToken}
+              onChange={(e) => setSetupToken(e.target.value)}
+              placeholder="Printed in the server log at startup"
+              autoFocus
+              autoComplete="off"
+              className={authInputClass}
+            />
           </div>
-          {unavailable ? (
-            <div className="flex flex-col gap-4">
-              {error && <p className="text-center text-sm text-destructive">{error}</p>}
-              <Button type="button" className="w-full" onClick={() => window.location.reload()}>
-                Retry
-              </Button>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="setup-token">Setup token</Label>
-                <Input
-                  id="setup-token"
-                  value={setupToken}
-                  onChange={(e) => setSetupToken(e.target.value)}
-                  placeholder="Printed in the server log at startup"
-                  autoFocus
-                  autoComplete="off"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="password">New password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 12 characters"
-                  autoComplete="new-password"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="confirm">Confirm password</Label>
-                <Input
-                  id="confirm"
-                  type="password"
-                  value={confirm}
-                  onChange={(e) => setConfirm(e.target.value)}
-                  placeholder="Enter the password again"
-                  autoComplete="new-password"
-                />
-              </div>
-              {error && <p className="text-sm text-destructive">{error}</p>}
-              <Button
-                type="submit"
-                className="w-full"
-                disabled={loading || !setupToken.trim() || !password || !confirm}
-              >
-                {loading ? "Saving..." : "Set password and sign in"}
-              </Button>
-            </form>
-          )}
-        </div>
-      </div>
-    </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="password" className="text-slate-200">
+              New password
+            </Label>
+            <Input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="At least 12 characters"
+              autoComplete="new-password"
+              className={authInputClass}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="confirm" className="text-slate-200">
+              Confirm password
+            </Label>
+            <Input
+              id="confirm"
+              type="password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              placeholder="Enter the password again"
+              autoComplete="new-password"
+              className={authInputClass}
+            />
+          </div>
+          <AuthError>{error}</AuthError>
+          <Button type="submit" className="w-full" disabled={loading || !setupToken.trim() || !password || !confirm}>
+            {loading ? "Saving…" : "Set password and sign in"}
+          </Button>
+        </form>
+      )}
+    </AuthShell>
   );
 }

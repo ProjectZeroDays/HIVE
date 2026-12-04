@@ -3,7 +3,10 @@ package server
 import (
 	"crypto/rand"
 	"crypto/subtle"
+	"database/sql"
 	"encoding/hex"
+	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"math/big"
@@ -217,7 +220,7 @@ func (s *Server) validSession(r *http.Request) bool {
 		return false
 	}
 	var current int64
-	if err := s.m.pg.QueryRow(`SELECT auth_version FROM webauthn_identity WHERE id=1`).Scan(&current); err != nil {
+	if err := s.m.pg.QueryRow(`SELECT auth_version FROM webauthn_identity WHERE id=1`).Scan(&current); err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return false
 	}
 	return jwtAuthVersion(token, s.jwtKey) == current
@@ -286,7 +289,7 @@ func (s *Server) requireAuth(h http.Handler) http.Handler {
 			writeErr(w, 401, "Unauthorized")
 			return
 		}
-		if !verifyJWT(tok, s.jwtKey) {
+		if !s.validSession(r) {
 			writeErr(w, 401, "token is invalid or expired")
 			return
 		}
@@ -390,7 +393,7 @@ func (s *Server) authInit(w http.ResponseWriter, r *http.Request) {
 	s.setupMu.Lock()
 	s.setupToken = ""
 	s.setupMu.Unlock()
-	tok, err := signJWT(s.jwtKey)
+	tok, err := s.issueSession()
 	if err != nil {
 		writeErr(w, 500, "token generation failed")
 		return
@@ -406,7 +409,7 @@ func (s *Server) authChangePassword(w http.ResponseWriter, r *http.Request) {
 	if pg == nil {
 		return
 	}
-	if !verifyJWT(extractToken(r), s.jwtKey) {
+	if !s.validSession(r) {
 		writeErr(w, 401, "Unauthorized")
 		return
 	}
@@ -498,7 +501,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request, getSetting func(s
 		return
 	}
 	s.loginLimit.reset(ip)
-	tok, err := signJWT(s.jwtKey)
+	tok, err := s.issueSession()
 	if err != nil {
 		writeErr(w, 500, "token generation failed")
 		return

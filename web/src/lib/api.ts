@@ -4,6 +4,7 @@
 // are passed through and formatted at the call site.
 
 import type { ChatMention } from "@/lib/chat-mentions";
+import { migrateLegacyStorage } from "@/lib/legacy";
 import { MOCK } from "@/lib/mock/enabled";
 import { mockHandle } from "@/lib/mock/handler";
 import type {
@@ -16,8 +17,6 @@ import type {
   Asset,
   AssetInterceptRule,
   AssetInterceptRuleInput,
-  TaskCredential,
-  TaskCredentialInput,
   Audit,
   BatchCategoryItem,
   BatchControlItem,
@@ -88,6 +87,8 @@ import type {
   TaskAssetScopeMutation,
   TaskCategory,
   TaskConstraint,
+  TaskCredential,
+  TaskCredentialInput,
   TaskGoal,
   TaskLLMResolutions,
   TaskNode,
@@ -106,8 +107,6 @@ import type {
   WorkspaceFile,
   WorkspaceListing,
 } from "@/lib/types";
-
-import { migrateLegacyStorage } from "@/lib/legacy";
 
 function getToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -238,6 +237,27 @@ function interceptPageQuery(page: number, size: number, filter: InterceptApprova
   return query.toString();
 }
 
+export interface PasskeyStatus {
+  configured: boolean;
+  rp_id: string;
+  origins: string[];
+  enrolled: boolean;
+  login_enabled: boolean;
+  password_login_enabled: boolean;
+  reason?: string;
+}
+
+export interface PasskeyCredential {
+  id: number;
+  name: string;
+  transports: string[];
+  created_at: string;
+  last_used_at?: string | null;
+  backup_eligible: boolean;
+  backup_state: boolean;
+  attachment: string;
+}
+
 export const api = {
   // Backend application version (injected via ldflags at release, default "dev").
   health: () => get<{ ok: boolean; service: string; version: string; latest_version?: string }>("/health"),
@@ -249,6 +269,62 @@ export const api = {
     post<{ token: string }>("/auth/init", { password, setup_token: setupToken }),
   changePassword: (oldPassword: string, newPassword: string) =>
     post<{ ok: boolean }>("/auth/change-password", { old_password: oldPassword, new_password: newPassword }),
+
+  // ---- passkeys / WebAuthn ----
+  passkeyStatus: () => get<PasskeyStatus>("/auth/passkeys/status"),
+  passkeyLoginBegin: () => post<{ publicKey: Record<string, unknown> }>("/auth/passkeys/login/begin", {}),
+  passkeyLoginFinish: (credential: unknown) =>
+    post<{ token: string }>("/auth/passkeys/login/finish", credential as Record<string, unknown>),
+  passkeyRegisterBegin: (password?: string) =>
+    post<{ publicKey: Record<string, unknown> }>("/auth/passkeys/register/begin", { password: password ?? "" }),
+  passkeyRegisterFinish: (name: string, credential: unknown) =>
+    post<{ ok: boolean; name: string }>(
+      `/auth/passkeys/register/finish?name=${encodeURIComponent(name)}`,
+      credential as Record<string, unknown>,
+    ),
+  passkeyReverifyBegin: (purpose: "manage" | "reset") =>
+    post<{ publicKey: Record<string, unknown> }>(`/auth/passkeys/reverify/begin?purpose=${purpose}`, {}),
+  passkeyReverifyFinish: (credential: unknown) =>
+    post<{ ok: boolean; purpose: "manage" | "reset"; expires_in: number }>(
+      "/auth/passkeys/reverify/finish",
+      credential as Record<string, unknown>,
+    ),
+  passkeyCredentials: () =>
+    get<{ credentials: PasskeyCredential[] }>("/auth/passkeys/credentials").then((r) => arr(r.credentials)),
+  passkeyRename: (id: number, name: string, password?: string) =>
+    patch<{ ok: boolean }>(`/auth/passkeys/credentials/${id}`, { name, password: password ?? "" }),
+  passkeyRevoke: (id: number, password?: string) =>
+    post<{ ok: boolean }>(`/auth/passkeys/credentials/${id}/revoke`, { password: password ?? "" }),
+  passkeyRevokeAll: (password: string, confirm: string) =>
+    post<{ ok: boolean }>("/auth/passkeys/credentials/revoke-all", { password, confirm }),
+  passkeyResetPassword: (newPassword: string) =>
+    post<{ ok: boolean; token: string }>("/auth/passkeys/reset-password", { new_password: newPassword }),
+
+  // ---- target onboarding ----
+  createTarget: (input: {
+    name?: string;
+    target: string;
+    objective: string;
+    included_scope: string[];
+    excluded_scope: string[];
+    assessment_preset: string;
+    limits: { timeout_seconds: number; requests_per_minute: number };
+    authorization_confirmed: boolean;
+  }) =>
+    post<{ task: Task; target: { display: string; scope_kind: string; scope_value: string }; started: false }>(
+      "/targets",
+      input,
+    ),
+  startTarget: (id: string) => post<{ started: boolean; task: Task }>(`/targets/${encodeURIComponent(id)}/start`, {}),
+  targetConfiguration: (id: string) =>
+    get<{
+      primary_target: string;
+      included_scope: { display: string; scope_kind: string; scope_value: string }[];
+      excluded_scope: { display: string; scope_kind: string; scope_value: string }[];
+      assessment_preset: string;
+      limits: { timeout_seconds: number; requests_per_minute: number };
+      authorization_confirmed: boolean;
+    }>(`/targets/${encodeURIComponent(id)}`),
 
   // ---- tasks ----
   tasks: () =>
@@ -841,8 +917,7 @@ export const api = {
   // Channels are multi-instance resources (several bots of the same kind, each with its own
   // filter rules), so they form their own group instead of the flat settings key/value store.
   notifyMeta: () => get<NotificationMeta>(`/notify/meta`),
-  notifyChannels: () =>
-    get<{ channels: NotificationChannel[] }>(`/notify/channels`).then((r) => arr(r.channels)),
+  notifyChannels: () => get<{ channels: NotificationChannel[] }>(`/notify/channels`).then((r) => arr(r.channels)),
   notifyCreateChannel: (payload: {
     name: string;
     kind: string;
@@ -1116,8 +1191,12 @@ export const api = {
     t: Pick<Tool, "description" | "schema" | "agents" | "enabled" | "kind" | "exec" | "deferred">,
   ) => put<{ ok: boolean }>(`/tools/custom/${key}`, t),
   deleteCustomTool: (key: string) => del<{ deleted: string }>(`/tools/custom/${key}`),
-  testCustomTool: (body: { key?: string; kind: string; exec: Record<string, unknown>; params: Record<string, unknown> }) =>
-    post<{ output: string; is_error: boolean }>("/tools/custom/test", body),
+  testCustomTool: (body: {
+    key?: string;
+    kind: string;
+    exec: Record<string, unknown>;
+    params: Record<string, unknown>;
+  }) => post<{ output: string; is_error: boolean }>("/tools/custom/test", body),
   detectPython: () => post<{ python_interpreter: string }>("/settings/python/detect", {}),
 
   // ---- mcp ----
@@ -1331,6 +1410,5 @@ export const api = {
 
   // ---- database security (default-credentials rotation prompt) ----
   dbSecurity: () => get<{ default_credentials: boolean; changeable: boolean; source: string }>("/system/db-security"),
-  dbChangeCredentials: (password: string) =>
-    post<{ ok: boolean }>("/system/db-credentials", { password }),
+  dbChangeCredentials: (password: string) => post<{ ok: boolean }>("/system/db-credentials", { password }),
 };

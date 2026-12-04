@@ -4,15 +4,17 @@ import { useEffect, useRef, useState } from "react";
 
 import { useRouter } from "next/navigation";
 
-import { AlertTriangle, ShieldCheck } from "lucide-react";
+import { AlertTriangle, KeyRound, ShieldCheck } from "lucide-react";
 
+import { AuthError, AuthLink, AuthShell, authInputClass } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { api } from "@/lib/api";
+import { api, type PasskeyStatus } from "@/lib/api";
 import { auth } from "@/lib/auth";
+import { authenticationCredentialJSON, requestOptions, webAuthnError } from "@/lib/webauthn";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -23,6 +25,8 @@ export default function LoginPage() {
   const [agreed, setAgreed] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
   const [readToEnd, setReadToEnd] = useState(false);
+  const [passkeyStatus, setPasskeyStatus] = useState<PasskeyStatus | null>(null);
+  const [passkeyLoading, setPasskeyLoading] = useState(false);
   const termsBodyRef = useRef<HTMLDivElement>(null);
 
   // Scroll to the bottom of the terms (including when everything fits without scrolling) to unlock "Agree".
@@ -59,6 +63,50 @@ export default function LoginPage() {
       .finally(() => setChecking(false));
   }, [router]);
 
+  useEffect(() => {
+    api
+      .passkeyStatus()
+      .then(setPasskeyStatus)
+      .catch(() => setPasskeyStatus(null));
+  }, []);
+
+  const passkeyDisabledReason = (() => {
+    if (typeof window === "undefined") return "Passkey availability is being checked";
+    if (!passkeyStatus) return "Passkey availability could not be confirmed";
+    if (!passkeyStatus.configured) return passkeyStatus.reason || "Passkeys are not configured";
+    if (!passkeyStatus.origins.includes(window.location.origin) || !window.isSecureContext) {
+      return "Use a configured HTTPS or localhost origin to sign in with a passkey";
+    }
+    if (!window.PublicKeyCredential) return "This browser does not support WebAuthn";
+    if (!passkeyStatus.enrolled) return "No passkeys are enrolled on this server";
+    return "";
+  })();
+
+  async function handlePasskey() {
+    if (!agreed) {
+      setError("Please read and agree to the Terms of Use first");
+      return;
+    }
+    if (passkeyDisabledReason) {
+      setError(passkeyDisabledReason);
+      return;
+    }
+    setPasskeyLoading(true);
+    setError("");
+    try {
+      const { publicKey } = await api.passkeyLoginBegin();
+      const credential = await navigator.credentials.get({ publicKey: requestOptions(publicKey) });
+      if (!(credential instanceof PublicKeyCredential)) throw new Error("No passkey credential was returned");
+      const { token } = await api.passkeyLoginFinish(authenticationCredentialJSON(credential));
+      auth.setToken(token);
+      window.location.replace("/function/tasks");
+    } catch (err) {
+      setError(webAuthnError(err));
+    } finally {
+      setPasskeyLoading(false);
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!agreed) {
@@ -79,80 +127,76 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-background p-4">
-      {/* Looping background video, behind everything */}
-      <video
-        className="pointer-events-none absolute inset-0 size-full object-cover"
-        src="/login_background.mp4"
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        aria-hidden="true"
-        tabIndex={-1}
-      />
-      {/* Scrim keeps the card readable over bright frames */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-background/40" />
-
-      <main className="relative z-10 w-full max-w-md rounded-xl border bg-card/90 p-8 shadow-2xl backdrop-blur-md">
+    <>
+      <AuthShell
+        title="Sign in to HIVE"
+        description="Use your administrator password or an enrolled passkey."
+        footer={<AuthLink href="/recover">Forgot your password?</AuthLink>}
+      >
         {checking ? (
-          <p role="status" className="py-12 text-center text-muted-foreground">
+          <p role="status" className="py-12 text-center text-slate-300">
             Checking login state…
           </p>
         ) : (
-          <div className="space-y-8">
-            <div className="space-y-3 text-center">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/cia2.png" alt="Hive" width={144} height={144} className="mx-auto rounded-full" />
-              <h2 className="text-2xl font-medium tracking-tight">Sign in</h2>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/hive-wordmark.png" alt="Hive" width={200} className="mx-auto" />
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="username" className="text-slate-200">
+                Username
+              </Label>
+              <Input id="username" value="HIVE" readOnly className={authInputClass} />
             </div>
-
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="username">Username</Label>
-                <Input id="username" value="HIVE" readOnly className="bg-muted text-muted-foreground" />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
-                  autoFocus
-                  autoComplete="current-password"
-                />
-              </div>
-              <div className="flex items-start gap-2">
-                <Checkbox
-                  id="agree-terms"
-                  checked={agreed}
-                  onCheckedChange={(v) => setAgreed(v === true)}
-                  className="mt-0.5"
-                />
-                <Label htmlFor="agree-terms" className="text-sm font-normal leading-relaxed text-muted-foreground">
-                  I have read and agree to
-                  <button
-                    type="button"
-                    onClick={() => setTermsOpen(true)}
-                    className="mx-0.5 font-medium text-primary underline-offset-4 hover:underline"
-                  >
-                    Terms of Use
-                  </button>
-                </Label>
-              </div>
-              {error && <p className="text-sm text-destructive">{error}</p>}
-              <Button type="submit" className="w-full" disabled={loading || !password || !agreed}>
-                {loading ? "Signing in..." : "Sign in"}
-              </Button>
-            </form>
-          </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="password" className="text-slate-200">
+                Password
+              </Label>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                autoFocus
+                autoComplete="current-password"
+                className={authInputClass}
+              />
+            </div>
+            <div className="flex items-start gap-2">
+              <Checkbox
+                id="agree-terms"
+                checked={agreed}
+                onCheckedChange={(v) => setAgreed(v === true)}
+                className="mt-0.5 border-slate-400"
+              />
+              <Label htmlFor="agree-terms" className="text-sm font-normal leading-relaxed text-slate-300">
+                I have read and agree to
+                <button
+                  type="button"
+                  onClick={() => setTermsOpen(true)}
+                  className="mx-0.5 rounded font-medium text-white underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  Terms of Use
+                </button>
+              </Label>
+            </div>
+            <AuthError>{error}</AuthError>
+            <Button type="submit" className="w-full" disabled={loading || passkeyLoading || !password || !agreed}>
+              {loading ? "Signing in..." : "Sign in with password"}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full border-white/25 bg-transparent text-slate-100 hover:bg-white/10 hover:text-white"
+              disabled={loading || passkeyLoading || !!passkeyDisabledReason || !agreed}
+              title={passkeyDisabledReason || "Use an enrolled passkey or FIDO2 security key"}
+              onClick={handlePasskey}
+            >
+              <KeyRound className="size-4" />
+              {passkeyLoading ? "Waiting for authenticator…" : "Sign in with a passkey / security key"}
+            </Button>
+            {passkeyDisabledReason && <p className="text-center text-xs text-slate-400">{passkeyDisabledReason}</p>}
+          </form>
         )}
-      </main>
+      </AuthShell>
 
       <Dialog open={termsOpen} onOpenChange={setTermsOpen}>
         <DialogContent className="gap-0 p-0 sm:max-w-2xl">
@@ -174,11 +218,14 @@ export default function LoginPage() {
             className="max-h-[60vh] space-y-5 overflow-y-auto px-6 py-5 text-sm leading-relaxed text-muted-foreground"
           >
             <p className="rounded-lg border bg-muted/40 p-3 text-foreground/80">
-              This Terms of Use and Disclaimer (the "Statement") is the agreement between you and the Hive
-              project authors and contributors regarding your use of this software. Please read it carefully and fully understand each provision before use, especially the disclaimer, liability-limitation, and prohibition clauses highlighted in bold or color blocks.
+              This Terms of Use and Disclaimer (the "Statement") is the agreement between you and the Hive project
+              authors and contributors regarding your use of this software. Please read it carefully and fully
+              understand each provision before use, especially the disclaimer, liability-limitation, and prohibition
+              clauses highlighted in bold or color blocks.
               <span className="font-medium text-foreground">
                 {" "}
-                Once you download, install, access, or use this software in any way, you are deemed to have read, understood, and agreed to be bound by all of this Statement.
+                Once you download, install, access, or use this software in any way, you are deemed to have read,
+                understood, and agreed to be bound by all of this Statement.
               </span>
             </p>
 
@@ -190,9 +237,11 @@ export default function LoginPage() {
                 Article 1 · Definitions and Open-Source License
               </h4>
               <p className="pl-7">
-                This software (Hive) is an open-source program released under the GNU Affero General Public License
-                v3.0 (AGPL-3.0). You may freely use, copy, modify, and distribute it under that license; however, any derivative work (including online services provided to third parties over a network) must likewise be open-sourced under
-                the AGPL-3.0 license with the complete corresponding source code made public to its users. The full AGPL-3.0 terms are governed by the accompanying LICENSE file.
+                This software (Hive) is an open-source program released under the GNU Affero General Public License v3.0
+                (AGPL-3.0). You may freely use, copy, modify, and distribute it under that license; however, any
+                derivative work (including online services provided to third parties over a network) must likewise be
+                open-sourced under the AGPL-3.0 license with the complete corresponding source code made public to its
+                users. The full AGPL-3.0 terms are governed by the accompanying LICENSE file.
               </p>
             </section>
 
@@ -204,7 +253,13 @@ export default function LoginPage() {
                 Article 2 · Permitted Scope of Use
               </h4>
               <p className="pl-7">
-                This software is a security-testing platform. You may use it for: personal study, code research, and technical verification in environments you set up yourself; security testing of systems you own; security testing of third-party systems when you hold the owner's explicit authorization; and testing within the written scope of a bug bounty or vulnerability disclosure program, in compliance with that program's rules of engagement. You are responsible for obtaining and keeping proof of authorization, for staying inside the authorized scope, and for the safety and proportionality of every action the software takes on your behalf.
+                This software is a security-testing platform. You may use it for: personal study, code research, and
+                technical verification in environments you set up yourself; security testing of systems you own;
+                security testing of third-party systems when you hold the owner's explicit authorization; and testing
+                within the written scope of a bug bounty or vulnerability disclosure program, in compliance with that
+                program's rules of engagement. You are responsible for obtaining and keeping proof of authorization, for
+                staying inside the authorized scope, and for the safety and proportionality of every action the software
+                takes on your behalf.
               </p>
             </section>
 
@@ -218,11 +273,22 @@ export default function LoginPage() {
               </h4>
               <ul className="ml-7 list-decimal space-y-1.5 rounded-lg border border-destructive/20 bg-destructive/5 p-3 pl-8 text-foreground/80 marker:text-destructive/70">
                 <li>
-                  Strictly forbidden: scanning, probing, exploiting, or attacking any system whose owner has not explicitly authorized you to test it, or exceeding the authorized scope or a program's rules of engagement once granted;
+                  Strictly forbidden: scanning, probing, exploiting, or attacking any system whose owner has not
+                  explicitly authorized you to test it, or exceeding the authorized scope or a program's rules of
+                  engagement once granted;
                 </li>
-                <li>Strictly forbidden: using this software for illegal intrusion, data theft, extortion, denial of service (DoS/DDoS), or any destructive or criminal activity;</li>
-                <li>Strictly forbidden: removing, tampering with, or circumventing any copyright, license, or security notice in this software or its output;</li>
-                <li>Strictly forbidden: engaging in any conduct that violates the laws, regulations, or regulatory rules of your country or region.</li>
+                <li>
+                  Strictly forbidden: using this software for illegal intrusion, data theft, extortion, denial of
+                  service (DoS/DDoS), or any destructive or criminal activity;
+                </li>
+                <li>
+                  Strictly forbidden: removing, tampering with, or circumventing any copyright, license, or security
+                  notice in this software or its output;
+                </li>
+                <li>
+                  Strictly forbidden: engaging in any conduct that violates the laws, regulations, or regulatory rules
+                  of your country or region.
+                </li>
               </ul>
             </section>
 
@@ -234,8 +300,10 @@ export default function LoginPage() {
                 Article 4 · Intellectual Property
               </h4>
               <p className="pl-7">
-                The copyright and related intellectual property of this software belong to the project authors and contributors, who grant
-                you the corresponding rights within the scope of the AGPL-3.0 license. Beyond the rights expressly granted by that license, this Statement grants you no other rights, expressly or by implication.
+                The copyright and related intellectual property of this software belong to the project authors and
+                contributors, who grant you the corresponding rights within the scope of the AGPL-3.0 license. Beyond
+                the rights expressly granted by that license, this Statement grants you no other rights, expressly or by
+                implication.
               </p>
             </section>
 
@@ -247,7 +315,10 @@ export default function LoginPage() {
                 Article 5 · Data and Privacy
               </h4>
               <p className="pl-7">
-                This software is a self-deployable open-source program; the authors run no centralized service and neither collect nor upload your usage data. All data you generate, process, or touch while using it stays under your control, and you are responsible for its legality and security; any consequence of improper data handling is yours to bear.
+                This software is a self-deployable open-source program; the authors run no centralized service and
+                neither collect nor upload your usage data. All data you generate, process, or touch while using it
+                stays under your control, and you are responsible for its legality and security; any consequence of
+                improper data handling is yours to bear.
               </p>
             </section>
 
@@ -259,10 +330,15 @@ export default function LoginPage() {
                 Article 6 · Compliance and Legal Liability
               </h4>
               <p className="pl-7">
-                You must comply on your own with all laws and regulations of your country or region on cybersecurity, data security and personal-information protection, computer crime, and the like (for example, laws on unauthorized access to computer systems, on personal-data protection, and on the responsibilities of security researchers and penetration testers in your jurisdiction).
+                You must comply on your own with all laws and regulations of your country or region on cybersecurity,
+                data security and personal-information protection, computer crime, and the like (for example, laws on
+                unauthorized access to computer systems, on personal-data protection, and on the responsibilities of
+                security researchers and penetration testers in your jurisdiction).
                 <span className="font-medium text-foreground">
                   {" "}
-                  All legal liability and consequences arising from your violation of the above laws and regulations or of this Statement are borne by you alone and have nothing to do with this software's authors and contributors.
+                  All legal liability and consequences arising from your violation of the above laws and regulations or
+                  of this Statement are borne by you alone and have nothing to do with this software's authors and
+                  contributors.
                 </span>
               </p>
             </section>
@@ -275,8 +351,13 @@ export default function LoginPage() {
                 Article 7 · Disclaimer and Limitation of Liability
               </h4>
               <p className="pl-7">
-                This software is provided on an "AS IS" and "AS
-                AVAILABLE" basis, without any express or implied warranty, including but not limited to warranties of merchantability, fitness for a particular purpose, accuracy, and non-infringement. To the maximum extent permitted by applicable law, this software's authors and contributors are not liable for any direct, indirect, incidental, special, or consequential loss arising from using or being unable to use this software (regardless of whether it is used properly), including but not limited to data loss, system damage, business interruption, loss of profit, or legal disputes.
+                This software is provided on an "AS IS" and "AS AVAILABLE" basis, without any express or implied
+                warranty, including but not limited to warranties of merchantability, fitness for a particular purpose,
+                accuracy, and non-infringement. To the maximum extent permitted by applicable law, this software's
+                authors and contributors are not liable for any direct, indirect, incidental, special, or consequential
+                loss arising from using or being unable to use this software (regardless of whether it is used
+                properly), including but not limited to data loss, system damage, business interruption, loss of profit,
+                or legal disputes.
               </p>
             </section>
 
@@ -288,7 +369,11 @@ export default function LoginPage() {
                 Article 8 · Changes to the Terms and Final Interpretation
               </h4>
               <p className="pl-7">
-                The authors may update this Statement from time to time as laws, regulations, or project development require; the updated version ships with the project and takes effect on its publication date, and your continued use of this software means you accept the revised terms. To the extent permitted by law, the authors hold the final right of interpretation of this Statement. If any provision of this Statement is held invalid, the remaining provisions stay in effect.
+                The authors may update this Statement from time to time as laws, regulations, or project development
+                require; the updated version ships with the project and takes effect on its publication date, and your
+                continued use of this software means you accept the revised terms. To the extent permitted by law, the
+                authors hold the final right of interpretation of this Statement. If any provision of this Statement is
+                held invalid, the remaining provisions stay in effect.
               </p>
             </section>
           </div>
@@ -312,6 +397,6 @@ export default function LoginPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </>
   );
 }

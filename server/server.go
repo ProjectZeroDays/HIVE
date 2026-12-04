@@ -697,14 +697,33 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/auth/login", s.authLogin)
 	mux.HandleFunc("POST /api/auth/change-password", s.authChangePassword)
 
+	// WebAuthn/passkeys. Every management handler performs its own explicit
+	// authorization because the whole /api/auth/* prefix is JWT-exempt.
+	mux.HandleFunc("GET /api/auth/passkeys/status", s.passkeyStatus)
+	mux.HandleFunc("POST /api/auth/passkeys/login/begin", s.passkeyLoginBegin)
+	mux.HandleFunc("POST /api/auth/passkeys/login/finish", s.passkeyLoginFinish)
+	mux.HandleFunc("POST /api/auth/passkeys/register/begin", s.passkeyRegisterBegin)
+	mux.HandleFunc("POST /api/auth/passkeys/register/finish", s.passkeyRegisterFinish)
+	mux.HandleFunc("POST /api/auth/passkeys/reverify/begin", s.passkeyReverifyBegin)
+	mux.HandleFunc("POST /api/auth/passkeys/reverify/finish", s.passkeyReverifyFinish)
+	mux.HandleFunc("GET /api/auth/passkeys/credentials", s.passkeyList)
+	mux.HandleFunc("PATCH /api/auth/passkeys/credentials/{id}", s.passkeyRename)
+	mux.HandleFunc("POST /api/auth/passkeys/credentials/{id}/revoke", s.passkeyRevoke)
+	mux.HandleFunc("POST /api/auth/passkeys/credentials/revoke-all", s.passkeyRevokeAll)
+	mux.HandleFunc("POST /api/auth/passkeys/reset-password", s.passkeyResetPassword)
+
 	mux.HandleFunc("GET /api/health", s.health)
 	mux.HandleFunc("GET /api/stats", s.stats)
+	mux.HandleFunc("GET /api/capabilities", s.capabilities)
 	mux.HandleFunc("GET /api/logs", s.getLogs)
 	mux.HandleFunc("GET /api/logs/history", s.getLogsHistory)
 	mux.HandleFunc("GET /api/logs/stream", s.streamLogs)
 
 	mux.HandleFunc("GET /api/tasks", s.listTasks)
 	mux.HandleFunc("POST /api/tasks", s.createTask)
+	mux.HandleFunc("POST /api/targets", s.createTarget)
+	mux.HandleFunc("GET /api/targets/{id}", s.targetConfiguration)
+	mux.HandleFunc("POST /api/targets/{id}/start", s.startTarget)
 	mux.HandleFunc("GET /api/skill-gaps", s.skillGaps)
 	mux.HandleFunc("GET /api/task-categories", s.pgListTaskCategories)
 	mux.HandleFunc("POST /api/task-categories", s.pgCreateTaskCategory)

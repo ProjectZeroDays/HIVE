@@ -147,6 +147,14 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 INSERT INTO settings(key, value)
 VALUES ('$PASS_KEY', crypt(:'newpw', gen_salt('bf', $BCRYPT_COST)))
 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now();
+DO $$
+BEGIN
+  IF to_regclass('public.webauthn_identity') IS NOT NULL THEN
+    UPDATE webauthn_identity
+    SET auth_version = auth_version + 1, recovery_state = 'available', updated_at = now()
+    WHERE id = 1;
+  END IF;
+END $$;
 SQL
 )
 
