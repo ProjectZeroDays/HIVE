@@ -1,4 +1,4 @@
-module github.com/ProjectZeroDays/edg-hive
+module github.com/ProjectZeroDays/HIVE
 
 go 1.26.10
 

@@ -15,7 +15,7 @@ import (
 // The update check is opt-in: only HIVE_UPDATE_CHECK=1 (or true/on/yes) lets
 // the backend ask the public GitHub releases API for the latest HIVE tag.
 // Unset, it makes no request at all and the UI shows no banner.
-const updateCheckURL = "https://api.github.com/repos/ProjectZeroDays/EDG-Hive/releases/latest"
+const updateCheckURL = "https://api.github.com/repos/ProjectZeroDays/HIVE/releases/latest"
 const updateCheckInterval = 24 * time.Hour
 
 func updateCheckEnabled() bool {

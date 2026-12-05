@@ -17,13 +17,13 @@
 
 ----
 
-[![Release](https://img.shields.io/github/v/release/ProjectZeroDays/EDG-Hive?label=release&color=6b34db)](https://github.com/ProjectZeroDays/EDG-Hive/releases)
-[![License](https://img.shields.io/github/license/ProjectZeroDays/EDG-Hive?color=6b34db)](LICENSE)
-[![CI](https://github.com/ProjectZeroDays/EDG-Hive/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ProjectZeroDays/EDG-Hive/actions/workflows/ci.yml)
-[![Go](https://img.shields.io/github/go-mod/go-version/ProjectZeroDays/EDG-Hive?color=6b34db)](go.mod)
-[![Platform](https://img.shields.io/badge/platform-linux%20%7C%20windows%20%7C%20macos-6b34db)](https://github.com/ProjectZeroDays/EDG-Hive/releases)
+[![Release](https://img.shields.io/github/v/release/ProjectZeroDays/HIVE?label=release&color=6b34db)](https://github.com/ProjectZeroDays/HIVE/releases)
+[![License](https://img.shields.io/github/license/ProjectZeroDays/HIVE?color=6b34db)](LICENSE)
+[![CI](https://github.com/ProjectZeroDays/HIVE/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ProjectZeroDays/HIVE/actions/workflows/ci.yml)
+[![Go](https://img.shields.io/github/go-mod/go-version/ProjectZeroDays/HIVE?color=6b34db)](go.mod)
+[![Platform](https://img.shields.io/badge/platform-linux%20%7C%20windows%20%7C%20macos-6b34db)](https://github.com/ProjectZeroDays/HIVE/releases)
 [![Security](https://img.shields.io/badge/security-AGPL--3.0%20%2B%20scope%20gates-6b34db)](SECURITY.md)
-[![Maintained](https://img.shields.io/badge/maintained-yes-6b34db)](https://github.com/ProjectZeroDays/EDG-Hive/commits/main)
+[![Maintained](https://img.shields.io/badge/maintained-yes-6b34db)](https://github.com/ProjectZeroDays/HIVE/commits/main)
 
 <a href="#quick-start">Quick Start</a> ·
   <a href="#architecture">Architecture</a> ·
@@ -32,7 +32,7 @@
   <a href="#api-documentation">API</a> ·
   <a href="#security-considerations">Security</a> ·
   <a href="#troubleshooting">Troubleshooting</a> ·
-  <a href="https://github.com/ProjectZeroDays/EDG-HIVE/wiki/HIVE">Wiki</a> 
+  <a href="https://github.com/ProjectZeroDays/HIVE/wiki/HIVE">Wiki</a> 
 </div>
 
 ---
@@ -170,7 +170,7 @@ hive/
 ## Quick Start
 
 ```bash
-git clone https://github.com/ProjectZeroDays/EDG-Hive.git
+git clone https://github.com/ProjectZeroDays/HIVE.git
 cd HIVE
 cp .env.example .env            # set POSTGRES_PASSWORD (and optionally an LLM key)
 docker compose up -d --build    # builds from this checkout, starts PostgreSQL
@@ -192,7 +192,7 @@ docker compose logs hive | grep "Setup token"
 <summary><strong>Docker Compose (recommended)</strong></summary>
 
 ```bash
-git clone https://github.com/ProjectZeroDays/EDG-Hive.git && cd HIVE
+git clone https://github.com/ProjectZeroDays/HIVE.git && cd HIVE
 cp .env.example .env
 docker compose up -d --build
 ```
@@ -214,7 +214,7 @@ The script detects Docker, offers an all-Docker deployment or a local build-and-
 <summary><strong>One-shot bootstrap (Ubuntu/Debian, as root)</strong></summary>
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ProjectZeroDays/EDG-Hive/main/init_install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ProjectZeroDays/HIVE/main/init_install.sh | bash
 ```
 
 Performs, in order: dependency install → clone/build + systemd unit → PostgreSQL container → optional Cloudflare quick tunnel → admin setup → optional local Ollama with a default model → engagement target creation.
@@ -299,9 +299,15 @@ LLM profiles (provider, model, base URL, keys, rate limits, failover priority) a
 Hive ships as a single binary; day-to-day operation is via the UI and API.
 
 ```bash
-hive                      # start server (config from HIVE_CONFIG or ./config.json)
-hive -config /path/config.json   # explicit config path
+# start server using the default config precedence:
+#   1) HIVE_CONFIG
+#   2) ./config.json in the current working directory
+#   3) config.json next to the executable
+hive -addr 127.0.0.1:8787 -proxy 127.0.0.1:8788
+hive -data /path/to/runtime -addr 127.0.0.1:8787 -proxy 127.0.0.1:8788
 ```
+
+Set `HIVE_CONFIG` to an explicit config file when needed; there is no active `-config` flag in the current runtime.
 
 | Surface | Command / path |
 |---|---|
@@ -519,7 +525,7 @@ Entirely in your PostgreSQL instance and on-disk config. No telemetry, no cloud 
 - Enhanced multi-target campaign orchestration
 - Performance work on large exploration graphs
 
-Track progress via [GitHub issues](https://github.com/ProjectZeroDays/EDG-Hive/issues) and [releases](https://github.com/ProjectZeroDays/EDG-Hive/releases).
+Track progress via [GitHub issues](https://github.com/ProjectZeroDays/HIVE/issues) and [releases](https://github.com/ProjectZeroDays/HIVE/releases).
 
 ---
 
@@ -542,7 +548,7 @@ Be professional, specific, and respectful. Security work attracts strong opinion
 
 ## Support
 
-- Issues: [github.com/ProjectZeroDays/EDG-Hive/issues](https://github.com/ProjectZeroDays/EDG-Hive/issues)
+- Issues: [github.com/ProjectZeroDays/HIVE/issues](https://github.com/ProjectZeroDays/HIVE/issues)
 - Security issues: see [SECURITY.md](SECURITY.md) (do not open public issues)
 - Documentation: [docs/](docs)
 
@@ -585,4 +591,4 @@ Hive is provided for **authorized security testing only**. Running it against sy
 </div>
 
 
-[hive](https://github.com/ProjectZeroDays/EDG-HIVE/blob/master/web/public/hive-README.png)
+[hive](https://github.com/ProjectZeroDays/HIVE/blob/main/web/public/hive-README.png)
