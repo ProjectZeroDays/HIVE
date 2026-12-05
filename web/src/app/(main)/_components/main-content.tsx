@@ -33,7 +33,7 @@ function isFullBleed(pathname: string) {
   return normalized.startsWith("/function/tasks/");
 }
 
-const RELEASES_URL = "https://github.com/ProjectZeroDays/EDG-Hive/releases";
+const RELEASES_URL = "https://github.com/ProjectZeroDays/HIVE/releases";
 const UPDATE_DISMISSED_KEY = "hive-update-dismissed";
 
 export function MainContent({ children }: { children: ReactNode }) {
