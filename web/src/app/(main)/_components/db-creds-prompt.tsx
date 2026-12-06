@@ -68,11 +68,9 @@ export function DBCredsPrompt() {
         <DialogHeader>
           <DialogTitle>Change the database password</DialogTitle>
           <DialogDescription>
-            This install is still using the default database credentials
-            (user <span className="font-mono">hive</span>, password{" "}
-            <span className="font-mono">hive</span>). Set a new password before
-            doing any real work. This prompt reappears on each login until the
-            password is changed.
+            This install is still using the default database credentials (user <span className="font-mono">hive</span>,
+            password <span className="font-mono">hive</span>). Set a new password before doing any real work. This
+            prompt reappears on each login until the password is changed.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4">

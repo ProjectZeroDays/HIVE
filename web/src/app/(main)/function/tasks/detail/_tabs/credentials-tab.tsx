@@ -78,7 +78,8 @@ export function CredentialsTab({ taskId }: { taskId: string }) {
       <CardHeader>
         <CardTitle>Test accounts</CardTitle>
         <CardDescription>
-          Test accounts for this task. Entries with an empty password mean the agent registers that account and records it. Agent-recorded accounts appear here automatically.
+          Test accounts for this task. Entries with an empty password mean the agent registers that account and records
+          it. Agent-recorded accounts appear here automatically.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
@@ -107,7 +108,13 @@ export function CredentialsTab({ taskId }: { taskId: string }) {
                   <code className="max-w-40 truncate rounded bg-muted px-2 py-0.5 text-sm">
                     {c.password === "" ? "— agent generates —" : "stored, hidden"}
                   </code>
-                  <Button size="icon" variant="ghost" className="size-7" aria-label="Delete credential" onClick={() => remove(c.id)}>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="size-7"
+                    aria-label="Delete credential"
+                    onClick={() => remove(c.id)}
+                  >
                     <TrashIcon />
                   </Button>
                 </div>
@@ -117,7 +124,11 @@ export function CredentialsTab({ taskId }: { taskId: string }) {
           </div>
         )}
         <div className="grid gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
-          <Input placeholder="domain (e.g. target.example.com)" value={domain} onChange={(e) => setDomain(e.target.value)} />
+          <Input
+            placeholder="domain (e.g. target.example.com)"
+            value={domain}
+            onChange={(e) => setDomain(e.target.value)}
+          />
           <Input placeholder="email or username" value={username} onChange={(e) => setUsername(e.target.value)} />
           <Input
             placeholder="password (empty = agent generates)"
@@ -128,7 +139,12 @@ export function CredentialsTab({ taskId }: { taskId: string }) {
           <Button variant="outline" disabled={adding || !domain.trim() || !username.trim()} onClick={add}>
             <PlusIcon /> Add
           </Button>
-          <Input className="sm:col-span-4" placeholder="note (optional, e.g. program alias account)" value={note} onChange={(e) => setNote(e.target.value)} />
+          <Input
+            className="sm:col-span-4"
+            placeholder="note (optional, e.g. program alias account)"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
         </div>
       </CardContent>
     </Card>
