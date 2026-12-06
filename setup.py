@@ -483,10 +483,10 @@ HIVE_BIND_ADDR={bind_addr}
 HIVE_TRUSTED_PROXIES=
 
 POSTGRES_USER=hive
-POSTGRES_PASSWORD={db_password}
+POSTGRES_PASSWORD=
 POSTGRES_DB=hive
 
-HIVE_SECRET_KEY={secret_key}
+HIVE_SECRET_KEY=
 
 ANTHROPIC_API_KEY=
 HIVE_LLM_PROXY=
@@ -504,7 +504,7 @@ HIVE_REMOTE_PROVIDER={remote_provider}
 HIVE_PUBLIC_BASE_URL={public_base_url}
 HIVE_DATABASE_PROVIDER={database_provider}
 SUPABASE_URL={supabase_url}
-SUPABASE_API_KEY={supabase_api_key}
+SUPABASE_API_KEY=
 """
     env_path.write_text(env_content)
     os.chmod(env_path, 0o600)
