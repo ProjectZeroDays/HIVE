@@ -1,0 +1,20 @@
+FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    curl \
+    wget \
+    git \
+    jq \
+    unzip \
+    make \
+    gcc \
+    g++ \
+    postgresql-client \
+    netcat-openbsd \
+    dnsutils \
+    iputils-ping \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
