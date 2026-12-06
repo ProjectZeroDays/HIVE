@@ -970,6 +970,13 @@ export interface Settings {
   tor_socks_address?: string;
   dnscrypt_enabled?: boolean;
   dnscrypt_listen_address?: string;
+  dnscrypt_resolver?: "cloudflare" | "quad9";
+  dnscrypt_require_reverse_dns?: boolean;
+  dnscrypt_require_nolog?: boolean;
+  dnscrypt_require_dnssec?: boolean;
+  tor_onion_enabled?: boolean;
+  cloudflare_tunnel_enabled?: boolean;
+  cloudflare_tunnel_url?: string;
   tailscale_enabled?: boolean;
   tailscale_accept_dns?: boolean;
   tailscale_accept_routes?: boolean;
