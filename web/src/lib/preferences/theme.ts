@@ -12,6 +12,14 @@ export type ResolvedThemeMode = "light" | "dark";
 
 export const THEME_PRESET_OPTIONS = [
   {
+    label: "Quantum",
+    value: "quantum",
+    primary: {
+      light: "oklch(0.58 0.18 255)",
+      dark: "oklch(0.72 0.16 235)",
+    },
+  },
+  {
     label: "Default",
     value: "default",
     primary: {

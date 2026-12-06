@@ -962,6 +962,14 @@ export interface Settings {
   // Render limits of IM messages; 0 = no truncation. The backend answers 400 outside the bounds.
   notify_summary_max_runes?: number; // summary characters per finding, 0-4000, default 120
   notify_assets_max_shown?: number; // asset names listed per finding, 0-50, default 3
+  // Built-in network privacy integrations.
+  tor_enabled?: boolean;
+  tor_socks_address?: string;
+  dnscrypt_enabled?: boolean;
+  dnscrypt_listen_address?: string;
+  tailscale_enabled?: boolean;
+  tailscale_accept_dns?: boolean;
+  tailscale_accept_routes?: boolean;
 }
 
 // ---- Vulnerability IM push ----
