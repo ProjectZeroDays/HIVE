@@ -2,15 +2,14 @@ import type { ReactNode } from "react";
 
 import type { Metadata } from "next";
 
+import { PWAInstallToast } from "@/components/pwa-install-toast";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { PWAInstallToast } from "@/components/pwa-install-toast";
 import { APP_CONFIG } from "@/config/app-config";
 import { fontVars } from "@/lib/fonts/registry";
 import { PREFERENCE_DEFAULTS } from "@/lib/preferences/preferences-config";
 import { ThemeBootScript } from "@/scripts/theme-boot";
 import { PreferencesStoreProvider } from "@/stores/preferences/preferences-provider";
-import { useEffect, useRef } from "react";
 
 import "./globals.css";
 
@@ -27,22 +26,6 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   const { theme_mode, theme_preset, content_layout, navbar_style, sidebar_variant, sidebar_collapsible, font } =
     PREFERENCE_DEFAULTS;
-  const swRegistered = useRef(false);
-
-  useEffect(() => {
-    // Register service worker for PWA support
-    if ("serviceWorker" in navigator && !swRegistered.current) {
-      navigator.serviceWorker
-        .register("/sw.js")
-        .then((registration) => {
-          swRegistered.current = true;
-          console.log("SW registered: ", registration);
-        })
-        .catch((registrationError) => {
-          console.log("SW registration failed: ", registrationError);
-        });
-    }
-  }, []);
 
   return (
     <html

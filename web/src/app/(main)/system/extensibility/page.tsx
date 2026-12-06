@@ -1,40 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { toast } from "sonner";
 
-import {
-  DownloadIcon,
-  FileTextIcon,
-  PlusIcon,
-  RefreshCwIcon,
-  Trash2Icon,
-  UploadIcon,
-} from "lucide-react";
+import { DownloadIcon, FileTextIcon, PlusIcon, RefreshCwIcon, Trash2Icon, UploadIcon } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-
 import { api } from "@/lib/api";
 import type { Agent, MCPServer, SkillItem, Tool } from "@/lib/types";
 
@@ -100,15 +78,17 @@ export default function ExtensibilityPage() {
     const skillsP = api
       .skills()
       .then((ss) =>
-        ss.map((s): ExtItem => ({
-          id: `skill:${s.name}`,
-          type: "skill",
-          name: s.name,
-          version: blankVersion(),
-          source: "local",
-          enabled: true,
-          description: s.description,
-        })),
+        ss.map(
+          (s): ExtItem => ({
+            id: `skill:${s.name}`,
+            type: "skill",
+            name: s.name,
+            version: blankVersion(),
+            source: "local",
+            enabled: true,
+            description: s.description,
+          }),
+        ),
       )
       .catch(() => [] as ExtItem[]);
     const toolsP = api
@@ -116,50 +96,56 @@ export default function ExtensibilityPage() {
       .then((ts) =>
         ts
           .filter((t) => t.kind !== "builtin")
-          .map((t): ExtItem => ({
-            id: `tool:${t.key}`,
-            type: "custom-tool",
-            name: t.key,
-            version: blankVersion(),
-            source: t.exec ? "upload" : "template",
-            enabled: t.enabled,
-            description: t.description,
-          })),
+          .map(
+            (t): ExtItem => ({
+              id: `tool:${t.key}`,
+              type: "custom-tool",
+              name: t.key,
+              version: blankVersion(),
+              source: t.exec ? "upload" : "template",
+              enabled: t.enabled,
+              description: t.description,
+            }),
+          ),
       )
       .catch(() => [] as ExtItem[]);
     const mcpP = api
       .mcpServers()
       .then((ms) =>
-        ms.map((m): ExtItem => ({
-          id: `mcp:${m.id}`,
-          type: "mcp",
-          name: m.name,
-          version: blankVersion(),
-          source: m.url ? "upload" : "local",
-          enabled: m.enabled,
-          description: m.transport,
-        })),
+        ms.map(
+          (m): ExtItem => ({
+            id: `mcp:${m.id}`,
+            type: "mcp",
+            name: m.name,
+            version: blankVersion(),
+            source: m.url ? "upload" : "local",
+            enabled: m.enabled,
+            description: m.transport,
+          }),
+        ),
       )
       .catch(() => [] as ExtItem[]);
     const agentsP = api
       .agents()
       .then((as) =>
-        as.filter((a) => !a.builtin).map((a): ExtItem => ({
-          id: `agent:${a.key}`,
-          type: "agent",
-          name: a.name,
-          version: blankVersion(),
-          source: "template",
-          enabled: a.enabled,
-          description: a.description,
-        })),
+        as
+          .filter((a) => !a.builtin)
+          .map(
+            (a): ExtItem => ({
+              id: `agent:${a.key}`,
+              type: "agent",
+              name: a.name,
+              version: blankVersion(),
+              source: "template",
+              enabled: a.enabled,
+              description: a.description,
+            }),
+          ),
       )
       .catch(() => [] as ExtItem[]);
 
     Promise.all([skillsP, toolsP, mcpP, agentsP])
-      .then(([skills, tools, mcps, agents]) =>
-        setItems([...skills, ...tools, ...mcps, ...agents]),
-      )
+      .then(([skills, tools, mcps, agents]) => setItems([...skills, ...tools, ...mcps, ...agents]))
       .finally(() => setLoading(false));
   }, []);
 
@@ -169,9 +155,7 @@ export default function ExtensibilityPage() {
 
   // ── Toggle enabled ─────────────────────────────────────────────────────
   const toggleEnabled = (item: ExtItem, next: boolean) => {
-    setItems((cur) =>
-      cur.map((i) => (i.id === item.id ? { ...i, enabled: next } : i)),
-    );
+    setItems((cur) => cur.map((i) => (i.id === item.id ? { ...i, enabled: next } : i)));
     const run = async () => {
       try {
         if (item.type === "skill") {
@@ -220,7 +204,10 @@ export default function ExtensibilityPage() {
   const install = async () => {
     try {
       if (installPath === "upload") {
-        if (!uploadFile) { toast.error("Choose a file to upload"); return; }
+        if (!uploadFile) {
+          toast.error("Choose a file to upload");
+          return;
+        }
         setUploading(true);
         if (installType === "skill") {
           await api.uploadSkill(uploadFile);
@@ -308,7 +295,12 @@ export default function ExtensibilityPage() {
   const canInstall = () => {
     if (installPath === "upload") return !!uploadFile;
     if (installPath === "paste") {
-      try { JSON.parse(pasteConfig || "{}"); return !!pasteConfig.trim(); } catch { return false; }
+      try {
+        JSON.parse(pasteConfig || "{}");
+        return !!pasteConfig.trim();
+      } catch {
+        return false;
+      }
     }
     return !!templateName.trim();
   };
@@ -323,12 +315,16 @@ export default function ExtensibilityPage() {
         <div className="flex flex-col gap-0.5">
           <h1 className="text-sm font-semibold leading-tight">Extensibility</h1>
           <p className="text-muted-foreground text-xs">
-            Install commands, skills, plugins, extensions, MCPs and agents. Upload an archive, paste a config, or create from a template.
+            Install commands, skills, plugins, extensions, MCPs and agents. Upload an archive, paste a config, or create
+            from a template.
           </p>
         </div>
         <Button
           size="sm"
-          onClick={() => { setInstallOpen(true); setInstallPath("upload"); }}
+          onClick={() => {
+            setInstallOpen(true);
+            setInstallPath("upload");
+          }}
           className="ml-auto"
         >
           <PlusIcon className="size-3.5" /> Install
@@ -343,7 +339,14 @@ export default function ExtensibilityPage() {
         ) : itemRows.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center text-muted-foreground text-sm">
             <p>No extensions installed yet.</p>
-            <Button size="sm" onClick={() => { setInstallOpen(true); setInstallPath("template"); }} className="mt-3">
+            <Button
+              size="sm"
+              onClick={() => {
+                setInstallOpen(true);
+                setInstallPath("template");
+              }}
+              className="mt-3"
+            >
               Install your first extension
             </Button>
           </div>
@@ -382,12 +385,7 @@ export default function ExtensibilityPage() {
                       />
                     </TableCell>
                     <TableCell>
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        onClick={() => uninstall(item)}
-                        className="w-full"
-                      >
+                      <Button size="sm" variant="destructive" onClick={() => uninstall(item)} className="w-full">
                         <Trash2Icon className="size-3.5 mr-1.5" /> Uninstall
                       </Button>
                     </TableCell>
@@ -400,7 +398,18 @@ export default function ExtensibilityPage() {
       </div>
 
       {/* ── Install sheet ── */}
-      <Sheet open={installOpen} onOpenChange={(o) => { setInstallOpen(o); if (!o) { setUploadFile(null); setPasteConfig(""); setTemplateName(""); setTemplateDesc(""); } }}>
+      <Sheet
+        open={installOpen}
+        onOpenChange={(o) => {
+          setInstallOpen(o);
+          if (!o) {
+            setUploadFile(null);
+            setPasteConfig("");
+            setTemplateName("");
+            setTemplateDesc("");
+          }
+        }}
+      >
         <SheetContent side="right" className="flex w-full flex-col gap-0 data-[side=right]:sm:max-w-xl">
           <SheetHeader className="px-4 pt-4">
             <SheetTitle>Install extension</SheetTitle>
@@ -410,16 +419,15 @@ export default function ExtensibilityPage() {
           </SheetHeader>
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-4 pt-4 data-[state=inactive]:hidden">
             <div className="grid gap-1.5 mb-3">
-              <Label htmlFor="ext-type">Extension type <span className="text-destructive">*</span></Label>
-              <Select
-                value={installType}
-                onValueChange={(v) => setInstallType(v as ExtType)}
-              >
+              <Label htmlFor="ext-type">
+                Extension type <span className="text-destructive">*</span>
+              </Label>
+              <Select value={installType} onValueChange={(v) => setInstallType(v as ExtType)}>
                 <SelectTrigger className="w-48">
                   <SelectValue placeholder="Choose a type" />
                 </SelectTrigger>
                 <SelectContent>
-                  {[ "skill", "custom-tool", "mcp", "agent" ].map((t) => (
+                  {["skill", "custom-tool", "mcp", "agent"].map((t) => (
                     <SelectItem key={t} value={t}>
                       {TYPE_LABEL[t as ExtType]}
                     </SelectItem>
@@ -429,11 +437,10 @@ export default function ExtensibilityPage() {
             </div>
 
             <div className="grid gap-1.5 mb-3">
-              <Label htmlFor="ext-path">Intake path <span className="text-destructive">*</span></Label>
-              <Select
-                value={installPath}
-                onValueChange={(v) => setInstallPath(v as "upload" | "paste" | "template")}
-              >
+              <Label htmlFor="ext-path">
+                Intake path <span className="text-destructive">*</span>
+              </Label>
+              <Select value={installPath} onValueChange={(v) => setInstallPath(v as "upload" | "paste" | "template")}>
                 <SelectTrigger className="w-48">
                   <SelectValue placeholder="Choose an intake path" />
                 </SelectTrigger>
@@ -448,14 +455,10 @@ export default function ExtensibilityPage() {
             {/* Upload path */}
             {installPath === "upload" && (
               <div className="space-y-3">
-                <Label htmlFor="ext-upload">File <span className="text-destructive">*</span></Label>
-                <input
-                  id="ext-upload"
-                  type="file"
-                  ref={null as any}
-                  className="hidden"
-                  onChange={onUploadPick}
-                />
+                <Label htmlFor="ext-upload">
+                  File <span className="text-destructive">*</span>
+                </Label>
+                <input id="ext-upload" type="file" ref={null as any} className="hidden" onChange={onUploadPick} />
                 <Button
                   size="sm"
                   variant="outline"
@@ -481,11 +484,10 @@ export default function ExtensibilityPage() {
             {/* Paste path */}
             {installPath === "paste" && (
               <div className="space-y-3">
-                <Label htmlFor="ext-paste-kind">Paste as <span className="text-destructive">*</span></Label>
-                <Select
-                  value={pasteKind}
-                  onValueChange={(v) => setPasteKind(v as "custom-tool" | "mcp")}
-                >
+                <Label htmlFor="ext-paste-kind">
+                  Paste as <span className="text-destructive">*</span>
+                </Label>
+                <Select value={pasteKind} onValueChange={(v) => setPasteKind(v as "custom-tool" | "mcp")}>
                   <SelectTrigger className="w-48">
                     <SelectValue placeholder="Choose kind" />
                   </SelectTrigger>
@@ -494,7 +496,9 @@ export default function ExtensibilityPage() {
                     <SelectItem value="mcp">MCP server (JSON)</SelectItem>
                   </SelectContent>
                 </Select>
-                <Label htmlFor="ext-paste">Configuration JSON <span className="text-destructive">*</span></Label>
+                <Label htmlFor="ext-paste">
+                  Configuration JSON <span className="text-destructive">*</span>
+                </Label>
                 <Textarea
                   id="ext-paste"
                   className="font-mono text-xs resize-none min-h-[160px]"
@@ -511,7 +515,9 @@ export default function ExtensibilityPage() {
             {/* Template path */}
             {installPath === "template" && (
               <div className="space-y-3">
-                <Label htmlFor="ext-template-kind">Create <span className="text-destructive">*</span></Label>
+                <Label htmlFor="ext-template-kind">
+                  Create <span className="text-destructive">*</span>
+                </Label>
                 <Select
                   value={templateKind}
                   onValueChange={(v) => setTemplateKind(v as "skill" | "custom-tool" | "mcp")}
@@ -526,12 +532,24 @@ export default function ExtensibilityPage() {
                   </SelectContent>
                 </Select>
                 <div className="grid gap-1.5">
-                  <Label htmlFor="ext-template-name">Name <span className="text-destructive">*</span></Label>
-                  <Input id="ext-template-name" placeholder="my-skill" value={templateName} onChange={(e) => setTemplateName(e.target.value)} />
+                  <Label htmlFor="ext-template-name">
+                    Name <span className="text-destructive">*</span>
+                  </Label>
+                  <Input
+                    id="ext-template-name"
+                    placeholder="my-skill"
+                    value={templateName}
+                    onChange={(e) => setTemplateName(e.target.value)}
+                  />
                 </div>
                 <div className="grid gap-1.5">
                   <Label htmlFor="ext-template-desc">Description</Label>
-                  <Input id="ext-template-desc" placeholder="What this extension does" value={templateDesc} onChange={(e) => setTemplateDesc(e.target.value)} />
+                  <Input
+                    id="ext-template-desc"
+                    placeholder="What this extension does"
+                    value={templateDesc}
+                    onChange={(e) => setTemplateDesc(e.target.value)}
+                  />
                 </div>
               </div>
             )}
@@ -541,10 +559,7 @@ export default function ExtensibilityPage() {
             <Button variant="outline" onClick={() => setInstallOpen(false)}>
               Cancel
             </Button>
-            <Button
-              onClick={install}
-              disabled={!canInstall() || uploading || pasting || templating}
-            >
+            <Button onClick={install} disabled={!canInstall() || uploading || pasting || templating}>
               {uploading || pasting || templating ? "Installing…" : "Install"}
             </Button>
           </SheetFooter>

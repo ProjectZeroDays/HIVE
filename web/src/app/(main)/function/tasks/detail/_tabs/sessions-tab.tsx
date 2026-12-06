@@ -1610,7 +1610,11 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
                     "inline-flex items-center gap-1 text-[10px]",
                     sseLive ? "text-emerald-500" : "text-amber-500",
                   )}
-                  title={sseLive ? "Live connection healthy" : "Live connection lost, reconnecting automatically (history still visible)"}
+                  title={
+                    sseLive
+                      ? "Live connection healthy"
+                      : "Live connection lost, reconnecting automatically (history still visible)"
+                  }
                 >
                   {sseLive ? (
                     <>
@@ -1640,8 +1644,8 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
                   </div>
                 </TooltipTrigger>
                 <TooltipContent>
-                  Input {taskTokens.input_tokens.toLocaleString()} · Output {taskTokens.output_tokens.toLocaleString()} ·
-                  Cache read {taskTokens.cache_read_tokens.toLocaleString()} · Cache write{" "}
+                  Input {taskTokens.input_tokens.toLocaleString()} · Output {taskTokens.output_tokens.toLocaleString()}{" "}
+                  · Cache read {taskTokens.cache_read_tokens.toLocaleString()} · Cache write{" "}
                   {taskTokens.cache_write_tokens.toLocaleString()}
                 </TooltipContent>
               </Tooltip>
@@ -1766,7 +1770,9 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
                       variant="outline"
                       className="max-w-28 shrink-0 font-normal"
                       aria-label={
-                        activeResolution.available ? `Current config: ${resolutionLabel(activeResolution)}` : "Model unavailable"
+                        activeResolution.available
+                          ? `Current config: ${resolutionLabel(activeResolution)}`
+                          : "Model unavailable"
                       }
                     >
                       <span className="truncate">
@@ -1844,7 +1850,8 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
                   <div className="min-w-0">
                     <span className="font-medium text-destructive">This intent was deleted by the user</span>
                     <span className="text-muted-foreground">
-                      (execution stopped and the planner notified; the intent and its output are kept — view the history below)
+                      (execution stopped and the planner notified; the intent and its output are kept — view the history
+                      below)
                     </span>
                     {dm.deleteReason && (
                       <p className="mt-1 break-words text-foreground">
@@ -1906,7 +1913,9 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
                   />
                 ) : (
                   <div className="pl-9 text-xs text-muted-foreground">
-                    {isMain ? "No conversation yet. Message the main agent below to steer exploration or step into the flow." : "No activity records."}
+                    {isMain
+                      ? "No conversation yet. Message the main agent below to steer exploration or step into the flow."
+                      : "No activity records."}
                   </div>
                 )}
               </div>
@@ -1949,7 +1958,9 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
                     rows={1}
                     aria-label="Message the main agent"
                     placeholder={
-                      mainBusy ? "The main agent is running; type /btw to ask a side question…" : "Message the main agent; @ to reference findings, assets, and more…"
+                      mainBusy
+                        ? "The main agent is running; type /btw to ask a side question…"
+                        : "Message the main agent; @ to reference findings, assets, and more…"
                     }
                     value={input}
                     disabled={sending}
@@ -2121,14 +2132,18 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
               <AlertDialogDescription className="break-words whitespace-normal">
                 {deleteMode === "hard" ? (
                   <>
-                    <strong>Hard delete</strong> physically removes this intent and the downstream nodes <strong>supported solely by it</strong>
-                    (cascading to the leaves to avoid orphaned data); shared nodes, goals, and the task's root facts are kept.
-                    <strong>This action is irreversible.</strong> The planner is notified of the deletion and re-plans accordingly.
+                    <strong>Hard delete</strong> physically removes this intent and the downstream nodes{" "}
+                    <strong>supported solely by it</strong>
+                    (cascading to the leaves to avoid orphaned data); shared nodes, goals, and the task's root facts are
+                    kept.
+                    <strong>This action is irreversible.</strong> The planner is notified of the deletion and re-plans
+                    accordingly.
                   </>
                 ) : (
                   <>
-                    <strong>Soft delete</strong> marks the intent as "deleted" and records the reason; the intent node, execution records,
-                    registered facts, and findings <strong>are all kept</strong>. The planner receives "intent deleted by user + reason" and re-plans accordingly.
+                    <strong>Soft delete</strong> marks the intent as "deleted" and records the reason; the intent node,
+                    execution records, registered facts, and findings <strong>are all kept</strong>. The planner
+                    receives "intent deleted by user + reason" and re-plans accordingly.
                   </>
                 )}
               </AlertDialogDescription>
@@ -2191,7 +2206,8 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
             <AlertDialogHeader>
               <AlertDialogTitle>Start a new session?</AlertDialogTitle>
               <AlertDialogDescription className="break-words whitespace-normal">
-                The current session will be archived (you can switch back anytime) and the main agent continues with a clean context. The task's graph, assets, and goals are unaffected.
+                The current session will be archived (you can switch back anytime) and the main agent continues with a
+                clean context. The task's graph, assets, and goals are unaffected.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
