@@ -1,14 +1,14 @@
 <div align="center">
 
   <p align="center">
-  <img src="web/public/logo.png" alt="HIVE Logo" width="200" height="200">
+  <img src="/web/public/logo.png" alt=" HIVE Logo" width="200" height=200">
 </p>
 
 ──────────▼──────────
 
 
 <p align="center">
-  <img src="web/public/hive-README.png" alt="HIVE Logo" width="600">
+  <img src="/web/public/HIVE-README.png" alt=" HIVE Logo" width="600">
 </p>
 
 ---
@@ -17,12 +17,13 @@
 
 ----
 
-[![Release](https://img.shields.io/github/v/release/ProjectZeroDays/HIVE?label=release&color=6b34db)](https://github.com/ProjectZeroDays/HIVE/releases)
-[![License](https://img.shields.io/github/license/ProjectZeroDays/HIVE?color=6b34db)](LICENSE)
-[![Go](https://img.shields.io/github/go-mod/go-version/ProjectZeroDays/HIVE?color=6b34db)](go.mod)
-[![Platform](https://img.shields.io/badge/platform-linux%20%7C%20windows%20%7C%20macos-6b34db)](https://github.com/ProjectZeroDays/HIVE/releases)
+[![Release](https://img.shields.io/github/v/release/ProjectZeroDays/  HIVE?label=release&color=6b34db)](https://github.com/ProjectZeroDays/  HIVE/releases)
+[![License](https://img.shields.io/github/license/ProjectZeroDays/  HIVE?color=6b34db)](LICENSE)
+[![CI](https://github.com/ProjectZeroDays/  HIVE/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ProjectZeroDays/  HIVE/actions/workflows/ci.yml)
+[![Go](https://img.shields.io/github/go-mod/go-version/ProjectZeroDays/  HIVE?color=6b34db)](go.mod)
+[![Platform](https://img.shields.io/badge/platform-linux%20%7C%20windows%20%7C%20macos-6b34db)](https://github.com/ProjectZeroDays/  HIVE/releases)
 [![Security](https://img.shields.io/badge/security-AGPL--3.0%20%2B%20scope%20gates-6b34db)](SECURITY.md)
-[![Maintained](https://img.shields.io/badge/maintained-yes-6b34db)](https://github.com/ProjectZeroDays/HIVE/commits/master)
+[![Maintained](https://img.shields.io/badge/maintained-yes-6b34db)](https://github.com/ProjectZeroDays/  HIVE/commits/main)
 
 <a href="#quick-start">Quick Start</a> ·
   <a href="#architecture">Architecture</a> ·
@@ -31,7 +32,7 @@
   <a href="#api-documentation">API</a> ·
   <a href="#security-considerations">Security</a> ·
   <a href="#troubleshooting">Troubleshooting</a> ·
-  <a href="https://github.com/ProjectZeroDays/HIVE/wiki">Wiki</a>
+  <a href="https://github.com/ProjectZeroDays/  HIVE/wiki/ HIVE">Wiki</a> 
 </div>
 
 ---
@@ -576,7 +577,7 @@ Distributed under the [GNU AGPL v3.0](LICENSE). Commercial licensing inquiries: 
 <div align="center">
   
 <p align="center">
-  <img src="web/public/hive-README.png" alt="HIVE Logo" width="600">
+  <img src="/web/public/ HIVE-README.png" alt=" HIVE Logo" width="600">
 </p>
 
 ---
