@@ -71,3 +71,21 @@ func TestBbotSkillIngestionTreatsEventsAsUntrusted(t *testing.T) {
 		}
 	}
 }
+
+func TestPentestSwarmIntegrationSkillsShipped(t *testing.T) {
+	for _, skillName := range []string{"swarm-recon", "swarm-verification", "swarm-reporting"} {
+		raw, err := os.ReadFile(filepath.Join("..", "skills", skillName, "SKILL.md"))
+		if err != nil {
+			t.Fatalf("read %s skill: %v", skillName, err)
+		}
+		text := strings.Join(strings.Fields(string(raw)), " ")
+		for _, marker := range []string{"swarm_scope_advisor", "swarm_coverage_assessor"} {
+			if skillName == "swarm-reporting" && marker == "swarm_scope_advisor" {
+				continue
+			}
+			if !strings.Contains(text, marker) {
+				t.Errorf("%s skill missing integration marker %q", skillName, marker)
+			}
+		}
+	}
+}

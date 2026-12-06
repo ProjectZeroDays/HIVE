@@ -88,6 +88,7 @@
 - **Evidence-bound findings.** A recording MITM proxy and a browser extension capture real traffic; findings, evidence quotes, and retests stay tied to the exact request/response.
 - **Autonomy with brakes.** Human-in-the-loop approvals, argv-prefix interception rules, scope/deny gates, token and turn budgets, a target noise governor, and prompt-injection framing on untrusted tool output.
 - **Skills system.** Bundle instructions, references, and helper scripts per capability; the planner loads them when their description matches the task.
+- **Pentest Swarm integration.** Adds scope-aware recon, independent verification, and report-synthesis specialists, plus coverage assessment, finding deduplication, and fail-closed scope advisory tools adapted from [Pentest-Swarm-AI](https://github.com/ProjectZeroDays/Pentest-Swarm-AI).
 - **Model-agnostic LLM pool.** Priority-ordered failover chain across providers, per-profile breakers, rate limits, and usage accounting.
 - **Full audit trail.** Every LLM call, tool invocation, and planning round is recorded and reviewable in the UI.
 
