@@ -108,6 +108,31 @@
 
 ---
 
+### Pentest Swarm integration
+
+HIVE includes a native integration inspired by the swarm coordination and verification
+patterns in [Pentest-Swarm-AI](https://github.com/ProjectZeroDays/Pentest-Swarm-AI).
+The integration is additive and remains subject to HIVE scope, intercept, target-gate,
+budget, and approval controls.
+
+| Specialist | Purpose | Shipped skill |
+|---|---|---|
+| `swarm_recon` | Breadth-first, scope-aware surface mapping and coverage prioritization | `swarm-recon` |
+| `swarm_verifier` | Evidence challenges, differential verification, and finding quality gates | `swarm-verification` |
+| `swarm_reporter` | Deduplicated, severity-ranked report synthesis with coverage caveats | `swarm-reporting` |
+
+The integration seeds three custom tools:
+
+- `swarm_scope_advisor` — fail-closed hostname or CIDR match against the engagement scope.
+- `swarm_coverage_assessor` — reports reachability, confidence, endpoint coverage, verified/unverified counts, and caveats.
+- `swarm_finding_deduper` — removes normalized duplicate findings while preserving their evidence.
+
+The integration does not install exploit payloads, bypass HIVE authorization gates, or
+enable unrestricted automation. Existing users can edit, disable, or remove the seeded
+agents, prompts, skills, and custom tools through HIVE's normal extensibility pages.
+
+---
+
 ## Architecture
 
 ```text
