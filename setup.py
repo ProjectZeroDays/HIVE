@@ -187,7 +187,50 @@ def build_supabase_dsn(host, password, port=5432, user="postgres", dbname="postg
     port = int(port)
     user = user.strip() or "postgres"
     dbname = dbname.strip() or "postgres"
-    return f"postgres://{user}:{password}@{host}:{port}/{dbname}?sslmode=require"
+    options = urllib.parse.quote("-csearch_path=hive", safe="")
+    return f"postgres://{user}:{password}@{host}:{port}/{dbname}?sslmode=require&options={options}"
+
+
+def prepare_supabase_schema(host, password, port=5432, user="postgres", dbname="postgres"):
+    """Create a non-public HIVE schema and revoke Supabase Data API roles."""
+    psql = which("psql")
+    if not psql:
+        return False, "psql is required to prepare the Supabase HIVE schema"
+
+    sql = """
+CREATE SCHEMA IF NOT EXISTS hive;
+REVOKE CREATE ON SCHEMA hive FROM PUBLIC;
+REVOKE ALL ON ALL TABLES IN SCHEMA hive FROM PUBLIC;
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+        EXECUTE 'REVOKE ALL ON ALL TABLES IN SCHEMA hive FROM anon';
+        EXECUTE 'ALTER DEFAULT PRIVILEGES IN SCHEMA hive REVOKE ALL ON TABLES FROM anon';
+    END IF;
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+        EXECUTE 'REVOKE ALL ON ALL TABLES IN SCHEMA hive FROM authenticated';
+        EXECUTE 'ALTER DEFAULT PRIVILEGES IN SCHEMA hive REVOKE ALL ON TABLES FROM authenticated';
+    END IF;
+END $$;
+"""
+    env = os.environ.copy()
+    env["PGPASSWORD"] = password
+    try:
+        result = subprocess.run(
+            [psql, "-h", host, "-p", str(port), "-U", user, "-d", dbname,
+             "-v", "ON_ERROR_STOP=1", "-c", sql],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            env=env,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return False, str(exc)
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout or "unknown PostgreSQL error").strip()
+        return False, detail
+    return True, "Supabase HIVE schema prepared"
 
 
 def install_remote_provider(os_name, provider):
@@ -505,6 +548,7 @@ def write_config(repo_dir, remote_provider="", public_base_url="", database_prov
     if database_provider == "supabase" and database_dsn:
         config["database"] = {"dsn": database_dsn}
     config_path.write_text(json.dumps(config, indent=2))
+    os.chmod(config_path, 0o600)
     log(f"Written {config_path}", "ok")
 
 
@@ -707,6 +751,13 @@ def main():
         if not database_dsn:
             log("Supabase database host/password are required", "error")
             sys.exit(2)
+        schema_ready, schema_detail = prepare_supabase_schema(
+            supabase_host, db_password, 5432, "postgres", "postgres"
+        )
+        if not schema_ready:
+            log(f"Supabase HIVE schema preparation failed: {schema_detail}", "error")
+            sys.exit(2)
+        log(schema_detail, "ok")
         log(f"Supabase database: {supabase_host}/postgres", "ok")
     else:
         database_provider = "local"
@@ -797,8 +848,6 @@ def main():
         header("Setup Complete!")
         log(f"HIVE is running at: http://127.0.0.1:{APP_PORT}", "ok")
         log(f"Setup token: check logs at run.log or run.err.log", "info")
-        if database_provider == "local":
-            log(f"Database password: {db_password}", "info")
         log("Press Ctrl+C to stop the server", "info")
         try:
             proc.wait()
