@@ -1,14 +1,15 @@
 <div align="center">
 
   <p align="center">
-  <img src="/web/public/logo.png" alt=" HIVE Logo" width="200" height=200">
+  <img src="web/public/logo.png" alt="HIVE Logo" width="200" height="200">
 </p>
+
 
 ──────────▼──────────
 
 
 <p align="center">
-  <img src="/web/public/ HIVE-README.png" alt=" HIVE Logo" width="600">
+  <img src="web/public/hive-README.png" alt="HIVE Logo" width="600">
 </p>
 
 ---
@@ -17,13 +18,12 @@
 
 ----
 
-[![Release](https://img.shields.io/github/v/release/ProjectZeroDays/  HIVE?label=release&color=6b34db)](https://github.com/ProjectZeroDays/  HIVE/releases)
-[![License](https://img.shields.io/github/license/ProjectZeroDays/  HIVE?color=6b34db)](LICENSE)
-[![CI](https://github.com/ProjectZeroDays/  HIVE/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ProjectZeroDays/  HIVE/actions/workflows/ci.yml)
-[![Go](https://img.shields.io/github/go-mod/go-version/ProjectZeroDays/  HIVE?color=6b34db)](go.mod)
-[![Platform](https://img.shields.io/badge/platform-linux%20%7C%20windows%20%7C%20macos-6b34db)](https://github.com/ProjectZeroDays/  HIVE/releases)
+[![Release](https://img.shields.io/github/v/release/ProjectZeroDays/HIVE?label=release&color=6b34db)](https://github.com/ProjectZeroDays/HIVE/releases)
+[![License](https://img.shields.io/github/license/ProjectZeroDays/HIVE?color=6b34db)](LICENSE)
+[![Go](https://img.shields.io/github/go-mod/go-version/ProjectZeroDays/HIVE?color=6b34db)](go.mod)
+[![Platform](https://img.shields.io/badge/platform-linux%20%7C%20windows%20%7C%20macos-6b34db)](https://github.com/ProjectZeroDays/HIVE/releases)
 [![Security](https://img.shields.io/badge/security-AGPL--3.0%20%2B%20scope%20gates-6b34db)](SECURITY.md)
-[![Maintained](https://img.shields.io/badge/maintained-yes-6b34db)](https://github.com/ProjectZeroDays/  HIVE/commits/main)
+[![Maintained](https://img.shields.io/badge/maintained-yes-6b34db)](https://github.com/ProjectZeroDays/HIVE/commits/master)
 
 <a href="#quick-start">Quick Start</a> ·
   <a href="#architecture">Architecture</a> ·
@@ -32,7 +32,7 @@
   <a href="#api-documentation">API</a> ·
   <a href="#security-considerations">Security</a> ·
   <a href="#troubleshooting">Troubleshooting</a> ·
-  <a href="https://github.com/ProjectZeroDays/  HIVE/wiki/ HIVE">Wiki</a> 
+  <a href="https://github.com/ProjectZeroDays/HIVE/wiki">Wiki</a>
 </div>
 
 ---
@@ -88,6 +88,7 @@
 - **Evidence-bound findings.** A recording MITM proxy and a browser extension capture real traffic; findings, evidence quotes, and retests stay tied to the exact request/response.
 - **Autonomy with brakes.** Human-in-the-loop approvals, argv-prefix interception rules, scope/deny gates, token and turn budgets, a target noise governor, and prompt-injection framing on untrusted tool output.
 - **Skills system.** Bundle instructions, references, and helper scripts per capability; the planner loads them when their description matches the task.
+- **Pentest Swarm integration.** Adds scope-aware recon, independent verification, and report-synthesis specialists, plus coverage assessment, finding deduplication, and fail-closed scope advisory tools adapted from [Pentest-Swarm-AI](https://github.com/ProjectZeroDays/Pentest-Swarm-AI).
 - **Model-agnostic LLM pool.** Priority-ordered failover chain across providers, per-profile breakers, rate limits, and usage accounting.
 - **Full audit trail.** Every LLM call, tool invocation, and planning round is recorded and reviewable in the UI.
 
@@ -107,6 +108,31 @@
 
 ---
 
+### Pentest Swarm integration
+
+HIVE includes a native integration inspired by the swarm coordination and verification
+patterns in [Pentest-Swarm-AI](https://github.com/ProjectZeroDays/Pentest-Swarm-AI).
+The integration is additive and remains subject to HIVE scope, intercept, target-gate,
+budget, and approval controls.
+
+| Specialist | Purpose | Shipped skill |
+|---|---|---|
+| `swarm_recon` | Breadth-first, scope-aware surface mapping and coverage prioritization | `swarm-recon` |
+| `swarm_verifier` | Evidence challenges, differential verification, and finding quality gates | `swarm-verification` |
+| `swarm_reporter` | Deduplicated, severity-ranked report synthesis with coverage caveats | `swarm-reporting` |
+
+The integration seeds three custom tools:
+
+- `swarm_scope_advisor` — fail-closed hostname or CIDR match against the engagement scope.
+- `swarm_coverage_assessor` — reports reachability, confidence, endpoint coverage, verified/unverified counts, and caveats.
+- `swarm_finding_deduper` — removes normalized duplicate findings while preserving their evidence.
+
+The integration does not install exploit payloads, bypass HIVE authorization gates, or
+enable unrestricted automation. Existing users can edit, disable, or remove the seeded
+agents, prompts, skills, and custom tools through HIVE's normal extensibility pages.
+
+---
+
 ## Architecture
 
 ```text
@@ -115,22 +141,22 @@
                │  Web UI (Next.js, embedded in binary)  │
                └───────────────────┬────────────────────┘
                                    │ HTTPS / JWT
-             ┌─────────────────────▼─────────────────────┐
-             │               HIVE (Go binary)             │
-             │                                           │
-             │  ┌─────────┐   ┌────────┐  ┌───────────┐  │
-             │  │ Planner │─▶│ Engine │─▶│  Workers  │  │
-             |  └────┬────┘   └───┬────┘  └─────┬─────┘  │
-             │       │            │             │        │
-             │  Exploration    LLM pool     Tools/MCP    │
-             │     graph      (failover)     agents      │
-             └────────┬─────────────────────────┬────────┘
-                      │                         │
-          ┌───────────▼──────────┐  ┌───────────▼──────────┐
-          │     PostgreSQL 16    │  │ Targets (authorized) │
-          │  assets · findings · │  │ MITM proxy :8788     │
-          │  traffic · activity  │  │ browser extension    │
-          └──────────────────────┘  └──────────────────────┘
+            ┌──────────────────────▼──────────────────────┐
+            │               HIVE (Go binary)              │
+            │                                             │
+            │   ┌─────────┐   ┌────────┐  ┌───────────┐   │
+            │   | Planner │─▶│ Engine │─▶│  Workers  │   │
+            |   └────┬────┘   └───┬────┘  └─────┬─────┘   │
+            │        │            │             │         │
+            │   Exploration    LLM pool     Tools/MCP     │
+            │      graph      (failover)     agents       │
+            └─────────┬──────────────────────────┬────────┘
+                      │                          │
+          ┌───────────▼──────────┐   ┌───────────▼──────────┐
+          │     PostgreSQL 16    │   │ Targets (authorized) │
+          │  assets · findings · │   │ MITM proxy :8788     │
+          │  traffic · activity  │   │ browser extension    │
+          └──────────────────────┘   └──────────────────────┘
 ```
 
 - **Planner.** One per active task. Receives triggers (worker done, finding, heartbeat), judges goal metrics, and spawns/steers/kills intents.
@@ -581,7 +607,7 @@ Distributed under the [GNU AGPL v3.0](LICENSE). Commercial licensing inquiries: 
 <div align="center">
   
 <p align="center">
-  <img src="/web/public/ HIVE-README.png" alt=" HIVE Logo" width="600">
+  <img src="web/public/hive-README.png" alt="HIVE Logo" width="600">
 </p>
 
 ---

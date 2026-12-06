@@ -872,6 +872,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/llm/records/{id}", s.pgGetLLMRecord)
 	mux.HandleFunc("GET /api/settings", s.getSettings)
 	mux.HandleFunc("PUT /api/settings", s.putSettings)
+	mux.HandleFunc("GET /api/network/status", s.networkStatus)
+	mux.HandleFunc("POST /api/network/tailscale/login", s.tailscaleLogin)
 	// Vulnerability IM push. Channels are "multi-instance + per-instance filter rules" resources, so they get their own group of
 	// REST endpoints instead of being stuffed into the flat /api/settings key-value store.
 	mux.HandleFunc("GET /api/notify/meta", s.notifyMeta)
@@ -3569,6 +3571,13 @@ func (s *Server) settingsPayload() map[string]any {
 		// Render limits of IM messages; 0 = no truncation.
 		"notify_summary_max_runes": limits.SummaryRunes,
 		"notify_assets_max_shown":  limits.AssetsShown,
+		"tor_enabled":              s.m.pg.GetBool("network_tor_enabled", false),
+		"tor_socks_address":        settingString(s.m.pg, "network_tor_socks_address", "127.0.0.1:9050"),
+		"dnscrypt_enabled":         s.m.pg.GetBool("network_dnscrypt_enabled", false),
+		"dnscrypt_listen_address":  settingString(s.m.pg, "network_dnscrypt_listen_address", "127.0.0.1:5353"),
+		"tailscale_enabled":        s.m.pg.GetBool("network_tailscale_enabled", false),
+		"tailscale_accept_dns":     s.m.pg.GetBool("network_tailscale_accept_dns", true),
+		"tailscale_accept_routes":  s.m.pg.GetBool("network_tailscale_accept_routes", false),
 	}
 }
 
@@ -3576,6 +3585,18 @@ func (s *Server) settingsPayload() map[string]any {
 func notifyPublicBaseURL(pg *db.DB) string {
 	v, _, _ := pg.GetSetting(settingNotifyPublicBaseURL)
 	return v
+}
+
+func settingString(pg *db.DB, key, fallback string) string {
+	value, ok, err := pg.GetSetting(key)
+	if err != nil || !ok {
+		return fallback
+	}
+	value = strings.TrimSpace(value)
+	if value == "" {
+		return fallback
+	}
+	return value
 }
 
 // notifyDigestIntervalMin reads the digest interval (minutes), falling back to the default when invalid or unset.
@@ -3642,8 +3663,15 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) {
 		NotifyBaseURL    *string `json:"notify_public_base_url"`
 		NotifyDigestMins *int    `json:"notify_digest_interval_min"`
 		// Render limits of IM messages: summary characters (0-4000) and asset names listed (0-50); 0 = no truncation.
-		NotifySummaryMaxRunes *int `json:"notify_summary_max_runes"`
-		NotifyAssetsMaxShown  *int `json:"notify_assets_max_shown"`
+		NotifySummaryMaxRunes *int    `json:"notify_summary_max_runes"`
+		NotifyAssetsMaxShown  *int    `json:"notify_assets_max_shown"`
+		TorEnabled            *bool   `json:"tor_enabled"`
+		TorSocksAddress       *string `json:"tor_socks_address"`
+		DNSCryptEnabled       *bool   `json:"dnscrypt_enabled"`
+		DNSCryptListenAddress *string `json:"dnscrypt_listen_address"`
+		TailscaleEnabled      *bool   `json:"tailscale_enabled"`
+		TailscaleAcceptDNS    *bool   `json:"tailscale_accept_dns"`
+		TailscaleAcceptRoutes *bool   `json:"tailscale_accept_routes"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeErr(w, 400, err.Error())
@@ -3652,6 +3680,31 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) {
 	// A masked placeholder echoed back keeps the stored secret, like null.
 	req.BraveKey, req.TavilyKey = keepIfMasked(req.BraveKey), keepIfMasked(req.TavilyKey)
 	req.WebSearchProxy, req.GlobalProxy = keepIfMasked(req.WebSearchProxy), keepIfMasked(req.GlobalProxy)
+	// Network compatibility is validated server-side as well as in the UI.
+	// Tor and Tailscale are both route-level providers; mixing them creates
+	// ambiguous egress. A configured global proxy also conflicts with Tor routing.
+	currentTor := s.m.pg.GetBool("network_tor_enabled", false)
+	currentTailscale := s.m.pg.GetBool("network_tailscale_enabled", false)
+	torEnabled := currentTor
+	tailscaleEnabled := currentTailscale
+	if req.TorEnabled != nil {
+		torEnabled = *req.TorEnabled
+	}
+	if req.TailscaleEnabled != nil {
+		tailscaleEnabled = *req.TailscaleEnabled
+	}
+	if torEnabled && tailscaleEnabled {
+		writeErr(w, 400, "Tor and Tailscale cannot both be enabled; choose one route-level provider")
+		return
+	}
+	if torEnabled && req.GlobalProxy != nil && strings.TrimSpace(*req.GlobalProxy) != "" {
+		writeErr(w, 400, "Tor cannot be enabled while a global proxy is configured")
+		return
+	}
+	if torEnabled && req.GlobalProxy == nil && strings.TrimSpace(s.m.GlobalProxy()) != "" {
+		writeErr(w, 400, "Tor cannot be enabled while a global proxy is configured")
+		return
+	}
 	if req.ConstraintsInjectPlanner != nil {
 		if err := s.m.pg.SetBool(settingConstraintsInjectPlanner, *req.ConstraintsInjectPlanner); err != nil {
 			writeErr(w, 500, err.Error())
@@ -3718,6 +3771,56 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if err := s.m.pg.SetSetting(settingNotifyAssetsMaxShown, strconv.Itoa(*req.NotifyAssetsMaxShown)); err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+	}
+	if req.TorEnabled != nil {
+		if err := s.m.pg.SetBool("network_tor_enabled", *req.TorEnabled); err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+	}
+	if req.TorSocksAddress != nil {
+		address := strings.TrimSpace(*req.TorSocksAddress)
+		if address == "" {
+			address = "127.0.0.1:9050"
+		}
+		if err := s.m.pg.SetSetting("network_tor_socks_address", address); err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+	}
+	if req.DNSCryptEnabled != nil {
+		if err := s.m.pg.SetBool("network_dnscrypt_enabled", *req.DNSCryptEnabled); err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+	}
+	if req.DNSCryptListenAddress != nil {
+		address := strings.TrimSpace(*req.DNSCryptListenAddress)
+		if address == "" {
+			address = "127.0.0.1:5353"
+		}
+		if err := s.m.pg.SetSetting("network_dnscrypt_listen_address", address); err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+	}
+	if req.TailscaleEnabled != nil {
+		if err := s.m.pg.SetBool("network_tailscale_enabled", *req.TailscaleEnabled); err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+	}
+	if req.TailscaleAcceptDNS != nil {
+		if err := s.m.pg.SetBool("network_tailscale_accept_dns", *req.TailscaleAcceptDNS); err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+	}
+	if req.TailscaleAcceptRoutes != nil {
+		if err := s.m.pg.SetBool("network_tailscale_accept_routes", *req.TailscaleAcceptRoutes); err != nil {
 			writeErr(w, 500, err.Error())
 			return
 		}

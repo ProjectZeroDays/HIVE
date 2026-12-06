@@ -4,6 +4,7 @@
 // are passed through and formatted at the call site.
 
 import type { ChatMention } from "@/lib/chat-mentions";
+import { migrateLegacyStorage } from "@/lib/legacy";
 import { MOCK } from "@/lib/mock/enabled";
 import { mockHandle } from "@/lib/mock/handler";
 import type {
@@ -16,8 +17,6 @@ import type {
   Asset,
   AssetInterceptRule,
   AssetInterceptRuleInput,
-  TaskCredential,
-  TaskCredentialInput,
   Audit,
   BatchCategoryItem,
   BatchControlItem,
@@ -88,6 +87,8 @@ import type {
   TaskAssetScopeMutation,
   TaskCategory,
   TaskConstraint,
+  TaskCredential,
+  TaskCredentialInput,
   TaskGoal,
   TaskLLMResolutions,
   TaskNode,
@@ -106,8 +107,6 @@ import type {
   WorkspaceFile,
   WorkspaceListing,
 } from "@/lib/types";
-
-import { migrateLegacyStorage } from "@/lib/legacy";
 
 function getToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -829,6 +828,12 @@ export const api = {
   // ---- app settings (runtime toggles) ----
   settings: () => get<Settings>(`/settings`),
   setSettings: (patch: Partial<Settings>) => put<Settings>(`/settings`, patch),
+  networkStatus: () => get<{
+    tor: { enabled: boolean; installed: boolean; running: boolean; socks_address: string };
+    dnscrypt: { enabled: boolean; installed: boolean; running: boolean; listen_address: string };
+    tailscale: { enabled: boolean; installed: boolean; running: boolean; backend_state: string; auth_url: string };
+  }>(`/network/status`),
+  tailscaleLogin: () => post<{ auth_url: string; backend_state: string; message: string }>(`/network/tailscale/login`, {}),
   // Run a real "test" search with the given (or saved) config to verify it works.
   testWebSearch: (patch: {
     web_search_backend?: string;
@@ -841,8 +846,7 @@ export const api = {
   // Channels are multi-instance resources (several bots of the same kind, each with its own
   // filter rules), so they form their own group instead of the flat settings key/value store.
   notifyMeta: () => get<NotificationMeta>(`/notify/meta`),
-  notifyChannels: () =>
-    get<{ channels: NotificationChannel[] }>(`/notify/channels`).then((r) => arr(r.channels)),
+  notifyChannels: () => get<{ channels: NotificationChannel[] }>(`/notify/channels`).then((r) => arr(r.channels)),
   notifyCreateChannel: (payload: {
     name: string;
     kind: string;
@@ -1116,8 +1120,12 @@ export const api = {
     t: Pick<Tool, "description" | "schema" | "agents" | "enabled" | "kind" | "exec" | "deferred">,
   ) => put<{ ok: boolean }>(`/tools/custom/${key}`, t),
   deleteCustomTool: (key: string) => del<{ deleted: string }>(`/tools/custom/${key}`),
-  testCustomTool: (body: { key?: string; kind: string; exec: Record<string, unknown>; params: Record<string, unknown> }) =>
-    post<{ output: string; is_error: boolean }>("/tools/custom/test", body),
+  testCustomTool: (body: {
+    key?: string;
+    kind: string;
+    exec: Record<string, unknown>;
+    params: Record<string, unknown>;
+  }) => post<{ output: string; is_error: boolean }>("/tools/custom/test", body),
   detectPython: () => post<{ python_interpreter: string }>("/settings/python/detect", {}),
 
   // ---- mcp ----
@@ -1331,6 +1339,5 @@ export const api = {
 
   // ---- database security (default-credentials rotation prompt) ----
   dbSecurity: () => get<{ default_credentials: boolean; changeable: boolean; source: string }>("/system/db-security"),
-  dbChangeCredentials: (password: string) =>
-    post<{ ok: boolean }>("/system/db-credentials", { password }),
+  dbChangeCredentials: (password: string) => post<{ ok: boolean }>("/system/db-credentials", { password }),
 };
