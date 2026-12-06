@@ -28,6 +28,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.parse
 from pathlib import Path
 
 # ── Constants ──────────────────────────────────────────────────────────────
@@ -38,6 +39,8 @@ PROXY_PORT = 8788
 MIN_GO_VERSION = "1.26"
 MIN_NODE_VERSION = "18"
 SETUP_TOKEN_LEN = 32
+REMOTE_PROVIDERS = ("opentunnel", "cloudflare", "ngrok", "caddy")
+DATABASE_PROVIDERS = ("local", "supabase")
 
 # ── OS Detection ───────────────────────────────────────────────────────────
 
@@ -148,6 +151,80 @@ def check_git():
 
 def check_python():
     return True, f"Python {sys.version.split()[0]}"
+
+
+def detect_remote_provider(os_name):
+    """Detect remote-access binaries that are already available."""
+    names = {
+        "opentunnel": ("opentunnel", "opentunnel"),
+        "cloudflare": ("cloudflared", "cloudflared"),
+        "ngrok": ("ngrok", "ngrok"),
+        "caddy": ("caddy", "caddy"),
+    }
+    del os_name  # Reserved for future platform-specific binary names.
+    detected = {}
+    for provider, (binary, _) in names.items():
+        path = which(binary)
+        detected[provider] = path if path else None
+    return detected
+
+
+def normalize_supabase_host(project_ref, host=""):
+    host = host.strip()
+    if host:
+        return host
+    project_ref = project_ref.strip()
+    if not project_ref:
+        return ""
+    return f"db.{project_ref}.supabase.co"
+
+
+def build_supabase_dsn(host, password, port=5432, user="postgres", dbname="postgres"):
+    if not host or not password:
+        return ""
+    host = host.strip()
+    password = urllib.parse.quote(password, safe="")
+    port = int(port)
+    user = user.strip() or "postgres"
+    dbname = dbname.strip() or "postgres"
+    return f"postgres://{user}:{password}@{host}:{port}/{dbname}?sslmode=require"
+
+
+def install_remote_provider(os_name, provider):
+    """Install a provider when a known package manager is available."""
+    if provider not in REMOTE_PROVIDERS:
+        return False, "Unknown remote-access provider"
+
+    if provider == "opentunnel":
+        return False, "OpenTunnel.xyz has no unattended package install; complete setup at https://opentunnel.xyz"
+
+    commands = {
+        "cloudflare": {
+            "windows": "winget install Cloudflare.cloudflared",
+            "macos": "brew install cloudflared",
+            "linux": "sudo apt-get update && sudo apt-get install -y cloudflared",
+            "android": "pkg install cloudflared",
+        },
+        "ngrok": {
+            "windows": "winget install ngrok.ngrok",
+            "macos": "brew install ngrok",
+            "linux": "curl -sSL https://ngrok-agent.s3.amazonaws.com/ngrok.asc | sudo tee /etc/apt/trusted.gpg.d/ngrok.asc >/dev/null && echo 'deb https://ngrok-agent.s3.amazonaws.com buster main' | sudo tee /etc/apt/sources.list.d/ngrok.list >/dev/null && sudo apt-get update && sudo apt-get install -y ngrok",
+            "android": "pkg install ngrok",
+        },
+        "caddy": {
+            "windows": "winget install CaddyServer.Caddy",
+            "macos": "brew install caddy",
+            "linux": "sudo apt-get update && sudo apt-get install -y caddy",
+            "android": "pkg install caddy",
+        },
+    }
+    command = commands[provider].get(os_name)
+    if not command:
+        return False, f"{provider} installation is not automated for {os_name}"
+    rc, _, err = run_cmd(command, check=False)
+    if rc != 0:
+        return False, err.strip() or f"{provider} installation failed"
+    return True, f"{provider} installed"
 
 
 # ── Dependency Installation ────────────────────────────────────────────────
@@ -325,8 +402,36 @@ def generate_jwt_key():
     return secrets.token_hex(32)
 
 
-def write_env(repo_dir, db_password, secret_key, jwt_key, bind_addr="127.0.0.1"):
+def write_env(repo_dir, db_password, secret_key, jwt_key, bind_addr="127.0.0.1",
+              remote_provider="", public_base_url="", database_provider="local",
+              supabase_url="", supabase_api_key=""):
     """Write .env file."""
+    if supabase_api_key:
+        suffix = supabase_api_key[len("sb_publishable_"):]
+        valid_key = (
+            supabase_api_key.startswith("sb_publishable_")
+            and suffix.isascii()
+            and suffix.replace("_", "").replace("-", "").isalnum()
+        )
+        if not valid_key:
+            import base64
+
+            parts = supabase_api_key.split(".")
+            if len(parts) == 3 and all(parts):
+                try:
+                    payload = base64.b64decode(
+                        parts[1] + "=" * (-len(parts[1]) % 4),
+                        altchars=b"-_", validate=True,
+                    )
+                    claims = json.loads(payload)
+                    valid_key = isinstance(claims, dict) and claims.get("role") == "anon"
+                except ValueError:
+                    valid_key = False
+        if not valid_key:
+            raise ValueError(
+                "Use a Supabase publishable key or legacy anon JWT, or leave the key blank; "
+                "service_role, secret, and unrecognized keys are not allowed."
+            )
     env_path = repo_dir / ".env"
     env_content = f"""# HIVE Deployment Configuration
 # Generated by setup.py on {time.strftime('%Y-%m-%d %H:%M:%S')}
@@ -352,13 +457,19 @@ HIVE_LLM_BASE_URL=
 HIVE_LLM_MODEL=
 HIVE_KEY_DEFAULT=
 OPENAI_API_KEY=
+HIVE_REMOTE_PROVIDER={remote_provider}
+HIVE_PUBLIC_BASE_URL={public_base_url}
+HIVE_DATABASE_PROVIDER={database_provider}
+SUPABASE_URL={supabase_url}
+SUPABASE_API_KEY={supabase_api_key}
 """
     env_path.write_text(env_content)
     os.chmod(env_path, 0o600)
     log(f"Written {env_path}", "ok")
 
 
-def write_config(repo_dir):
+def write_config(repo_dir, remote_provider="", public_base_url="", database_provider="local",
+                 database_dsn="", supabase_url="", supabase_project_ref="", supabase_host=""):
     """Write config.json."""
     config_path = repo_dir / "config.json"
     config = {
@@ -379,8 +490,20 @@ def write_config(repo_dir):
             "tailscale_enabled": False,
             "tailscale_accept_dns": True,
             "tailscale_accept_routes": False
+        },
+        "remote_access": {
+            "provider": remote_provider,
+            "public_base_url": public_base_url
+        },
+        "database_provider": database_provider,
+        "supabase": {
+            "url": supabase_url,
+            "project_ref": supabase_project_ref,
+            "host": supabase_host
         }
     }
+    if database_provider == "supabase" and database_dsn:
+        config["database"] = {"dsn": database_dsn}
     config_path.write_text(json.dumps(config, indent=2))
     log(f"Written {config_path}", "ok")
 
@@ -416,10 +539,14 @@ def build_binary(repo_dir):
         os.chdir(repo_dir)
 
     # Build Go binary
+    goos = {"windows": "windows", "linux": "linux", "darwin": "darwin"}.get(platform.system().lower(), platform.system().lower())
+    machine = platform.machine().lower()
+    goarch = {"x86_64": "amd64", "amd64": "amd64", "aarch64": "arm64", "arm64": "arm64"}.get(machine, machine)
+    binary_name = "hive.exe" if goos == "windows" else "hive"
     rc, out, err = run_cmd(
-        f"CGO_ENABLED=0 GOOS={platform.system()} GOARCH={platform.machine()} "
+        f"CGO_ENABLED=0 GOOS={goos} GOARCH={goarch} "
         f"go build -tags embedui -trimpath -ldflags \"-s -w -buildid= -X main.version=dev\" "
-        f"-o hive.exe ./cmd/hive",
+        f"-o {binary_name} ./cmd/hive",
         timeout=600
     )
     if rc != 0:
@@ -438,8 +565,9 @@ def run_server(repo_dir, env_vars):
         os.environ[k] = v
 
     log("Starting HIVE server...", "info")
+    binary = "hive.exe" if detect_os() == "windows" else "./hive"
     proc = subprocess.Popen(
-        ["./hive.exe", "-addr", "127.0.0.1:8787", "-proxy", "127.0.0.1:8788"],
+        [binary, "-addr", "127.0.0.1:8787", "-proxy", "127.0.0.1:8788"],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
     )
     time.sleep(5)
@@ -465,6 +593,22 @@ def main():
     parser.add_argument("--install-tailscale", action="store_true", help="Install Tailscale")
     parser.add_argument("--repo-dir", default=None, help="Repository directory")
     parser.add_argument("--db-password", default=None, help="Database password")
+    parser.add_argument("--remote-provider", choices=REMOTE_PROVIDERS, default=None,
+                        help="Remote access provider: opentunnel, cloudflare, ngrok, or caddy")
+    parser.add_argument("--public-base-url", default=None,
+                        help="Public HTTPS/HTTP base URL shown in settings and used for notification links")
+    parser.add_argument("--database", choices=DATABASE_PROVIDERS, default=None,
+                        help="Database backend: local PostgreSQL or Supabase")
+    parser.add_argument("--supabase-project-ref", default=None,
+                        help="Supabase project reference")
+    parser.add_argument("--supabase-db-host", default=None,
+                        help="Supabase PostgreSQL host")
+    parser.add_argument("--supabase-db-password", default=None,
+                        help="Supabase PostgreSQL database password")
+    parser.add_argument("--supabase-api-key", default=None,
+                        help="Supabase publishable/anon API key (never use service_role)")
+    parser.add_argument("--supabase-url", default=None,
+                        help="Supabase project URL, for example https://<ref>.supabase.co")
     args = parser.parse_args()
 
     os_name = detect_os()
@@ -473,6 +617,16 @@ def main():
     header("HIVE Universal Setup")
     log(f"OS: {os_name} ({arch})", "info")
 
+    database_provider = args.database
+    if not database_provider:
+        if args.headless:
+            database_provider = "local"
+        else:
+            print("\nDatabase backend:")
+            print("  1. Local PostgreSQL (recommended)")
+            print("  2. Supabase")
+            choice = input("Choose database backend [1]: ").strip() or "1"
+            database_provider = "supabase" if choice == "2" else "local"
     # Check dependencies
     deps = {
         "go": check_go(),
@@ -493,15 +647,74 @@ def main():
         "git": install_git,
     }
     for name, (ok, _) in deps.items():
+        if name == "postgres" and database_provider == "supabase":
+            log("postgres: SKIP - Supabase database selected", "info")
+            continue
         if not ok and name in install_map:
             install_map[name](os_name)
 
-    # Get DB password
+    # Collect database credentials after dependency and repository setup.
     db_password = args.db_password
-    if not db_password and not args.headless:
-        db_password = getpass.getpass("Enter database password: ")
-    if not db_password:
-        db_password = secrets.token_urlsafe(16)
+    database_dsn = ""
+    supabase_project_ref = ""
+    supabase_host = ""
+    supabase_url = args.supabase_url or ""
+    supabase_api_key = args.supabase_api_key or ""
+
+    if not database_provider:
+        if args.headless:
+            database_provider = "local"
+        else:
+            print("\nDatabase backend:")
+            print("  1. Local PostgreSQL (recommended)")
+            print("  2. Supabase")
+            choice = input("Choose database backend [1]: ").strip() or "1"
+            database_provider = "supabase" if choice == "2" else "local"
+
+    if database_provider == "supabase":
+        supabase_project_ref = (args.supabase_project_ref or "").strip()
+        supabase_host = (args.supabase_db_host or "").strip()
+        db_password = args.supabase_db_password
+
+        if not args.headless:
+            if not supabase_project_ref:
+                supabase_project_ref = input("Supabase project reference: ").strip()
+            if not supabase_host:
+                default_host = normalize_supabase_host(supabase_project_ref)
+                supabase_host = input(f"Supabase PostgreSQL host [{default_host}]: ").strip() or default_host
+            if not db_password:
+                db_password = getpass.getpass("Supabase PostgreSQL database password: ")
+            if not supabase_url:
+                default_url = f"https://{supabase_project_ref}.supabase.co" if supabase_project_ref else ""
+                supabase_url = input(f"Supabase project URL [{default_url}]: ").strip() or default_url
+            if not supabase_api_key:
+                supabase_api_key = getpass.getpass(
+                    "Supabase publishable/anon API key (leave blank for no REST API key; never use service_role): "
+                ).strip()
+        else:
+            supabase_host = normalize_supabase_host(supabase_project_ref, supabase_host)
+            if not supabase_project_ref:
+                log("Headless Supabase setup requires --supabase-project-ref", "error")
+                sys.exit(2)
+            if not db_password:
+                log("Headless Supabase setup requires --supabase-db-password", "error")
+                sys.exit(2)
+
+        if not supabase_url and supabase_project_ref:
+            supabase_url = f"https://{supabase_project_ref}.supabase.co"
+        supabase_host = normalize_supabase_host(supabase_project_ref, supabase_host)
+        database_dsn = build_supabase_dsn(supabase_host, db_password)
+        if not database_dsn:
+            log("Supabase database host/password are required", "error")
+            sys.exit(2)
+        log(f"Supabase database: {supabase_host}/postgres", "ok")
+    else:
+        database_provider = "local"
+        if not db_password and not args.headless:
+            db_password = getpass.getpass("Enter local PostgreSQL database password: ")
+        if not db_password:
+            db_password = secrets.token_urlsafe(16)
+        database_dsn = f"postgres://hive:{urllib.parse.quote(db_password, safe='')}@127.0.0.1:5432/hive?sslmode=disable"
 
     # Setup paths
     home = Path.home()
@@ -513,11 +726,48 @@ def main():
     # Setup PostgreSQL
     secret_key = generate_secret_key()
     jwt_key = generate_jwt_key()
-    setup_postgres(os_name, db_password)
+    if database_provider == "local":
+        setup_postgres(os_name, db_password)
+
+    remote_provider = args.remote_provider or ""
+    public_base_url = (args.public_base_url or "").strip()
+    if args.remote_provider:
+        detected = detect_remote_provider(os_name)
+        if detected.get(remote_provider):
+            log(f"{remote_provider}: detected at {detected[remote_provider]}", "ok")
+        else:
+            installed, detail = install_remote_provider(os_name, remote_provider)
+            log(detail, "ok" if installed else "warn")
+    elif not args.headless:
+        print("\nRemote access (optional):")
+        detected = detect_remote_provider(os_name)
+        for index, provider in enumerate(REMOTE_PROVIDERS, 1):
+            marker = "detected" if detected[provider] else "not detected"
+            print(f"  {index}. {provider} ({marker})")
+        print("  5. do this later")
+        choice = input("Choose remote access provider [5]: ").strip() or "5"
+        table = {str(index): provider for index, provider in enumerate(REMOTE_PROVIDERS, 1)}
+        if choice in table:
+            remote_provider = table[choice]
+            if not detected[remote_provider]:
+                installed, detail = install_remote_provider(os_name, remote_provider)
+                log(detail, "ok" if installed else "warn")
+
+    if not public_base_url and remote_provider and not args.headless:
+        public_base_url = input("Public base URL (blank = configure later): ").strip()
+    if public_base_url:
+        if not public_base_url.startswith(("http://", "https://")):
+            log("Public base URL must start with http:// or https://; it will be saved for later correction", "warn")
 
     # Write config
-    write_env(repo_dir, db_password, secret_key, jwt_key)
-    write_config(repo_dir)
+    write_env(repo_dir, db_password, secret_key, jwt_key,
+              remote_provider=remote_provider, public_base_url=public_base_url,
+              database_provider=database_provider, supabase_url=supabase_url,
+              supabase_api_key=supabase_api_key)
+    write_config(repo_dir, remote_provider=remote_provider, public_base_url=public_base_url,
+                 database_provider=database_provider, database_dsn=database_dsn,
+                 supabase_url=supabase_url, supabase_project_ref=supabase_project_ref,
+                 supabase_host=supabase_host)
     configure_network_tools(
         repo_dir,
         os_name,
@@ -533,8 +783,13 @@ def main():
 
     # Run
     env_vars = {
-        "HIVE_PG_DSN": f"postgres://hive:{db_password}@127.0.0.1:5432/hive?sslmode=disable",
+        "HIVE_PG_DSN": database_dsn,
         "HIVE_SECRET_KEY": secret_key,
+        "HIVE_REMOTE_PROVIDER": remote_provider,
+        "HIVE_PUBLIC_BASE_URL": public_base_url,
+        "HIVE_DATABASE_PROVIDER": database_provider,
+        "SUPABASE_URL": supabase_url,
+        "SUPABASE_API_KEY": supabase_api_key,
     }
     proc = run_server(repo_dir, env_vars)
 
@@ -542,7 +797,8 @@ def main():
         header("Setup Complete!")
         log(f"HIVE is running at: http://127.0.0.1:{APP_PORT}", "ok")
         log(f"Setup token: check logs at run.log or run.err.log", "info")
-        log(f"Database password: {db_password}", "info")
+        if database_provider == "local":
+            log(f"Database password: {db_password}", "info")
         log("Press Ctrl+C to stop the server", "info")
         try:
             proc.wait()
