@@ -545,8 +545,9 @@ def write_config(repo_dir, remote_provider="", public_base_url="", database_prov
             "host": supabase_host
         }
     }
-    if database_provider == "supabase" and database_dsn:
-        config["database"] = {"dsn": database_dsn}
+    # Supabase credentials stay in HIVE_PG_DSN and the mode-0600 .env file.
+    # Do not duplicate the DSN in config.json, which could expose database
+    # credentials through plaintext application configuration.
     config_path.write_text(json.dumps(config, indent=2))
     os.chmod(config_path, 0o600)
     log(f"Written {config_path}", "ok")
