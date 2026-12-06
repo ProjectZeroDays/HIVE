@@ -16,6 +16,7 @@ import (
 	"context"
 	"database/sql"
 	_ "embed"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -352,7 +353,248 @@ ON CONFLICT (name) DO NOTHING`,
 	if err := d.seedTargetGateExemptions(); err != nil {
 		return fmt.Errorf("seed target-gate exemptions: %w", err)
 	}
+	if err := d.seedPentestSwarmIntegration(); err != nil {
+		return fmt.Errorf("seed pentest swarm integration: %w", err)
+	}
 	return nil
+}
+
+const pentestSwarmIntegrationSetting = "pentest_swarm_integration_v1"
+
+// seedPentestSwarmIntegration adds the specialist agents and deterministic
+// custom tools adapted from the Pentest Swarm model: scope-aware recon,
+// evidence verification, and report synthesis. It runs once, so later user
+// edits or deletions are preserved.
+func (d *DB) seedPentestSwarmIntegration() error {
+	v, _, err := d.GetSetting(pentestSwarmIntegrationSetting)
+	if err != nil {
+		return err
+	}
+	if v == "true" {
+		return nil
+	}
+
+	agents := []struct {
+		key, name, description, prompt string
+		skills                         []string
+	}{
+		{
+			key:         "swarm_recon",
+			name:        "Swarm Recon Coordinator",
+			description: "Coordinates breadth-first, scope-aware recon and prioritizes the highest-value uncovered surfaces.",
+			prompt: `You are the HIVE swarm recon coordinator.
+
+Your job is to increase meaningful coverage without wandering outside the authorized scope.
+- Map the authorized surface before testing it.
+- Prefer distinct endpoints, applications, roles, and trust boundaries over repeated probes.
+- Record reachability, blockers, technology signals, and missing evidence.
+- Never treat a clean page or a missed scanner template as proof of security.
+- Use swarm_scope_advisor before testing an asset and swarm_coverage_assessor after recon phases.
+- Hand confirmed attack hypotheses to the verification analyst with exact evidence.`,
+			skills: []string{"swarm-recon"},
+		},
+		{
+			key:         "swarm_verifier",
+			name:        "Swarm Verification Analyst",
+			description: "Challenges findings, separates leads from proof, and requires reproducible evidence.",
+			prompt: `You are the HIVE swarm verification analyst.
+
+Do not promote a lead to a finding until evidence demonstrates the claimed security boundary was crossed.
+- Require a replayable artifact: request or observation, result, authorization context, and target.
+- Prefer differential, timing, and controlled-out-of-band evidence over model confidence.
+- Use swarm_finding_deduper to prevent duplicate findings.
+- Use swarm_coverage_assessor to state confidence and explicitly qualify inconclusive zero-finding results.
+- Never expose real secrets or unnecessary third-party data in reports.`,
+			skills: []string{"swarm-verification"},
+		},
+		{
+			key:         "swarm_reporter",
+			name:        "Swarm Report Synthesizer",
+			description: "Converts verified evidence into deduplicated, severity-ranked, reproducible reports.",
+			prompt: `You are the HIVE swarm report synthesizer.
+
+Produce concise, actionable security reports from evidence already collected.
+- Deduplicate findings before ranking them.
+- Preserve scope, affected asset, evidence, impact, remediation, and retest steps.
+- Clearly label VERIFIED, UNVERIFIED, INCONCLUSIVE, and OUT_OF_SCOPE material.
+- Do not invent reproduction steps or severity where evidence is insufficient.
+- Include coverage caveats and exact assets actually reached.`,
+			skills: []string{"swarm-reporting"},
+		},
+	}
+
+	for _, spec := range agents {
+		a, err := d.GetAgentByKey(spec.key)
+		if err != nil {
+			return err
+		}
+		if a == nil {
+			a, err = d.CreateAgent(spec.key, spec.name, spec.description)
+			if err != nil {
+				return err
+			}
+		} else {
+			if err := d.UpdateAgentMeta(spec.key, spec.name, spec.description); err != nil {
+				return err
+			}
+		}
+		if err := d.SeedPromptIfEmpty(a.ID, spec.prompt); err != nil {
+			return err
+		}
+		if err := d.SetAgentSkillVisibility(a.ID, spec.skills); err != nil {
+			return err
+		}
+	}
+
+	coverageCode := `import json
+import sys
+
+data = json.load(sys.stdin)
+recon = max(0, int(data.get("recon_observations", 0)))
+endpoints = max(0, int(data.get("endpoints", 0)))
+blocked = max(0, int(data.get("blocked_signals", 0)))
+verified = max(0, int(data.get("verified", 0)))
+unverified = max(0, int(data.get("unverified", 0)))
+reached = recon > 0
+
+if not reached or (blocked > 0 and recon == 0):
+    confidence = "low"
+elif endpoints < 3 or (verified + unverified > 0 and verified == 0) or unverified > verified:
+    confidence = "medium"
+else:
+    confidence = "high"
+
+caveats = []
+if blocked > 0 and recon == 0:
+    caveats.append("Requests appear blocked before reaching the application.")
+elif not reached:
+    caveats.append("No successful target observations were recorded.")
+if reached and endpoints > 0 and endpoints < 3:
+    caveats.append("Only %d endpoint(s) were reached; coverage is shallow." % endpoints)
+if unverified:
+    caveats.append("%d lead(s) remain unverified." % unverified)
+
+total = verified + unverified
+if total == 0:
+    if confidence == "low":
+        summary = "INCONCLUSIVE. No findings were reported, but target reachability or coverage was insufficient."
+    else:
+        summary = "No vulnerabilities were found across %d reached endpoint(s). This is limited negative evidence, not a security guarantee." % endpoints
+else:
+    summary = "%d finding(s): %d verified and %d unverified across %d endpoint(s). Confidence: %s." % (total, verified, unverified, endpoints, confidence)
+
+print(json.dumps({"reached": reached, "confidence": confidence, "verified": verified, "unverified": unverified, "endpoints": endpoints, "caveats": caveats, "summary": summary}))
+`
+
+	deduperCode := `import json
+import re
+import sys
+
+data = json.load(sys.stdin)
+findings = data.get("findings", [])
+normalized = []
+seen = set()
+duplicates = 0
+
+for finding in findings:
+    category = str(finding.get("category", "")).strip().lower()
+    title = str(finding.get("title", "")).strip().lower()
+    target = str(finding.get("target", "")).strip().lower()
+    title = re.sub(r"\s+", " ", title)
+    key = (category, title, target)
+    if key in seen:
+        duplicates += 1
+        continue
+    seen.add(key)
+    normalized.append(finding)
+
+print(json.dumps({"unique_findings": normalized, "duplicates_removed": duplicates}))
+`
+
+	scopeCode := `import ipaddress
+import json
+import sys
+
+data = json.load(sys.stdin)
+target = str(data.get("target", "")).strip().lower()
+domains = [str(v).strip().lower().rstrip(".") for v in data.get("allowed_domains", [])]
+cidrs = [str(v).strip() for v in data.get("allowed_cidrs", [])]
+
+def host_allowed(host):
+    if not host:
+        return False
+    try:
+        address = ipaddress.ip_address(host)
+        for cidr in cidrs:
+            try:
+                if address in ipaddress.ip_network(cidr, strict=False):
+                    return True
+            except ValueError:
+                pass
+        return False
+    except ValueError:
+        host = host.lower().rstrip(".")
+        for rule in domains:
+            rule = rule.lstrip("*").lstrip(".").rstrip(".")
+            if host == rule or (rule and host.endswith("." + rule)):
+                return True
+    return False
+
+allowed = host_allowed(target)
+print(json.dumps({"target": target, "allowed": allowed, "reason": "match" if allowed else "No exact domain or CIDR match"}))
+`
+
+	tools := []struct {
+		key, description string
+		schema           json.RawMessage
+		code             string
+		agents           []string
+	}{
+		{
+			key:         "swarm_coverage_assessor",
+			description: "Assess campaign coverage and finding confidence from recon observations, reached endpoints, block signals, and verification counts.",
+			schema:      json.RawMessage(`{"type":"object","properties":{"recon_observations":{"type":"integer","minimum":0},"endpoints":{"type":"integer","minimum":0},"blocked_signals":{"type":"integer","minimum":0},"verified":{"type":"integer","minimum":0},"unverified":{"type":"integer","minimum":0}},"required":[]}`),
+			code:        coverageCode,
+			agents:      []string{"swarm_recon", "swarm_verifier", "swarm_reporter", "pentest"},
+		},
+		{
+			key:         "swarm_finding_deduper",
+			description: "Deduplicate security findings by normalized category, title, and target without discarding their evidence.",
+			schema:      json.RawMessage(`{"type":"object","properties":{"findings":{"type":"array","items":{"type":"object"}}},"required":["findings"]}`),
+			code:        deduperCode,
+			agents:      []string{"swarm_verifier", "swarm_reporter", "pentest"},
+		},
+		{
+			key:         "swarm_scope_advisor",
+			description: "Fail closed on a target hostname or IP unless it matches an exact allowed domain or CIDR.",
+			schema:      json.RawMessage(`{"type":"object","properties":{"target":{"type":"string"},"allowed_domains":{"type":"array","items":{"type":"string"}},"allowed_cidrs":{"type":"array","items":{"type":"string"}}},"required":["target","allowed_domains","allowed_cidrs"]}`),
+			code:        scopeCode,
+			agents:      []string{"swarm_recon", "swarm_verifier", "pentest"},
+		},
+	}
+
+	for _, spec := range tools {
+		t, err := d.GetTool(spec.key)
+		if err != nil {
+			return err
+		}
+		if t == nil {
+			exec, _ := json.Marshal(map[string]any{"code": spec.code, "timeout_ms": 120000})
+			if err := d.CreateCustomTool(&Tool{
+				Key:         spec.key,
+				Description: spec.description,
+				Schema:      spec.schema,
+				Agents:      spec.agents,
+				Enabled:     true,
+				Kind:        "script",
+				Exec:        exec,
+			}); err != nil {
+				return err
+			}
+		}
+	}
+
+	return d.SetSetting(pentestSwarmIntegrationSetting, "true")
 }
 
 // seedDefaultAssetInterceptRules inserts the built-in asset blocklist (fuzzy
