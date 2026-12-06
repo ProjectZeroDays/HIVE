@@ -174,7 +174,8 @@ function TaskLLMControl({ task, profiles, onUpdated }: { task: Task; profiles: L
             <CircleAlertIcon />
             <AlertTitle>Configuration chain quota exhausted</AlertTitle>
             <AlertDescription>
-              {task.llm_failover_reason ?? "All selected configs were judged to be out of quota. Saving the chain resets the failure state."}
+              {task.llm_failover_reason ??
+                "All selected configs were judged to be out of quota. Saving the chain resets the failure state."}
             </AlertDescription>
           </Alert>
         )}
@@ -305,7 +306,9 @@ function TaskDetailInner() {
   if (!task) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 p-10 text-center">
-        <p className="text-muted-foreground">{loaded ? `Task ${id} was deleted, archived, or does not exist` : "Loading…"}</p>
+        <p className="text-muted-foreground">
+          {loaded ? `Task ${id} was deleted, archived, or does not exist` : "Loading…"}
+        </p>
         {loaded && (
           <Button asChild variant="outline">
             <Link href="/function/tasks">
@@ -376,8 +379,9 @@ function TaskDetailInner() {
                 <AlertDialogHeader>
                   <AlertDialogTitle>Archive task #{task.id}?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    The task graph, related records, exclusive assets and traffic, working files, and LLM
-                    history will be compressed into cold storage. Once archiving completes, restore it from the "Archived" tab of the task list.
+                    The task graph, related records, exclusive assets and traffic, working files, and LLM history will
+                    be compressed into cold storage. Once archiving completes, restore it from the "Archived" tab of the
+                    task list.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
