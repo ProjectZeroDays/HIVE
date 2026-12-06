@@ -323,7 +323,12 @@ export function FindingsTable({
                       </Button>
                     ) : null}
                     {!retest && f.finding_id && !f.inherited ? (
-                      <Button size="sm" variant="ghost" onClick={() => onRetest(f)} title="Retest this vulnerability in a separate conversation">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => onRetest(f)}
+                        title="Retest this vulnerability in a separate conversation"
+                      >
                         <RotateCcwIcon data-icon="inline-start" />
                         Retest
                       </Button>
@@ -354,7 +359,8 @@ export function FindingsTable({
                               <span className="break-all">
                                 {f.name || f.vulnclass || f.summary || `#${f.finding_id}`}
                               </span>
-                              " will be permanently deleted and removed from the findings list, the task findings tab, and the exploration graph. This action cannot be undone.
+                              " will be permanently deleted and removed from the findings list, the task findings tab,
+                              and the exploration graph. This action cannot be undone.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
