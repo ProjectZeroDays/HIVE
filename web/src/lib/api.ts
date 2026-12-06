@@ -828,6 +828,12 @@ export const api = {
   // ---- app settings (runtime toggles) ----
   settings: () => get<Settings>(`/settings`),
   setSettings: (patch: Partial<Settings>) => put<Settings>(`/settings`, patch),
+  networkStatus: () => get<{
+    tor: { enabled: boolean; installed: boolean; running: boolean; socks_address: string };
+    dnscrypt: { enabled: boolean; installed: boolean; running: boolean; listen_address: string };
+    tailscale: { enabled: boolean; installed: boolean; running: boolean; backend_state: string; auth_url: string };
+  }>(`/network/status`),
+  tailscaleLogin: () => post<{ auth_url: string; backend_state: string; message: string }>(`/network/tailscale/login`, {}),
   // Run a real "test" search with the given (or saved) config to verify it works.
   testWebSearch: (patch: {
     web_search_backend?: string;

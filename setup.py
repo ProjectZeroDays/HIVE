@@ -12,6 +12,7 @@ Usage:
     python3 setup.py --vps           # VPS deployment mode
     python3 setup.py --headless      # Non-interactive (uses env vars)
     python3 setup.py --pwa           # Enable PWA install
+    python3 setup.py --install-tor --install-dnscrypt --install-tailscale
     python3 setup.py --help          # Show help
 """
 
@@ -199,6 +200,79 @@ def install_git(os_name):
         run_cmd('pkg install git', check=False)
 
 
+# ── Network Privacy Tools ─────────────────────────────────────────────────
+
+def install_tor(os_name):
+    log("Installing Tor...", "info")
+    if os_name == "windows":
+        run_cmd("winget install TorProject.TorBrowser", check=False)
+    elif os_name == "macos":
+        run_cmd("brew install tor", check=False)
+    elif os_name == "linux":
+        run_cmd("sudo apt-get update && sudo apt-get install -y tor", check=False)
+    elif os_name == "android":
+        run_cmd("pkg install tor", check=False)
+
+
+def install_dnscrypt(os_name):
+    log("Installing DNSCrypt-Proxy...", "info")
+    if os_name == "windows":
+        run_cmd("winget install --id DNSCrypt.DNSCryptProxy", check=False)
+    elif os_name == "macos":
+        run_cmd("brew install dnscrypt-proxy", check=False)
+    elif os_name == "linux":
+        run_cmd("sudo apt-get update && sudo apt-get install -y dnscrypt-proxy", check=False)
+    elif os_name == "android":
+        run_cmd("pkg install dnscrypt-proxy", check=False)
+
+
+def install_tailscale(os_name):
+    log("Installing Tailscale...", "info")
+    if os_name == "windows":
+        run_cmd("winget install Tailscale.Tailscale", check=False)
+    elif os_name == "macos":
+        run_cmd("brew install tailscale", check=False)
+    elif os_name == "linux":
+        run_cmd("curl -fsSL https://tailscale.com/install.sh | sh", check=False)
+    elif os_name == "android":
+        log("Use the Android Tailscale app or Termux tailscale package", "warn")
+
+
+def configure_network_tools(repo_dir, os_name, install_tor_enabled=False,
+                            install_dnscrypt_enabled=False, install_tailscale_enabled=False):
+    """Install optional network tools and write safe default configuration."""
+    runtime_dir = repo_dir / "runtime" / "network"
+    runtime_dir.mkdir(parents=True, exist_ok=True)
+
+    if install_tor_enabled:
+        install_tor(os_name)
+    if install_dnscrypt_enabled:
+        install_dnscrypt(os_name)
+    if install_tailscale_enabled:
+        install_tailscale(os_name)
+
+    tor_config = runtime_dir / "torrc"
+    if not tor_config.exists():
+        tor_config.write_text(
+            "SocksPort 127.0.0.1:9050\n"
+            "ControlPort 127.0.0.1:9051\n"
+            "CookieAuthentication 1\n"
+            "AvoidDiskWrites 1\n"
+        )
+        log(f"Written Tor config {tor_config}", "ok")
+
+    dnscrypt_config = runtime_dir / "dnscrypt-proxy.toml"
+    if not dnscrypt_config.exists():
+        dnscrypt_config.write_text(
+            'listen_addresses = ["127.0.0.1:5353"]\n'
+            'server_names = ["cloudflare", "google"]\n'
+            'require_dnssec = true\n'
+            'require_nolog = true\n'
+            'require_nofilter = false\n'
+        )
+        log(f"Written DNSCrypt config {dnscrypt_config}", "ok")
+
+
 # ── PostgreSQL Setup ───────────────────────────────────────────────────────
 
 def setup_postgres(os_name, db_password):
@@ -296,7 +370,16 @@ def write_config(repo_dir):
             "dbname": "hive",
             "sslmode": "disable"
         },
-        "skill_dir": "skills/"
+        "skill_dir": "skills/",
+        "network": {
+            "tor_enabled": False,
+            "tor_socks_address": "127.0.0.1:9050",
+            "dnscrypt_enabled": False,
+            "dnscrypt_listen_address": "127.0.0.1:5353",
+            "tailscale_enabled": False,
+            "tailscale_accept_dns": True,
+            "tailscale_accept_routes": False
+        }
     }
     config_path.write_text(json.dumps(config, indent=2))
     log(f"Written {config_path}", "ok")
@@ -377,6 +460,9 @@ def main():
     parser.add_argument("--vps", action="store_true", help="VPS deployment mode")
     parser.add_argument("--headless", action="store_true", help="Non-interactive mode")
     parser.add_argument("--pwa", action="store_true", help="Enable PWA support")
+    parser.add_argument("--install-tor", action="store_true", help="Install and configure Tor")
+    parser.add_argument("--install-dnscrypt", action="store_true", help="Install and configure DNSCrypt-Proxy")
+    parser.add_argument("--install-tailscale", action="store_true", help="Install Tailscale")
     parser.add_argument("--repo-dir", default=None, help="Repository directory")
     parser.add_argument("--db-password", default=None, help="Database password")
     args = parser.parse_args()
@@ -432,6 +518,13 @@ def main():
     # Write config
     write_env(repo_dir, db_password, secret_key, jwt_key)
     write_config(repo_dir)
+    configure_network_tools(
+        repo_dir,
+        os_name,
+        install_tor_enabled=args.install_tor,
+        install_dnscrypt_enabled=args.install_dnscrypt,
+        install_tailscale_enabled=args.install_tailscale,
+    )
 
     # Build
     if not build_binary(repo_dir):

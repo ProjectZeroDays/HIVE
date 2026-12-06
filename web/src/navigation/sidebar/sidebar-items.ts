@@ -93,6 +93,7 @@ export const sidebarItems: NavGroup[] = [
       { id: "intercept", title: "Interception Rules", url: "/system/intercept", icon: ShieldAlert },
       { id: "asset-intercept", title: "Asset Interception", url: "/system/intercept/assets", icon: Ban },
       { id: "approvals", title: "Approval Records", url: "/system/intercept/approvals", icon: ClipboardList },
+      { id: "network", title: "Network", url: "/system/network", icon: Network },
       { id: "logs", title: "Logs", url: "/system/logs", icon: ScrollText },
       { id: "settings", title: "System Settings", url: "/system/settings", icon: Settings2 },
     ],
