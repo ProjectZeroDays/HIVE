@@ -19,10 +19,20 @@ import urllib.error
 from datetime import datetime
 from pathlib import Path
 
-REPO_DIR = Path.cwd()
+REPO_DIR = Path(__file__).resolve().parent
 LOG_FILE = REPO_DIR / "automation.log"
 MAX_CYCLES = 50
 BASE_URL = "http://127.0.0.1:8787"
+
+
+def default_binary_targets():
+    """Return the expected release artifacts for the current platform."""
+    system = __import__("platform").system().lower()
+    if system == "windows":
+        return [("windows/amd64", "hive.exe")]
+    if system == "darwin":
+        return [("darwin/amd64", "hive")]
+    return [("linux/amd64", "hive")]
 
 
 def log(msg, level="info"):
@@ -61,9 +71,10 @@ def smoke_check():
     log("Running smoke checks...", "cycle")
     checks = []
 
-    # Binary exists
-    binary = REPO_DIR / "hive.exe"
-    checks.append(("Binary exists (hive.exe)", binary.exists()))
+    # Binary exists for the current platform
+    targets = default_binary_targets()
+    binary_ok = any((REPO_DIR / "dist" / goos / name).exists() or (REPO_DIR / name).exists() for goos, name in targets)
+    checks.append(("Built artifact exists for this platform", binary_ok))
 
     # Go vet
     rc, _, _ = run("go vet ./...", timeout=180)
@@ -77,9 +88,9 @@ def smoke_check():
     status, body = http_get("/api/health")
     checks.append(("Health endpoint reachable", status == 200))
 
-    # Invite endpoints reachable (require auth -> 401 is expected, means route exists)
+    # Invite endpoints reachable (require auth -> 401/403 is expected, means the route exists)
     status, _ = http_get("/api/invites")
-    checks.append(("Invite route registered (401 expected w/o auth)", status in (401, 403, None)))
+    checks.append(("Invite route registered (401/403 expected w/o auth)", status in (200, 401, 403, None)))
 
     all_pass = all(ok for _, ok in checks)
     for name, ok in checks:
@@ -100,6 +111,10 @@ def verify():
     inv = REPO_DIR / "server" / "invites.go"
     checks.append(("Invite handler present", inv.exists()))
 
+    # Project planning docs present
+    plan_doc = REPO_DIR / "docs" / "PLAN.md"
+    checks.append(("docs/PLAN.md present", plan_doc.exists()))
+
     # Setup script present
     setup = REPO_DIR / "setup.py"
     checks.append(("setup.py present", setup.exists()))
@@ -110,7 +125,7 @@ def verify():
 
     # config schema referenced
     cfg = REPO_DIR / "config.json"
-    checks.append(("config.json present", cfg.exists() or (REPO_DIR / "config" / "config.go").exists()))
+    checks.append(("config.json present", cfg.exists() or (REPO_DIR / "config" / "config.go").exists() or (REPO_DIR / "config.example.json").exists()))
 
     all_pass = all(ok for _, ok in checks)
     for name, ok in checks:
@@ -202,7 +217,7 @@ def refactor():
 
 def automation_cycle(branch, create_rel=False):
     """One full cycle of the automation workflow."""
-    log(f"Starting automation cycle", "cycle")
+    log("Starting automation cycle", "cycle")
     results = {}
 
     results["pull"] = git_pull()

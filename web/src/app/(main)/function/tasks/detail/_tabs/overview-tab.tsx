@@ -570,7 +570,9 @@ export function OverviewTab({ taskId }: { taskId: string }) {
               )}
             </div>
           ) : (
-            <p className="text-muted-foreground text-sm">No goals yet. Once added, the planner dispatches exploration intents from them and judges completion.</p>
+            <p className="text-muted-foreground text-sm">
+              No goals yet. Once added, the planner dispatches exploration intents from them and judges completion.
+            </p>
           )}
         </CardContent>
       </Card>
@@ -582,7 +584,8 @@ export function OverviewTab({ taskId }: { taskId: string }) {
           <CardTitle className="flex items-center gap-2 text-base">
             <ShieldAlertIcon className="size-4 text-amber-500" /> Operation constraints
             <span className="text-muted-foreground text-xs font-normal">
-              (bounds planner/worker exploration, {constraints.length} in total; changes take effect at the next planning round)
+              (bounds planner/worker exploration, {constraints.length} in total; changes take effect at the next
+              planning round)
             </span>
           </CardTitle>
         </CardHeader>
@@ -697,7 +700,8 @@ export function OverviewTab({ taskId }: { taskId: string }) {
             </div>
           ) : (
             <p className="text-muted-foreground text-sm">
-              No operation constraints yet. They are extracted automatically from the description/goal at task creation; you can also add, edit, or delete them here to bound which operations are allowed/denied.
+              No operation constraints yet. They are extracted automatically from the description/goal at task creation;
+              you can also add, edit, or delete them here to bound which operations are allowed/denied.
             </p>
           )}
         </CardContent>
@@ -819,7 +823,9 @@ export function OverviewTab({ taskId }: { taskId: string }) {
               </div>
             </>
           ) : (
-            <p className="text-muted-foreground text-sm">No LLM usage yet (the task has made no calls, or records are still being written).</p>
+            <p className="text-muted-foreground text-sm">
+              No LLM usage yet (the task has made no calls, or records are still being written).
+            </p>
           )}
         </CardContent>
       </Card>
@@ -905,7 +911,9 @@ export function OverviewTab({ taskId }: { taskId: string }) {
               ))}
             </div>
           ) : (
-            <p className="text-muted-foreground text-sm">No test scope yet; once added it serves as the asset coverage denominator.</p>
+            <p className="text-muted-foreground text-sm">
+              No test scope yet; once added it serves as the asset coverage denominator.
+            </p>
           )}
         </CardContent>
       </Card>
@@ -1025,7 +1033,9 @@ export function OverviewTab({ taskId }: { taskId: string }) {
           <CardHeader className="flex-row items-center justify-between gap-2 space-y-0">
             <CardTitle className="flex items-center gap-2 text-sm">
               <AlertTriangleIcon className="size-4 text-red-500" /> Blocked/errored intents
-              <span className="text-xs font-normal text-muted-foreground">({blocked.length} in total, re-runnable)</span>
+              <span className="text-xs font-normal text-muted-foreground">
+                ({blocked.length} in total, re-runnable)
+              </span>
             </CardTitle>
             <Button size="sm" variant="outline" disabled={rerunning.has("__all__")} onClick={() => void rerunAll()}>
               <RefreshCwIcon className={`size-3.5 ${rerunning.has("__all__") ? "animate-spin" : ""}`} />
@@ -1062,7 +1072,12 @@ export function OverviewTab({ taskId }: { taskId: string }) {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
         <StatCard label="Open intents" value={open.length} icon={ShieldCheckIcon} sub="frontier open" />
         <StatCard label="Confirmed findings" value={taskFindings.length} icon={BugIcon} sub="this task" />
-        <StatCard label="Total intents" value={intents.length} icon={AlertTriangleIcon} sub="all intents of this task" />
+        <StatCard
+          label="Total intents"
+          value={intents.length}
+          icon={AlertTriangleIcon}
+          sub="all intents of this task"
+        />
       </div>
     </div>
   );
@@ -1331,7 +1346,8 @@ function TaskInterceptRulesCard({ taskId }: { taskId: string }) {
           </div>
         ) : (
           <p className="text-muted-foreground text-sm">
-            No task-level rules. A "Block" hit forbids testing; "Allow" is a whitelist — once configured, this task only permits assets that match an allow rule (no whitelist when unconfigured).
+            No task-level rules. A "Block" hit forbids testing; "Allow" is a whitelist — once configured, this task only
+            permits assets that match an allow rule (no whitelist when unconfigured).
           </p>
         )}
       </CardContent>
