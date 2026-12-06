@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+
 import { DownloadIcon } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
 
 type Platform = "android" | "ios" | "windows" | "macos" | "linux" | "unknown";
 
@@ -84,8 +86,7 @@ export function PWAInstallToast() {
       case "android":
         return (
           <>
-            Open this page in <b>Chrome</b>, tap the menu <b>⋮</b> → <b>Add to Home screen</b>,
-            or use the button below.
+            Open this page in <b>Chrome</b>, tap the menu <b>⋮</b> → <b>Add to Home screen</b>, or use the button below.
           </>
         );
       case "ios":
@@ -99,8 +100,8 @@ export function PWAInstallToast() {
       case "linux":
         return (
           <>
-            Install HIVE on your desktop from your browser's address bar (install icon) or use the
-            button below. Desktop executables are also available on the Releases page.
+            Install HIVE on your desktop from your browser's address bar (install icon) or use the button below. Desktop
+            executables are also available on the Releases page.
           </>
         );
       default:
@@ -109,9 +110,7 @@ export function PWAInstallToast() {
   })();
 
   return (
-    <div
-      className="fixed top-0 left-0 right-0 z-50 px-4 py-2.5 bg-primary/90 backdrop-blur-md border-b border-primary/30"
-    >
+    <div className="fixed top-0 left-0 right-0 z-50 px-4 py-2.5 bg-primary/90 backdrop-blur-md border-b border-primary/30">
       <div className="max-w-6xl mx-auto flex flex-row items-center justify-between gap-3">
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-primary-foreground text-sm font-medium">
           <div className="flex items-center justify-center w-5 h-5 rounded-full bg-primary-foreground text-primary">
