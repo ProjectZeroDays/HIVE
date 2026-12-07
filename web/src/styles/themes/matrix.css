@@ -1,0 +1,33 @@
+@import "./base.css";
+
+:root {
+  --background: 0 0% 2%;
+  --foreground: 39 83% 53%;
+
+  --card: 0 0% 4%;
+  --card-foreground: 39 83% 53%;
+
+  --popover: 0 0% 4%;
+  --popover-foreground: 39 83% 53%;
+
+  --primary: 39 83% 53%;
+  --primary-foreground: 0 0% 98%;
+
+  --secondary: 0 0% 14.9%;
+  --secondary-foreground: 39 83% 53%;
+
+  --muted: 0 0% 14.9%;
+  --muted-foreground: 39 83% 53%;
+
+  --accent: 39 83% 53%;
+  --accent-foreground: 0 0% 98%;
+
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 0 0% 98%;
+
+  --border: 39 83% 53%;
+  --input: 39 83% 53%;
+  --ring: 39 83% 53%;
+
+  --radius: 0.5rem;
+}

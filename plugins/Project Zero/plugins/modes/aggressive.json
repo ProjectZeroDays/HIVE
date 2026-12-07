@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1",
+  "type": "mode-config",
+  "id": "aggressive-mode",
+  "name": "Aggressive (Visible/Obvious)",
+  "version": "1.0.0",
+  "description": "Maximum speed with full visibility. Highest detection risk but fastest execution. Stealth disabled.",
+  "category": "aggressive",
+  "settings": {
+    "beaconInterval": 30,
+    "timeout": 30,
+    "maxConcurrentTasks": 12,
+    "proxyChains": 0,
+    "torRouting": false,
+    "dnsEncryption": false,
+    "dnssecRequired": false,
+    "packetFragmentation": false,
+    "decoyTraffic": false,
+    "userAgentRotation": false,
+    "macSpoofing": false,
+    "hostnameRotation": false,
+    "timeDelayMin": 1,
+    "timeDelayMax": 5,
+    "jitterPercent": 0,
+    "riskTolerance": "extreme",
+    "autoEscalation": true,
+    "requireConsensus": false,
+    "logLevel": "minimal",
+    "evidenceRetention": 1
+  },
+  "recommendedFor": [
+    "red team exercises",
+    "penetration testing competitions",
+    "no-stealth-required operations"
+  ],
+  "restrictions": [
+    "EXPLICIT CONSENT REQUIRED for Aggressive mode",
+    "All actions will be visible and detectable",
+    "Evidence retention limited to 1 day",
+    "Use only in authorized testing environments"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1",
+  "type": "plugin",
+  "id": "file-analysis",
+  "name": "File Analysis Extension",
+  "version": "1.0.0",
+  "description": "Analyze files for metadata, embedded content, strings, entropy, and potential threats",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["file-analysis", "metadata", "entropy", "strings", "threat-detection"],
+  "compatibility": {
+    "hive": ">=1.0.0",
+    "os": ["linux", "macos", "windows"]
+  },
+  "capabilities": [
+    "extract-metadata",
+    "extract-strings",
+    "calculate-entropy",
+    "detect-embedded-files",
+    "file-type-identification",
+    "threat-scoring"
+  ],
+  "entry": "plugins/Project Zero/plugins/extensions/file-analysis/index.js",
+  "autoShip": true
+}
