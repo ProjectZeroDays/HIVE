@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "1",
+  "type": "network-config",
+  "id": "tor-dnsrypt",
+  "name": "Tor + DNSrypt Network Privacy",
+  "version": "1.0.0",
+  "description": "Tor network routing with DNSrypt DNS encryption, DNS-over-HTTPS reverse proxy, zero-logging policy, and DNSSEC validation",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["tor", "dnsrypt", "doh", "dnssec", "anonymity", "privacy", "no-logs"],
+  "compatibility": {
+    "hive": ">=1.0.0",
+    "os": ["linux", "macos", "windows"]
+  },
+  "config": {
+    "tor": {
+      "enabled": true,
+      "socksPort": 9050,
+      "controlPort": 9051,
+      "dataDirectory": ".hive/network/tor/data",
+      "logLevel": "notice",
+      "clientOnly": true,
+      "hideLocalIP": true,
+      "safeLogging": true,
+      "circuitBuildTimeout": 30,
+      "maxCircuitDirtiness": 600
+    },
+    "dnsrypt": {
+      "enabled": true,
+      "listenAddress": "127.0.0.1:5300",
+      "resolvers": [
+        {
+          "name": "cloudflare",
+          "address": "1.1.1.1:443",
+          "providerKey": "2A02:DF8D:...::1",
+          "doH": true
+        },
+        {
+          "name": "quad9",
+          "address": "9.9.9.9:443",
+          "providerKey": "...::1",
+          "doH": true
+        }
+      ],
+      "noLogs": true,
+      "dnssec": true,
+      "requireDNSSEC": true,
+      "blockIPv6": false
+    },
+    "doh": {
+      "enabled": true,
+      "listenAddress": "127.0.0.1:5053",
+      "bootstrapResolvers": ["1.1.1.1", "9.9.9.9"],
+      "reverseProxy": true,
+      "upstream": "https://1.1.1.1/dns-query"
+    },
+    "stealth": {
+      "torifyAllTraffic": true,
+      "dnsLeakProtection": true,
+      "disableWebRTC": true,
+      "disableIPv6": true,
+      "forceProxyDNS": true
+    }
+  },
+  "mcpRequired": [],
+  "autoShip": true
+}

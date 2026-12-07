@@ -301,14 +301,15 @@ HIVE includes a queen-led hierarchical swarm with Byzantine fault-tolerant conse
 | File | Purpose |
 |---|---|
 | `.hive/config.json` | HIVE topology (hierarchical-mesh), consensus (byzantine), auto-ship enabled |
+| `.hive/config/tor-dnsrypt.json` | Tor + DNSrypt + DoH + DNSSEC anonymity config |
 | `.hive/queen/queen.json` | Queen configuration with agent assignments |
 | `.hive/consensus/consensus.json` | Byzantine consensus settings |
 | `.hive/memory/memory.json` | SQLite collective memory |
-| `.hive/agents/registry.json` | 14-agent registry (main-agent, planner, worker, retester, provider, scan-ingest, tool-catalog, goals-decomposer, capture-run, wrapup, rea-reverse, rea-static, rea-deobfuscate, ruflo) |
-| `.hive/skills/registry.json` | 25-skill registry (10 existing + 6 offensive cyber + 4 web scanning + 3 stealth/OSINT + 2 ML/sandbox) |
+| `.hive/agents/registry.json` | 20-agent registry |
+| `.hive/skills/registry.json` | 32-skill registry |
 | Root launcher: `./hive-swarm` | `init`, `spawn`, `spawn-cyber`, `status` |
 
-**Agents** (14, auto-ship enabled):
+**Agents** (20, auto-ship enabled):
 - `main-agent` — Human-interface orchestrator (queen-interface)
 - `planner` — Event-driven LLM planner, sole intent generator
 - `worker` — LLM work agent, claims one intent at a time
@@ -319,12 +320,25 @@ HIVE includes a queen-led hierarchical swarm with Byzantine fault-tolerant conse
 - `goals-decomposer` — Goal decomposition prompt template
 - `capture-run` — Agent turn capture and activity recording
 - `wrapup` — Settlement prompts for terminated agents
-- `rea-reverse` — REA binary reverse-engineering agent (ELF, PE, Mach-O, APK, IPA, HAP, WASM, ZIP/JAR)
-- `rea-static` — REA static analysis agent (embedded secrets, hardcoded endpoints, native libraries)
-- `rea-deobfuscate` — REA deobfuscation agent (code recovery, obfuscation removal)
-- `ruflo` — Ruflo agent harness (MCP server bridge, swarm plugin, AgentDB memory layer, plugin marketplace wiring)
+- `rea-reverse` — REA binary reverse-engineering agent
+- `rea-static` — REA static analysis agent
+- `rea-deobfuscate` — REA deobfuscation agent
+- `ruflo` — Ruflo agent harness (MCP bridge, swarm plugin, AgentDB memory, plugin marketplace)
+- `network-evasion` — Network identity change, stealth, anonymity (MAC spoofing, hostname rotation, proxy chaining)
+- `network-manager` — Unified tunneling (Tailscale, Opentunnel, Cloudflare Tunnel, ngrok) with incompatibility prevention
+- `hf-model-search` — HuggingFace abliterated LLM search (GGUF/MLX, hardware/OS compatibility)
+- `ml-engine` — Continual AI training and improvement
+- `ollama-provider` — Local LLM execution via Ollama/llama.cpp
+- `sandbox-agent` — Isolated file testing and malware analysis
 
-**Offensive Cyber Skills** (6, HIVE-integrated, consensus-required):
+**Network Anonymity** (Tor + DNSrypt + DoH + DNSSEC):
+- Tor SOCKS proxy (port 9050) with safe logging and client-only mode
+- DNSrypt DNS encryption (port 5300) with no-logs policy and DNSSEC validation
+- DNS-over-HTTPS reverse proxy (port 5053) with upstream HTTPS
+- Zero-logging policy enforced
+- DNS leak protection, WebRTC disable, IPv6 disable, force proxy DNS
+
+**Offensive Cyber Skills** (6, consensus-required):
 - `cyber-recon` — Offensive reconnaissance
 - `cyber-exploit` — Exploit generation & delivery
 - `cyber-persistence` — Post-exploitation persistence
@@ -333,33 +347,37 @@ HIVE includes a queen-led hierarchical swarm with Byzantine fault-tolerant conse
 - `cyber-exfil` — Data exfiltration
 
 **Web Application Scanning Skills** (2, consensus-required):
-- `wapiti` — Black-box web application vulnerability scanner (SQLi, XSS, XXE, command injection, file inclusion)
-- `nikto` — Web server vulnerability scanner (dangerous files, outdated software, server misconfigurations)
+- `wapiti` — Black-box web application vulnerability scanner
+- `nikto` — Web server vulnerability scanner
 
 **Stealth & OSINT Skills** (5, consensus-required):
-- `dnsrecon` — DNS reconnaissance (zone transfer, SRV records, TXT records, subdomain brute-forcing)
-- `theharvester` — OSINT gathering (emails, subdomains, hosts, employee names from public sources)
-- `stealth-scan` — Evasive network scanning (timing evasion, packet fragmentation, decoy scanning)
-- `traffic-obfuscator` — Network traffic obfuscation (tunneling, protocol mimicry, traffic padding)
-- `shodan` — Internet device discovery (Shodan API-based device and service discovery)
+- `dnsrecon` — DNS reconnaissance
+- `theharvester` — OSINT gathering
+- `stealth-scan` — Evasive network scanning
+- `traffic-obfuscator` — Network traffic obfuscation
+- `shodan` — Internet device discovery
 
-**AI & Analysis Skills** (2, consensus-required):
-- `ml-engine` — Continual AI training and improvement (model retraining, feature extraction, validation)
-- `sandbox` — Isolated file testing and malware analysis (file behavior analysis, IOC extraction, risk assessment)
+**Network & Anonymity Skills** (4, consensus-required):
+- `tor-dnsrypt` — Tor + DNSrypt + DoH + DNSSEC anonymity
+- `onionshare` — Anonymous file sharing via Tor onion services
+- `network-manager` — Unified tunneling (Tailscale, Opentunnel, Cloudflare Tunnel, ngrok)
+- `network-evasion` — Identity change, stealth, anonymity
+
+**AI & Analysis Skills** (3, consensus-required):
+- `ml-engine` — Continual AI training and improvement
+- `sandbox` — Isolated file testing and malware analysis
+- `hf-model-search` — HuggingFace abliterated LLM search (GGUF/MLX)
+- `ollama-integration` — Local LLM execution via Ollama/llama.cpp
 
 **Existing Skills** (10):
-- `api-recon` — API endpoint reconnaissance
-- `api-security` — API security testing (BOLA, IDOR, BFLA, JWT, OAuth, GraphQL)
-- `bbot-recon` — Breadth-first recon (subdomain enumeration, subdomain-takeover, parameter mining)
-- `codeaudit` — White-box source code audit
-- `edr-bypass-re` — EDR bypass and reverse engineering (MITRE ATT&CK T1562)
-- `patch-diff` — Vulnerability recovery from vendor patches
-- `php2shell` — PHP LFI to RCE chain exploitation
-- `playwright-cli` — Browser automation and testing
-- `rea` — Binary reverse-engineering (ELF, PE, Mach-O, APK, IPA, HAP, WASM, ZIP/JAR)
-- `scopesentry` — ScopeSentry MCP management
+- `api-recon`, `api-security`, `bbot-recon`, `codeaudit`, `edr-bypass-re`, `patch-diff`, `php2shell`, `playwright-cli`, `rea`, `scopesentry`
 
-All cyber skills require Byzantine fault-tolerant consensus (2/3 worker majority) before execution. They coordinate through the HIVE swarm with the queen assigning tasks based on consensus votes.
+All cyber and anonymity skills require Byzantine fault-tolerant consensus (2/3 worker majority) before execution. They coordinate through the HIVE swarm with the queen assigning tasks based on consensus votes.
+
+**Network Manager** prevents incompatible tunnel provider selection:
+- Tailscale ↔ Cloudflare Tunnel: INCOMPATIBLE (port 443 conflicts)
+- Opentunnel.xyz ↔ ngrok: INCOMPATIBLE (HTTP tunnel conflicts)
+- AI decision engine recommends optimal settings based on host OS, hardware, and anonymity requirements
 
 **Root launcher:**
 

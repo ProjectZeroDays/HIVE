@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1",
   "type": "hive-agent-registry",
-  "total": 14,
+  "total": 20,
   "agents": [
     {
       "id": "capture-run",
@@ -38,6 +38,33 @@
       "autoShip": true
     },
     {
+      "id": "hf-model-search",
+      "name": "HF Model Search Agent",
+      "description": "Searches HuggingFace for abliterated LLMs (GGUF/MLX formats) compatible with host hardware and target OS. Downloads and configures models for execution via built-in Ollama or llama.cpp clients.",
+      "tags": [
+        "huggingface",
+        "ml",
+        "model-search",
+        "abliterated",
+        "gguf",
+        "mlx",
+        "ollama",
+        "llamacpp"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "Bash",
+        "Write"
+      ],
+      "entry": "agent/hf-model-search.go",
+      "source": "agent/hf-model-search.go",
+      "hiveRole": "ml-engineer",
+      "hiveType": "ml-agent",
+      "autoShip": true
+    },
+    {
       "id": "main-agent",
       "name": "Main Agent",
       "description": "Thin human-interface orchestrator. The human chats with it; it observes (read tools) and steers by injecting hints (\u2192planner) or direct high-priority intents (\u2192frontier). Does NOT run the autonomous intent-generation loop.",
@@ -57,6 +84,103 @@
       "source": "agent/mainagent.go",
       "hiveRole": "queen-interface",
       "hiveType": "main-agent",
+      "autoShip": true
+    },
+    {
+      "id": "ml-engine",
+      "name": "ML Engine Agent",
+      "description": "Enables continual AI training and improvement through model retraining, feature extraction, and validation based on engagement results and verified findings.",
+      "tags": [
+        "ml-engine",
+        "continual-learning",
+        "model-retraining",
+        "feature-extraction",
+        "ai-improvement"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "Write",
+        "Bash"
+      ],
+      "entry": "agent/ml-engine.go",
+      "source": "agent/ml-engine.go",
+      "hiveRole": "ml-engineer",
+      "hiveType": "ml-agent",
+      "autoShip": true
+    },
+    {
+      "id": "network-evasion",
+      "name": "Network Evasion Agent",
+      "description": "Handles network identity change, stealth operations, and anonymity management through MAC spoofing, hostname rotation, user-agent rotation, proxy chaining, and traffic pattern obfuscation. Coordinates Tor + DNSrypt, onion services, and tunneling for maximum anonymity.",
+      "tags": [
+        "network-evasion",
+        "anonymity",
+        "stealth",
+        "tor",
+        "dnsrypt",
+        "identity-change",
+        "proxy-chain"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "Bash",
+        "Write"
+      ],
+      "entry": "agent/network-evasion.go",
+      "source": "agent/network-evasion.go",
+      "hiveRole": "evasion",
+      "hiveType": "evasion-agent",
+      "autoShip": true
+    },
+    {
+      "id": "network-manager",
+      "name": "Network Manager Agent",
+      "description": "Manages network tunneling across Tailscale, Opentunnel.xyz, Cloudflare Tunnel, and ngrok with intelligent incompatibility prevention and AI-recommended settings.",
+      "tags": [
+        "network-manager",
+        "tailscale",
+        "opentunnel",
+        "cloudflare-tunnel",
+        "ngrok",
+        "tunneling"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "Bash",
+        "Write"
+      ],
+      "entry": "agent/network-manager.go",
+      "source": "agent/network-manager.go",
+      "hiveRole": "network-manager",
+      "hiveType": "network-agent",
+      "autoShip": true
+    },
+    {
+      "id": "ollama-provider",
+      "name": "Ollama Provider Agent",
+      "description": "Manages local LLM execution through built-in Ollama or llama.cpp clients with GPU acceleration, context window optimization, and inference routing.",
+      "tags": [
+        "ollama",
+        "llamacpp",
+        "llm-provider",
+        "local-inference",
+        "gpu-acceleration"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "Write",
+        "Bash"
+      ],
+      "entry": "agent/ollama-provider.go",
+      "source": "agent/ollama-provider.go",
+      "hiveRole": "llm-provider",
+      "hiveType": "provider-agent",
       "autoShip": true
     },
     {
@@ -215,6 +339,28 @@
       "source": "agent/ruflo.go",
       "hiveRole": "agent-harness",
       "hiveType": "ruflo-agent",
+      "autoShip": true
+    },
+    {
+      "id": "sandbox-agent",
+      "name": "Sandbox Agent",
+      "description": "Provides isolated sandbox environment for file testing and malicious file analysis. Enables AI to safely test files, study malicious payloads, and analyze behavior without risking production systems.",
+      "tags": [
+        "sandbox",
+        "malware-analysis",
+        "file-testing",
+        "isolation"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "Write",
+        "Bash"
+      ],
+      "entry": "agent/sandbox-agent.go",
+      "source": "agent/sandbox-agent.go",
+      "hiveRole": "sandbox",
+      "hiveType": "sandbox-agent",
       "autoShip": true
     },
     {
