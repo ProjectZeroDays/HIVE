@@ -72,3 +72,4 @@ benchmark-results/
 
 # local deploy backups
 hive.bak.*
+hive.exe
