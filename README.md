@@ -133,6 +133,23 @@ agents, prompts, skills, and custom tools through HIVE's normal extensibility pa
 
 ---
 
+### Network transport policy
+
+The **System > Network** page manages Tor routing, Tor/onion posture, DNSCrypt,
+Cloudflare quick tunnels, and Tailscale. HIVE validates the complete proposed
+configuration server-side before persisting or starting any component.
+
+- Cloudflare Tunnel publishes a temporary `trycloudflare.com` URL and surfaces copy/open actions.
+- DNSCrypt supports curated Cloudflare and Quad9 profiles with DNSSEC, no-logging, and relay-capability metadata.
+- Strict resolver switches reject profiles that do not meet the selected requirement; reverse DNS/PTR is treated separately from DoH/DNSCrypt support.
+- DNSCrypt + Tor/onion, Cloudflare Tunnel + Tor/onion, Tor + Tailscale, and Tor + a global proxy are blocked with a structured warning dialog.
+
+The backend uses `ConflictError`-style HTTP `409` responses, so direct API clients
+and the UI receive the same explanation and cannot accidentally bypass the
+conflict rules.
+
+---
+
 ## Architecture
 
 ```text
@@ -550,6 +567,7 @@ Entirely in your PostgreSQL instance and on-disk config. No telemetry, no cloud 
 - Expanded skill marketplace and versioning
 - Enhanced multi-target campaign orchestration
 - Performance work on large exploration graphs
+- Admin-managed team workspaces for coordinated red-team campaigns
 
 Track progress via [GitHub issues](https://github.com/ProjectZeroDays/  HIVE/issues) and [releases](https://github.com/ProjectZeroDays/  HIVE/releases).
 

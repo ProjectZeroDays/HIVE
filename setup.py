@@ -385,7 +385,7 @@ def configure_network_tools(repo_dir, os_name, install_tor_enabled=False,
     if not dnscrypt_config.exists():
         dnscrypt_config.write_text(
             'listen_addresses = ["127.0.0.1:5353"]\n'
-            'server_names = ["cloudflare", "google"]\n'
+            'server_names = ["cloudflare"]\n'
             'require_dnssec = true\n'
             'require_nolog = true\n'
             'require_nofilter = false\n'
@@ -530,6 +530,13 @@ def write_config(repo_dir, remote_provider="", public_base_url="", database_prov
             "tor_socks_address": "127.0.0.1:9050",
             "dnscrypt_enabled": False,
             "dnscrypt_listen_address": "127.0.0.1:5353",
+            "dnscrypt_resolver": "cloudflare",
+            "dnscrypt_require_reverse_dns": False,
+            "dnscrypt_require_nolog": True,
+            "dnscrypt_require_dnssec": True,
+            "tor_onion_enabled": False,
+            "cloudflare_tunnel_enabled": False,
+            "cloudflare_tunnel_url": "",
             "tailscale_enabled": False,
             "tailscale_accept_dns": True,
             "tailscale_accept_routes": False

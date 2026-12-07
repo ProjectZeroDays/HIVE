@@ -114,6 +114,16 @@ function getToken(): string | null {
   return localStorage.getItem("hive_token");
 }
 
+export class NetworkConflictError extends Error {
+  conflicts: Array<{ code: string; fields: string[]; title: string; reason: string }>;
+
+  constructor(conflicts: Array<{ code: string; fields: string[]; title: string; reason: string }>) {
+    super("Incompatible network and privacy settings");
+    this.name = "NetworkConflictError";
+    this.conflicts = conflicts;
+  }
+}
+
 export async function http<T>(path: string, init?: RequestInit): Promise<T> {
   if (MOCK) return mockHandle<T>(init?.method ?? "GET", path, init?.body ?? null);
   const token = getToken();
@@ -136,14 +146,20 @@ export async function http<T>(path: string, init?: RequestInit): Promise<T> {
   if (!r.ok) {
     const fallback = `${init?.method ?? "GET"} ${path}: ${r.status}`;
     let message = fallback;
+    let conflicts: Array<{ code: string; fields: string[]; title: string; reason: string }> = [];
     try {
-      const payload = (await r.json()) as { error?: unknown };
+      const payload = (await r.json()) as {
+        error?: unknown;
+        conflicts?: Array<{ code: string; fields: string[]; title: string; reason: string }>;
+      };
+      conflicts = Array.isArray(payload.conflicts) ? payload.conflicts : [];
       if (typeof payload.error === "string" && payload.error.trim()) {
         message = payload.error.trim();
       }
     } catch {
       // Keep the status-based fallback for empty or non-JSON error responses.
     }
+    if (conflicts.length > 0) throw new NetworkConflictError(conflicts);
     throw new Error(message);
   }
   if (r.status === 204) return undefined as T;
@@ -828,12 +844,26 @@ export const api = {
   // ---- app settings (runtime toggles) ----
   settings: () => get<Settings>(`/settings`),
   setSettings: (patch: Partial<Settings>) => put<Settings>(`/settings`, patch),
-  networkStatus: () => get<{
-    tor: { enabled: boolean; installed: boolean; running: boolean; socks_address: string };
-    dnscrypt: { enabled: boolean; installed: boolean; running: boolean; listen_address: string };
-    tailscale: { enabled: boolean; installed: boolean; running: boolean; backend_state: string; auth_url: string };
-  }>(`/network/status`),
-  tailscaleLogin: () => post<{ auth_url: string; backend_state: string; message: string }>(`/network/tailscale/login`, {}),
+  networkStatus: () =>
+    get<{
+      tor: { enabled: boolean; installed: boolean; running: boolean; socks_address: string };
+      dnscrypt: { enabled: boolean; installed: boolean; running: boolean; listen_address: string };
+      cloudflare: { enabled: boolean; installed: boolean; running: boolean; auth_url: string };
+      tailscale: { enabled: boolean; installed: boolean; running: boolean; backend_state: string; auth_url: string };
+      dnscrypt_resolver?: {
+        name: string;
+        server_name: string;
+        transport: string;
+        reverse_dns: boolean;
+        no_logging: boolean;
+        dnssec: boolean;
+        onion_support: boolean;
+        relay_support: boolean;
+      };
+      dnscrypt_resolver_known?: boolean;
+    }>(`/network/status`),
+  tailscaleLogin: () =>
+    post<{ auth_url: string; backend_state: string; message: string }>(`/network/tailscale/login`, {}),
   // Run a real "test" search with the given (or saved) config to verify it works.
   testWebSearch: (patch: {
     web_search_backend?: string;

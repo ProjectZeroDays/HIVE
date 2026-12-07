@@ -44,6 +44,12 @@ type Server struct {
 	engine *Engine
 	ctx    context.Context
 
+	networkMu          sync.Mutex
+	cloudflaredCancel  context.CancelFunc
+	dnscryptCancel     context.CancelFunc
+	cloudflaredRunning bool
+	dnscryptRunning    bool
+
 	skillDir string // root directory for skill subdirectories
 	jwtKey   []byte // HS256 signing key loaded from / generated into keyDir/jwt.key
 
@@ -289,6 +295,11 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 	go s.reconcileConcurrency()
 	s.startTaskArchiveWorker()
 	s.wireInterceptReviewer() // LLM fallback approval: commands that hit no interception rule go to the model for judgment
+	go func() {
+		if err := s.reconcileNetworkComponents(); err != nil {
+			log.Printf("[network] startup reconciliation failed: %v", err)
+		}
+	}()
 	return s
 }
 
@@ -3569,15 +3580,22 @@ func (s *Server) settingsPayload() map[string]any {
 		"notify_public_base_url":     notifyPublicBaseURL(s.m.pg),
 		"notify_digest_interval_min": notifyDigestIntervalMin(s.m.pg),
 		// Render limits of IM messages; 0 = no truncation.
-		"notify_summary_max_runes": limits.SummaryRunes,
-		"notify_assets_max_shown":  limits.AssetsShown,
-		"tor_enabled":              s.m.pg.GetBool("network_tor_enabled", false),
-		"tor_socks_address":        settingString(s.m.pg, "network_tor_socks_address", "127.0.0.1:9050"),
-		"dnscrypt_enabled":         s.m.pg.GetBool("network_dnscrypt_enabled", false),
-		"dnscrypt_listen_address":  settingString(s.m.pg, "network_dnscrypt_listen_address", "127.0.0.1:5353"),
-		"tailscale_enabled":        s.m.pg.GetBool("network_tailscale_enabled", false),
-		"tailscale_accept_dns":     s.m.pg.GetBool("network_tailscale_accept_dns", true),
-		"tailscale_accept_routes":  s.m.pg.GetBool("network_tailscale_accept_routes", false),
+		"notify_summary_max_runes":     limits.SummaryRunes,
+		"notify_assets_max_shown":      limits.AssetsShown,
+		"tor_enabled":                  s.m.pg.GetBool("network_tor_enabled", false),
+		"tor_socks_address":            settingString(s.m.pg, "network_tor_socks_address", "127.0.0.1:9050"),
+		"dnscrypt_enabled":             s.m.pg.GetBool("network_dnscrypt_enabled", false),
+		"dnscrypt_listen_address":      settingString(s.m.pg, "network_dnscrypt_listen_address", "127.0.0.1:5353"),
+		"dnscrypt_resolver":            settingString(s.m.pg, "network_dnscrypt_resolver", "cloudflare"),
+		"dnscrypt_require_reverse_dns": s.m.pg.GetBool("network_dnscrypt_require_reverse_dns", false),
+		"dnscrypt_require_nolog":       s.m.pg.GetBool("network_dnscrypt_require_nolog", true),
+		"dnscrypt_require_dnssec":      s.m.pg.GetBool("network_dnscrypt_require_dnssec", true),
+		"tor_onion_enabled":            s.m.pg.GetBool("network_tor_onion_enabled", false),
+		"cloudflare_tunnel_enabled":    s.m.pg.GetBool("network_cloudflare_tunnel_enabled", false),
+		"cloudflare_tunnel_url":        settingString(s.m.pg, "network_cloudflare_tunnel_url", ""),
+		"tailscale_enabled":            s.m.pg.GetBool("network_tailscale_enabled", false),
+		"tailscale_accept_dns":         s.m.pg.GetBool("network_tailscale_accept_dns", true),
+		"tailscale_accept_routes":      s.m.pg.GetBool("network_tailscale_accept_routes", false),
 	}
 }
 
@@ -3663,15 +3681,21 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) {
 		NotifyBaseURL    *string `json:"notify_public_base_url"`
 		NotifyDigestMins *int    `json:"notify_digest_interval_min"`
 		// Render limits of IM messages: summary characters (0-4000) and asset names listed (0-50); 0 = no truncation.
-		NotifySummaryMaxRunes *int    `json:"notify_summary_max_runes"`
-		NotifyAssetsMaxShown  *int    `json:"notify_assets_max_shown"`
-		TorEnabled            *bool   `json:"tor_enabled"`
-		TorSocksAddress       *string `json:"tor_socks_address"`
-		DNSCryptEnabled       *bool   `json:"dnscrypt_enabled"`
-		DNSCryptListenAddress *string `json:"dnscrypt_listen_address"`
-		TailscaleEnabled      *bool   `json:"tailscale_enabled"`
-		TailscaleAcceptDNS    *bool   `json:"tailscale_accept_dns"`
-		TailscaleAcceptRoutes *bool   `json:"tailscale_accept_routes"`
+		NotifySummaryMaxRunes     *int    `json:"notify_summary_max_runes"`
+		NotifyAssetsMaxShown      *int    `json:"notify_assets_max_shown"`
+		TorEnabled                *bool   `json:"tor_enabled"`
+		TorSocksAddress           *string `json:"tor_socks_address"`
+		DNSCryptEnabled           *bool   `json:"dnscrypt_enabled"`
+		DNSCryptListenAddress     *string `json:"dnscrypt_listen_address"`
+		DNSCryptResolver          *string `json:"dnscrypt_resolver"`
+		DNSCryptRequireReverseDNS *bool   `json:"dnscrypt_require_reverse_dns"`
+		DNSCryptRequireNoLog      *bool   `json:"dnscrypt_require_nolog"`
+		DNSCryptRequireDNSSEC     *bool   `json:"dnscrypt_require_dnssec"`
+		TorOnionEnabled           *bool   `json:"tor_onion_enabled"`
+		CloudflareTunnelEnabled   *bool   `json:"cloudflare_tunnel_enabled"`
+		TailscaleEnabled          *bool   `json:"tailscale_enabled"`
+		TailscaleAcceptDNS        *bool   `json:"tailscale_accept_dns"`
+		TailscaleAcceptRoutes     *bool   `json:"tailscale_accept_routes"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeErr(w, 400, err.Error())
@@ -3681,28 +3705,77 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) {
 	req.BraveKey, req.TavilyKey = keepIfMasked(req.BraveKey), keepIfMasked(req.TavilyKey)
 	req.WebSearchProxy, req.GlobalProxy = keepIfMasked(req.WebSearchProxy), keepIfMasked(req.GlobalProxy)
 	// Network compatibility is validated server-side as well as in the UI.
-	// Tor and Tailscale are both route-level providers; mixing them creates
-	// ambiguous egress. A configured global proxy also conflicts with Tor routing.
+	// Build the proposed state first; no setting or child process is changed until
+	// every conflict and resolver requirement is satisfied.
 	currentTor := s.m.pg.GetBool("network_tor_enabled", false)
 	currentTailscale := s.m.pg.GetBool("network_tailscale_enabled", false)
+	currentDNS := s.m.pg.GetBool("network_dnscrypt_enabled", false)
+	currentResolver := settingString(s.m.pg, "network_dnscrypt_resolver", "cloudflare")
+	currentReverse := s.m.pg.GetBool("network_dnscrypt_require_reverse_dns", false)
+	currentNoLog := s.m.pg.GetBool("network_dnscrypt_require_nolog", true)
+	currentDNSSEC := s.m.pg.GetBool("network_dnscrypt_require_dnssec", true)
+	currentOnion := s.m.pg.GetBool("network_tor_onion_enabled", false)
+	currentTunnel := s.m.pg.GetBool("network_cloudflare_tunnel_enabled", false)
 	torEnabled := currentTor
 	tailscaleEnabled := currentTailscale
+	dnsEnabled := currentDNS
+	resolver := currentResolver
+	requireReverse := currentReverse
+	requireNoLog := currentNoLog
+	requireDNSSEC := currentDNSSEC
+	onionEnabled := currentOnion
+	tunnelEnabled := currentTunnel
 	if req.TorEnabled != nil {
 		torEnabled = *req.TorEnabled
 	}
 	if req.TailscaleEnabled != nil {
 		tailscaleEnabled = *req.TailscaleEnabled
 	}
-	if torEnabled && tailscaleEnabled {
-		writeErr(w, 400, "Tor and Tailscale cannot both be enabled; choose one route-level provider")
-		return
+	if req.DNSCryptEnabled != nil {
+		dnsEnabled = *req.DNSCryptEnabled
 	}
-	if torEnabled && req.GlobalProxy != nil && strings.TrimSpace(*req.GlobalProxy) != "" {
-		writeErr(w, 400, "Tor cannot be enabled while a global proxy is configured")
-		return
+	if req.DNSCryptResolver != nil {
+		resolver = strings.TrimSpace(strings.ToLower(*req.DNSCryptResolver))
 	}
-	if torEnabled && req.GlobalProxy == nil && strings.TrimSpace(s.m.GlobalProxy()) != "" {
-		writeErr(w, 400, "Tor cannot be enabled while a global proxy is configured")
+	if req.DNSCryptRequireReverseDNS != nil {
+		requireReverse = *req.DNSCryptRequireReverseDNS
+	}
+	if req.DNSCryptRequireNoLog != nil {
+		requireNoLog = *req.DNSCryptRequireNoLog
+	}
+	if req.DNSCryptRequireDNSSEC != nil {
+		requireDNSSEC = *req.DNSCryptRequireDNSSEC
+	}
+	if req.TorOnionEnabled != nil {
+		onionEnabled = *req.TorOnionEnabled
+	}
+	if req.CloudflareTunnelEnabled != nil {
+		tunnelEnabled = *req.CloudflareTunnelEnabled
+	}
+	globalProxyText := s.m.GlobalProxy()
+	if req.GlobalProxy != nil {
+		proxyValue := keepIfMasked(req.GlobalProxy)
+		if proxyValue != nil {
+			globalProxyText = *proxyValue
+		}
+	}
+	currentTransport := TransportSettings{
+		TorEnabled:              torEnabled,
+		TorOnionEnabled:         onionEnabled,
+		DNSCryptEnabled:         dnsEnabled,
+		DNSCryptResolver:        resolver,
+		RequireReverseDNS:       requireReverse,
+		RequireNoLogging:        requireNoLog,
+		RequireDNSSEC:           requireDNSSEC,
+		CloudflareTunnelEnabled: tunnelEnabled,
+		TailscaleEnabled:        tailscaleEnabled,
+		GlobalProxy:             strings.TrimSpace(globalProxyText),
+	}
+	if conflicts := ValidateTransportSettings(currentTransport); len(conflicts) > 0 {
+		writeJSON(w, 409, map[string]any{
+			"error":     "Incompatible network and privacy settings",
+			"conflicts": conflicts,
+		})
 		return
 	}
 	if req.ConstraintsInjectPlanner != nil {
@@ -3805,6 +3878,49 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) {
 		if err := s.m.pg.SetSetting("network_dnscrypt_listen_address", address); err != nil {
 			writeErr(w, 500, err.Error())
 			return
+		}
+	}
+	if req.DNSCryptResolver != nil {
+		resolver := strings.TrimSpace(strings.ToLower(*req.DNSCryptResolver))
+		if err := s.m.pg.SetSetting("network_dnscrypt_resolver", resolver); err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+	}
+	if req.DNSCryptRequireReverseDNS != nil {
+		if err := s.m.pg.SetBool("network_dnscrypt_require_reverse_dns", *req.DNSCryptRequireReverseDNS); err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+	}
+	if req.DNSCryptRequireNoLog != nil {
+		if err := s.m.pg.SetBool("network_dnscrypt_require_nolog", *req.DNSCryptRequireNoLog); err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+	}
+	if req.DNSCryptRequireDNSSEC != nil {
+		if err := s.m.pg.SetBool("network_dnscrypt_require_dnssec", *req.DNSCryptRequireDNSSEC); err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+	}
+	if req.TorOnionEnabled != nil {
+		if err := s.m.pg.SetBool("network_tor_onion_enabled", *req.TorOnionEnabled); err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+	}
+	if req.CloudflareTunnelEnabled != nil {
+		if err := s.m.pg.SetBool("network_cloudflare_tunnel_enabled", *req.CloudflareTunnelEnabled); err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+		if !*req.CloudflareTunnelEnabled {
+			if err := s.m.pg.SetSetting("network_cloudflare_tunnel_url", ""); err != nil {
+				writeErr(w, 500, err.Error())
+				return
+			}
 		}
 	}
 	if req.TailscaleEnabled != nil {
@@ -3930,6 +4046,27 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) {
 				writeErr(w, 500, err.Error())
 				return
 			}
+		}
+	}
+	networkChanged := req.TorEnabled != nil || req.TorOnionEnabled != nil ||
+		req.DNSCryptEnabled != nil || req.DNSCryptListenAddress != nil ||
+		req.DNSCryptResolver != nil || req.DNSCryptRequireReverseDNS != nil ||
+		req.DNSCryptRequireNoLog != nil || req.DNSCryptRequireDNSSEC != nil ||
+		req.CloudflareTunnelEnabled != nil
+	if networkChanged {
+		if err := s.reconcileNetworkComponents(); err != nil {
+			if req.CloudflareTunnelEnabled != nil && *req.CloudflareTunnelEnabled {
+				_ = s.m.pg.SetBool("network_cloudflare_tunnel_enabled", false)
+			}
+			if req.DNSCryptEnabled != nil && *req.DNSCryptEnabled {
+				_ = s.m.pg.SetBool("network_dnscrypt_enabled", false)
+			}
+			writeJSON(w, 500, map[string]any{
+				"error":     "Network component could not start",
+				"reason":    err.Error(),
+				"conflicts": []NetworkConflict{},
+			})
+			return
 		}
 	}
 	writeJSON(w, 200, s.settingsPayload())
