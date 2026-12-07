@@ -14,7 +14,7 @@
     "role": "queen",
     "name": "openfable-queen",
     "type": "strategic",
-    "maxWorkers": 16,
+    "maxWorkers": 32,
     "weight": 3
   },
   "consensusSettings": {
@@ -29,6 +29,13 @@
     "lruCache": true,
     "consolidation": true
   },
+  "operationModes": {
+    "default": "medium",
+    "available": ["slow", "medium", "fast", "aggressive"],
+    "requireConsensusForChange": true,
+    "requireConfirmationForAggressive": true,
+    "modeChangeCooldown": 300
+  },
   "autoShip": true,
   "agentSources": [
     "agent/",
@@ -37,5 +44,8 @@
   "skillSources": [
     "skills/",
     ".hive/skills/"
+  ],
+  "pluginSources": [
+    "plugins/Project Zero/plugins/"
   ]
 }
