@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1",
+  "type": "plugin",
+  "id": "network-scanning",
+  "name": "Network Scanning Extension",
+  "version": "1.0.0",
+  "description": "Perform network discovery, port scanning, service enumeration, and vulnerability identification",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["network-scanning", "port-scan", "service-enumeration", "vulnerability-discovery"],
+  "compatibility": {
+    "hive": ">=1.0.0",
+    "os": ["linux", "macos", "windows"]
+  },
+  "capabilities": [
+    "host-discovery",
+    "port-scanning",
+    "service-enumeration",
+    "os-fingerprinting",
+    "vulnerability-scanning",
+    "banner-grabbing"
+  ],
+  "entry": "plugins/Project Zero/plugins/extensions/network-scanning/index.js",
+  "autoShip": true
+}

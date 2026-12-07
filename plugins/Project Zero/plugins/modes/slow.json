@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1",
+  "type": "mode-config",
+  "id": "slow-mode",
+  "name": "Slow (Quiet/Stealth)",
+  "version": "1.0.0",
+  "description": "Maximum stealth operation with minimal detection risk",
+  "category": "stealth",
+  "settings": {
+    "beaconInterval": 3600,
+    "timeout": 300,
+    "maxConcurrentTasks": 1,
+    "proxyChains": 3,
+    "torRouting": true,
+    "dnsEncryption": true,
+    "dnssecRequired": true,
+    "packetFragmentation": true,
+    "decoyTraffic": true,
+    "userAgentRotation": true,
+    "macSpoofing": true,
+    "hostnameRotation": false,
+    "timeDelayMin": 300,
+    "timeDelayMax": 900,
+    "jitterPercent": 50,
+    "riskTolerance": "low",
+    "autoEscalation": false,
+    "requireConsensus": true,
+    "logLevel": "verbose",
+    "evidenceRetention": 90
+  },
+  "recommendedFor": [
+    "long-term operations",
+    "high-security targets",
+    "stealth-priority missions"
+  ],
+  "restrictions": [
+    "No aggressive actions without explicit consent",
+    "All communications must be routed through TOR",
+    "DNSSEC validation required for all lookups"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "packet-analyzer",
+  "name": "Packet Analyzer Tool",
+  "version": "1.0.0",
+  "description": "Network packet capture and analysis tool for protocol analysis, traffic reconstruction, and anomaly detection",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["packet-analysis", "network-analysis", "protocol-analysis", "traffic-analysis"],
+  "category": "offensive",
+  "supportedProtocols": ["tcp", "udp", "icmp", "http", "dns", "tls", "ssh", "ftp", "smb"],
+  "entry": "c2/tools/packet-analyzer/index.js",
+  "autoStart": false
+}

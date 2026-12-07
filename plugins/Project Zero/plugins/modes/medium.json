@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1",
+  "type": "mode-config",
+  "id": "medium-mode",
+  "name": "Medium (Quick/Careful)",
+  "version": "1.0.0",
+  "description": "Balanced speed and stealth. Careful execution with moderate detection risk.",
+  "category": "balanced",
+  "settings": {
+    "beaconInterval": 600,
+    "timeout": 120,
+    "maxConcurrentTasks": 3,
+    "proxyChains": 2,
+    "torRouting": true,
+    "dnsEncryption": true,
+    "dnssecRequired": true,
+    "packetFragmentation": true,
+    "decoyTraffic": false,
+    "userAgentRotation": true,
+    "macSpoofing": true,
+    "hostnameRotation": false,
+    "timeDelayMin": 60,
+    "timeDelayMax": 300,
+    "jitterPercent": 30,
+    "riskTolerance": "medium",
+    "autoEscalation": false,
+    "requireConsensus": true,
+    "logLevel": "normal",
+    "evidenceRetention": 30
+  },
+  "recommendedFor": [
+    "standard engagements",
+    "balanced operations",
+    "general assessments"
+  ],
+  "restrictions": [
+    "TOR routing must remain enabled",
+    "DNS encryption required",
+    "Consensus required for mode changes"
+  ]
+}

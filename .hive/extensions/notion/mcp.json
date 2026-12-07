@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1",
+  "type": "mcp-extension",
+  "id": "notion-mcp",
+  "name": "Notion MCP Extension",
+  "version": "1.0.0",
+  "description": "Notion integration MCP extension for managing notes, databases, and documentation",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["notion", "mcp", "documentation", "notes", "database"],
+  "compatibility": {
+    "hive": ">=1.0.0",
+    "os": ["linux", "macos", "windows"]
+  },
+  "capabilities": [
+    "list-databases",
+    "query-database",
+    "create-page",
+    "update-page",
+    "get-page",
+    "delete-page",
+    "create-block",
+    "append-block",
+    "search-content"
+  ],
+  "endpoint": "plugins/Project Zero/plugins/extensions/notion-mcp/server.js",
+  "autoStart": true,
+  "authRequired": true,
+  "authType": "integration-token"
+}
