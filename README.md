@@ -236,6 +236,33 @@ The release binary embeds the exported frontend (`-tags embedui`); the result is
 
 </details>
 
+<details>
+<summary><strong>Install .deb package (Linux)</strong></summary>
+
+```bash
+# Download and install .deb package
+wget https://github.com/ProjectZeroDays/HIVE/releases/download/v1.0.0/openfable_1.0.0_amd64.deb
+sudo dpkg -i openfable_1.0.0_amd64.deb
+sudo apt-get install -f  # Fix any dependency issues
+
+# Run setup
+hive setup
+```
+
+</details>
+
+<details>
+<summary><strong>One-line install (curl)</strong></summary>
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ProjectZeroDays/HIVE/main/install.sh | sudo bash
+</details>
+
+---
+
+## Dependencies
+</details>
+
 ---
 
 ## Dependencies
