@@ -1,0 +1,21 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "rea-deobfuscate",
+    "name": "REA Deobfuscation Agent",
+    "version": "1.0.0",
+    "description": "Deobfuscates compiled code and application packages through the rea MCP server. Recovers original code structure, removes obfuscation layers, and reveals hidden logic and endpoints.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["rea", "deobfuscation", "code-recovery", "obfuscation-removal"],
+    "compatibility": {
+        "hive": ">=1.0.0"
+    },
+    "entry": "agent/rea-deobfuscate.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "WebFetch", "rea-mcp"],
+    "hiveRole": "deobfuscator",
+    "hiveType": "rea-agent",
+    "autoShip": true,
+    "mcpRequired": ["rea"]
+}

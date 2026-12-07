@@ -304,11 +304,11 @@ HIVE includes a queen-led hierarchical swarm with Byzantine fault-tolerant conse
 | `.hive/queen/queen.json` | Queen configuration with agent assignments |
 | `.hive/consensus/consensus.json` | Byzantine consensus settings |
 | `.hive/memory/memory.json` | SQLite collective memory |
-| `.hive/agents/registry.json` | 10-agent registry (main-agent, planner, worker, retester, provider, scan-ingest, tool-catalog, goals-decomposer, capture-run, wrapup) |
-| `.hive/skills/registry.json` | 16-skill registry (10 existing + 6 offensive cyber) |
-| Root launcher: `./hive` | `init`, `spawn`, `spawn-cyber`, `status` |
+| `.hive/agents/registry.json` | 14-agent registry (main-agent, planner, worker, retester, provider, scan-ingest, tool-catalog, goals-decomposer, capture-run, wrapup, rea-reverse, rea-static, rea-deobfuscate, ruflo) |
+| `.hive/skills/registry.json` | 25-skill registry (10 existing + 6 offensive cyber + 4 web scanning + 3 stealth/OSINT + 2 ML/sandbox) |
+| Root launcher: `./hive-swarm` | `init`, `spawn`, `spawn-cyber`, `status` |
 
-**Agents** (10, auto-ship enabled):
+**Agents** (14, auto-ship enabled):
 - `main-agent` — Human-interface orchestrator (queen-interface)
 - `planner` — Event-driven LLM planner, sole intent generator
 - `worker` — LLM work agent, claims one intent at a time
@@ -319,6 +319,10 @@ HIVE includes a queen-led hierarchical swarm with Byzantine fault-tolerant conse
 - `goals-decomposer` — Goal decomposition prompt template
 - `capture-run` — Agent turn capture and activity recording
 - `wrapup` — Settlement prompts for terminated agents
+- `rea-reverse` — REA binary reverse-engineering agent (ELF, PE, Mach-O, APK, IPA, HAP, WASM, ZIP/JAR)
+- `rea-static` — REA static analysis agent (embedded secrets, hardcoded endpoints, native libraries)
+- `rea-deobfuscate` — REA deobfuscation agent (code recovery, obfuscation removal)
+- `ruflo` — Ruflo agent harness (MCP server bridge, swarm plugin, AgentDB memory layer, plugin marketplace wiring)
 
 **Offensive Cyber Skills** (6, HIVE-integrated, consensus-required):
 - `cyber-recon` — Offensive reconnaissance
@@ -328,15 +332,42 @@ HIVE includes a queen-led hierarchical swarm with Byzantine fault-tolerant conse
 - `cyber-pivot` — Lateral movement
 - `cyber-exfil` — Data exfiltration
 
+**Web Application Scanning Skills** (2, consensus-required):
+- `wapiti` — Black-box web application vulnerability scanner (SQLi, XSS, XXE, command injection, file inclusion)
+- `nikto` — Web server vulnerability scanner (dangerous files, outdated software, server misconfigurations)
+
+**Stealth & OSINT Skills** (5, consensus-required):
+- `dnsrecon` — DNS reconnaissance (zone transfer, SRV records, TXT records, subdomain brute-forcing)
+- `theharvester` — OSINT gathering (emails, subdomains, hosts, employee names from public sources)
+- `stealth-scan` — Evasive network scanning (timing evasion, packet fragmentation, decoy scanning)
+- `traffic-obfuscator` — Network traffic obfuscation (tunneling, protocol mimicry, traffic padding)
+- `shodan` — Internet device discovery (Shodan API-based device and service discovery)
+
+**AI & Analysis Skills** (2, consensus-required):
+- `ml-engine` — Continual AI training and improvement (model retraining, feature extraction, validation)
+- `sandbox` — Isolated file testing and malware analysis (file behavior analysis, IOC extraction, risk assessment)
+
+**Existing Skills** (10):
+- `api-recon` — API endpoint reconnaissance
+- `api-security` — API security testing (BOLA, IDOR, BFLA, JWT, OAuth, GraphQL)
+- `bbot-recon` — Breadth-first recon (subdomain enumeration, subdomain-takeover, parameter mining)
+- `codeaudit` — White-box source code audit
+- `edr-bypass-re` — EDR bypass and reverse engineering (MITRE ATT&CK T1562)
+- `patch-diff` — Vulnerability recovery from vendor patches
+- `php2shell` — PHP LFI to RCE chain exploitation
+- `playwright-cli` — Browser automation and testing
+- `rea` — Binary reverse-engineering (ELF, PE, Mach-O, APK, IPA, HAP, WASM, ZIP/JAR)
+- `scopesentry` — ScopeSentry MCP management
+
 All cyber skills require Byzantine fault-tolerant consensus (2/3 worker majority) before execution. They coordinate through the HIVE swarm with the queen assigning tasks based on consensus votes.
 
 **Root launcher:**
 
 ```bash
-./hive init                                    # Initialize HIVE swarm
-./hive spawn "Assess target.example.com"       # Spawn a swarm with objective
-./hive spawn-cyber "target.example.com"        # Spawn offensive cyber swarm
-./hive status                                  # Check HIVE status
+./hive-swarm init                                    # Initialize HIVE swarm
+./hive-swarm spawn "Assess target.example.com"       # Spawn a swarm with objective
+./hive-swarm spawn-cyber "target.example.com"        # Spawn offensive cyber swarm
+./hive-swarm status                                  # Check HIVE status
 ```
 
 ---
