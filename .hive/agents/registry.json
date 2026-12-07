@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1",
   "type": "hive-agent-registry",
-  "total": 20,
+  "total": 24,
   "agents": [
     {
       "id": "capture-run",
@@ -18,6 +18,29 @@
       "source": "agent/capture.go",
       "hiveRole": "infrastructure",
       "hiveType": "capture",
+      "autoShip": true
+    },
+    {
+      "id": "emailosint-agent",
+      "name": "EmailOSINT Agent",
+      "description": "Email-based OSINT agent. Queries emailosint.org to discover email addresses associated with domains, breaches, and public records under authorized engagement.",
+      "tags": [
+        "emailosint",
+        "osint",
+        "email",
+        "breach",
+        "domain-recon"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "Write"
+      ],
+      "entry": "agent/emailosint-agent.go",
+      "source": "agent/emailosint-agent.go",
+      "hiveRole": "osint",
+      "hiveType": "osint-agent",
       "autoShip": true
     },
     {
@@ -84,6 +107,29 @@
       "source": "agent/mainagent.go",
       "hiveRole": "queen-interface",
       "hiveType": "main-agent",
+      "autoShip": true
+    },
+    {
+      "id": "maltego-agent",
+      "name": "Maltego Agent",
+      "description": "Link analysis and entity relationship mapping agent. Performs visual link analysis across domains, IPs, people, organizations, and digital infrastructure using Maltego transforms.",
+      "tags": [
+        "maltego",
+        "link-analysis",
+        "entity-mapping",
+        "link-analysis",
+        "osint"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "Write"
+      ],
+      "entry": "agent/maltego-agent.go",
+      "source": "agent/maltego-agent.go",
+      "hiveRole": "osint",
+      "hiveType": "osint-agent",
       "autoShip": true
     },
     {
@@ -384,6 +430,52 @@
       "source": "agent/scan_ingest.go",
       "hiveRole": "ingestion",
       "hiveType": "scanner-ingest",
+      "autoShip": true
+    },
+    {
+      "id": "sherlock-agent",
+      "name": "Sherlock Agent",
+      "description": "Username-based social media OSINT agent. Searches across hundreds of social media platforms for username existence and profile discovery under authorized engagement.",
+      "tags": [
+        "sherlock",
+        "osint",
+        "username",
+        "social-media",
+        "profile-discovery"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "Write"
+      ],
+      "entry": "agent/sherlock-agent.go",
+      "source": "agent/sherlock-agent.go",
+      "hiveRole": "osint",
+      "hiveType": "osint-agent",
+      "autoShip": true
+    },
+    {
+      "id": "shodan-agent",
+      "name": "Shodan Agent",
+      "description": "Internet device discovery agent. Searches for internet-connected devices, services, and vulnerabilities using the Shodan API under authorized engagement.",
+      "tags": [
+        "shodan",
+        "osint",
+        "device-discovery",
+        "service-discovery",
+        "vulnerability-scanning"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "Write"
+      ],
+      "entry": "agent/shodan-agent.go",
+      "source": "agent/shodan-agent.go",
+      "hiveRole": "osint",
+      "hiveType": "osint-agent",
       "autoShip": true
     },
     {

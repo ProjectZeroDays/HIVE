@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1",
   "type": "hive-skill-registry",
-  "total": 31,
+  "total": 35,
   "skills": [
     {
       "id": "api-recon",
@@ -142,6 +142,17 @@
       "source": "skills/edr-bypass-re"
     },
     {
+      "id": "emailosint",
+      "name": "emailosint",
+      "description": "Invoke this skill for email-based OSINT under authorized engagement. Queries emailosint.org to discover email addresses associated with domains, breaches, and public records. Requires consensus approval before querying external OSINT services.",
+      "mcps": [
+        "[]"
+      ],
+      "hiveIntegration": true,
+      "consensusRequired": true,
+      "source": "skills/emailosint"
+    },
+    {
       "id": "hf-model-search",
       "name": "hf-model-search",
       "description": "Invoke this skill for searching HuggingFace for abliterated LLMs (GGUF/MLX formats) compatible with host hardware and target OS. Downloads and configures models for execution via built-in Ollama or llama.cpp clients.",
@@ -151,6 +162,17 @@
       "hiveIntegration": true,
       "consensusRequired": true,
       "source": "skills/hf-model-search"
+    },
+    {
+      "id": "maltego",
+      "name": "maltego",
+      "description": "Invoke this skill for link analysis and entity relationship mapping under authorized engagement. Maltego performs visual link analysis across domains, IPs, people, organizations, and infrastructure. Requires consensus approval before active entity transformation.",
+      "mcps": [
+        "[]"
+      ],
+      "hiveIntegration": true,
+      "consensusRequired": true,
+      "source": "skills/maltego"
     },
     {
       "id": "ml-engine",
@@ -291,6 +313,17 @@
       "source": "skills/scopesentry"
     },
     {
+      "id": "sherlock",
+      "name": "sherlock",
+      "description": "Invoke this skill for username-based social media OSINT under authorized engagement. Sherlock searches across hundreds of social media platforms for username existence and profile discovery. Requires consensus approval before active platform queries.",
+      "mcps": [
+        "[]"
+      ],
+      "hiveIntegration": true,
+      "consensusRequired": true,
+      "source": "skills/sherlock"
+    },
+    {
       "id": "shodan",
       "name": "shodan",
       "description": "Invoke this skill for internet-wide device discovery under authorized engagement. Shodan searches for internet-connected devices, services, and vulnerabilities using the Shodan API. Requires consensus approval and valid API key.",
@@ -300,6 +333,17 @@
       "hiveIntegration": false,
       "consensusRequired": false,
       "source": "skills/shodan"
+    },
+    {
+      "id": "shodan-io",
+      "name": "shodan-io",
+      "description": "Invoke this skill for internet-wide device discovery under authorized engagement. Shodan searches for internet-connected devices, services, and vulnerabilities using the Shodan API. Requires consensus approval and valid API key.",
+      "mcps": [
+        "[]"
+      ],
+      "hiveIntegration": true,
+      "consensusRequired": true,
+      "source": "skills/shodan-io"
     },
     {
       "id": "stealth-scan",

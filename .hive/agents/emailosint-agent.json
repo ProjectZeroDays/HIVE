@@ -1,0 +1,25 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "emailosint-agent",
+    "name": "EmailOSINT Agent",
+    "version": "1.0.0",
+    "description": "Email-based OSINT agent. Queries emailosint.org to discover email addresses associated with domains, breaches, and public records under authorized engagement.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["emailosint", "osint", "email", "breach", "domain-recon"],
+    "compatibility": {
+        "hive": ">=1.0.0",
+        "os": ["linux", "macos", "windows"]
+    },
+    "entry": "agent/emailosint-agent.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "WebFetch", "Write"],
+    "hiveRole": "osint",
+    "hiveType": "osint-agent",
+    "autoShip": true,
+    "mcpRequired": [],
+    "consensusRequired": true,
+    "targetTypes": ["domain", "email"],
+    "outputTypes": ["email-addresses", "breach-data", "public-records"]
+}
