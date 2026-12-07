@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "1",
+  "type": "workflow",
+  "id": "reporting-workflow",
+  "name": "Reporting Workflow",
+  "version": "1.0.0",
+  "description": "Automated reporting workflow for generating security assessment reports",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["reporting", "workflow", "automation", "documentation"],
+  "steps": [
+    {
+      "id": "step-1",
+      "name": "Data Collection",
+      "agent": "scan-ingest",
+      "skill": "skill-openfable",
+      "tool": null,
+      "description": "Collect all findings from completed tasks",
+      "dependsOn": [],
+      "timeout": 300
+    },
+    {
+      "id": "step-2",
+      "name": "Finding Analysis",
+      "agent": "security-analyst",
+      "skill": "security-audit",
+      "tool": null,
+      "description": "Analyze findings and assess risk levels",
+      "dependsOn": ["step-1"],
+      "timeout": 600
+    },
+    {
+      "id": "step-3",
+      "name": "Report Generation",
+      "agent": "security-analyst",
+      "skill": "security-audit",
+      "tool": null,
+      "description": "Generate comprehensive security assessment report",
+      "dependsOn": ["step-2"],
+      "timeout": 600
+    },
+    {
+      "id": "step-4",
+      "name": "Report Review",
+      "agent": "critic",
+      "skill": "security-audit",
+      "tool": null,
+      "description": "Review and validate report accuracy",
+      "dependsOn": ["step-3"],
+      "timeout": 300
+    },
+    {
+      "id": "step-5",
+      "name": "Report Delivery",
+      "agent": "openfable-cli",
+      "skill": "openfable-auth",
+      "tool": null,
+      "description": "Deliver report to authorized recipients",
+      "dependsOn": ["step-4"],
+      "timeout": 300
+    }
+  ],
+  "consensusRequired": true,
+  "maxExecutionTime": 1800,
+  "autoEscalate": false
+}
