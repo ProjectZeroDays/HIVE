@@ -305,11 +305,11 @@ HIVE includes a queen-led hierarchical swarm with Byzantine fault-tolerant conse
 | `.hive/queen/queen.json` | Queen configuration with agent assignments |
 | `.hive/consensus/consensus.json` | Byzantine consensus settings |
 | `.hive/memory/memory.json` | SQLite collective memory |
-| `.hive/agents/registry.json` | 24-agent registry |
-| `.hive/skills/registry.json` | 35-skill registry |
+| `.hive/agents/registry.json` | 30-agent registry |
+| `.hive/skills/registry.json` | 40-skill registry |
 | Root launcher: `./hive-swarm` | `init`, `spawn`, `spawn-cyber`, `status` |
 
-**Agents** (24, auto-ship enabled):
+**Agents** (30, auto-ship enabled):
 - `main-agent` — Human-interface orchestrator (queen-interface)
 - `planner` — Event-driven LLM planner, sole intent generator
 - `worker` — LLM work agent, claims one intent at a time
@@ -325,6 +325,7 @@ HIVE includes a queen-led hierarchical swarm with Byzantine fault-tolerant conse
 - `rea-deobfuscate` — REA deobfuscation agent
 - `ruflo` — Ruflo agent harness (MCP bridge, swarm plugin, AgentDB memory, plugin marketplace)
 - `network-evasion` — Network identity change, stealth, anonymity (MAC spoofing, hostname rotation, proxy chaining)
+- `network-evasion-c2` — C2 network evasion (identity change, stealth, anonymity)
 - `network-manager` — Unified tunneling (Tailscale, Opentunnel, Cloudflare Tunnel, ngrok) with incompatibility prevention
 - `hf-model-search` — HuggingFace abliterated LLM search (GGUF/MLX, hardware/OS compatibility)
 - `ml-engine` — Continual AI training and improvement
@@ -334,6 +335,11 @@ HIVE includes a queen-led hierarchical swarm with Byzantine fault-tolerant conse
 - `maltego-agent` — Link analysis & entity relationship mapping (Maltego transforms)
 - `sherlock-agent` — Username social media OSINT (profile discovery across platforms)
 - `shodan-agent` — Internet device discovery via Shodan API
+- `c2-implant` — Covert C2 communications & implant management
+- `payload-delivery` — Polymorphic payload delivery & distribution
+- `exploit-builder` — Custom exploit creation
+- `exploit-db-sourcing` — Multi-source CVE & exploit research agent
+- `ducky-encoder` — Hak5/O.MG Ducky Script encoder
 
 **Network Anonymity** (Tor + DNSrypt + DoH + DNSSEC):
 - Tor SOCKS proxy (port 9050) with safe logging and client-only mode
@@ -361,11 +367,22 @@ HIVE includes a queen-led hierarchical swarm with Byzantine fault-tolerant conse
 - `traffic-obfuscator` — Network traffic obfuscation
 - `shodan` — Internet device discovery
 
-**OSINT Skills** (4, consensus-required):
+**OSINT Skills** (5, consensus-required for exploitation, not for searching):
 - `emailosint` — Email OSINT via emailosint.org (domain email discovery, breach data, public records)
 - `maltego` — Link analysis & entity relationship mapping (domains, IPs, people, organizations)
 - `sherlock` — Username social media OSINT (profile discovery across hundreds of platforms)
 - `shodan-io` — Internet device discovery via Shodan API
+- `exploit-db-sourcing` — Multi-source CVE & exploit research (CVE MITRE, NVD, Exploit-DB, OSV, GitHub Advisories, SecurityFocus, Packet Storm, CVE Details)
+
+**Exploit Database Sources** (8, read-only, no consensus required for searching):
+- `cve-mitre` — Official CVE dictionary (cve.mitre.org)
+- `nvd-nist` — U.S. National Vulnerability Database (nvd.nist.gov)
+- `exploit-db` — Offensive Security Exploit Database (exploit-db.com)
+- `osv-dev` — Open Source Vulnerability database (osv.dev)
+- `github-advisories` — GitHub Security Advisories
+- `securityfocus` — SecurityFocus vulnerability database
+- `packetstorm` — Packet Storm Security database
+- `cvedetails` — CVE Details aggregator
 
 **Network & Anonymity Skills** (4, consensus-required):
 - `tor-dnsrypt` — Tor + DNSrypt + DoH + DNSSEC anonymity
