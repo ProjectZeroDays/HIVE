@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1",
+  "type": "hive-memory",
+  "id": "openfable-hive-memory",
+  "description": "Collective memory system for HIVE Hive-Mind",
+  "version": "1.0.0",
+  "backend": "sqlite",
+  "settings": {
+    "walMode": true,
+    "lruCache": true,
+    "memoryPressureThreshold": 0.8,
+    "consolidationEnabled": true,
+    "accessPatternTracking": true,
+    "sharedAcrossAgents": true,
+    "persistencePath": ".hive/memory/hive-memory.db"
+  },
+  "memoryTypes": [
+    "shared-knowledge",
+    "agent-context",
+    "decision-history",
+    "pattern-library",
+    "consensus-record"
+  ],
+  "autoConsolidate": true,
+  "consolidateInterval": 3600
+}

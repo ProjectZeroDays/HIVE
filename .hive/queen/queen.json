@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1",
+  "type": "hive-queen",
+  "id": "openfable-queen",
+  "name": "OpenFable Queen",
+  "role": "queen",
+  "type": "strategic",
+  "description": "Strategic queen coordinator for HIVE Hive-Mind. Orchestrates all worker agents through collective decision-making and shared memory.",
+  "version": "1.0.0",
+  "maxWorkers": 16,
+  "voteWeight": 3,
+  "consensusStrategy": "byzantine",
+  "topology": "hierarchical-mesh",
+  "agentAssignments": {
+    "planning": ["planner", "main-agent"],
+    "recon": ["worker", "scan-ingest"],
+    "exploitation": ["worker", "retester"],
+    "persistence": ["worker"],
+    "c2": ["worker"],
+    "pivot": ["worker"],
+    "exfil": ["worker"],
+    "verification": ["retester"],
+    "scanning": ["scan-ingest"],
+    "ingestion": ["scan-ingest"]
+  },
+  "autoSpawn": true,
+  "spawnOnInit": [
+    "planner",
+    "main-agent",
+    "scan-ingest",
+    "retester"
+  ]
+}

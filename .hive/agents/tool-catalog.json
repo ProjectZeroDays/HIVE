@@ -1,0 +1,20 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "tool-catalog",
+    "name": "Tool Catalog",
+    "version": "1.0.0",
+    "description": "Turns built-in tools from pure code into an enumerable, DB-overridable catalog. Expands the three execution agents' built-in tool sets.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["tools", "catalog", "built-in"],
+    "compatibility": {
+        "hive": ">=1.0.0"
+    },
+    "entry": "agent/toolcatalog.go",
+    "model": "claude-opus-4-8",
+    "tools": [],
+    "hiveRole": "infrastructure",
+    "hiveType": "tool-catalog",
+    "autoShip": true
+}

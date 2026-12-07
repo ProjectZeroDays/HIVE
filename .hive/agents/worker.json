@@ -1,0 +1,20 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "worker",
+    "name": "Worker",
+    "version": "1.0.0",
+    "description": "LLM work agent. Claims ONE intent, completes it with real tools (Bash: kali tooling through the recording proxy), writes FACTS back into the graph, and stops. Does NOT generate new directions or keep exploring on its own. Multiple workers run concurrently.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["worker", "executor", "offensive", "kali"],
+    "compatibility": {
+        "hive": ">=1.0.0"
+    },
+    "entry": "agent/worker.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Bash", "Read", "Write", "WebFetch"],
+    "hiveRole": "worker",
+    "hiveType": "worker",
+    "autoShip": true
+}

@@ -1,0 +1,20 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "provider",
+    "name": "Provider",
+    "version": "1.0.0",
+    "description": "LLM provider configuration agent. Wires real LLM-driven planner and work agents to the dual PostgreSQL graph. Reads configuration from environment for Anthropic-, OpenAI- or Ollama-format endpoints.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["provider", "llm", "configuration", "anthropic", "openai", "ollama"],
+    "compatibility": {
+        "hive": ">=1.0.0"
+    },
+    "entry": "agent/provider.go",
+    "model": "claude-opus-4-8",
+    "tools": [],
+    "hiveRole": "infrastructure",
+    "hiveType": "provider",
+    "autoShip": true
+}

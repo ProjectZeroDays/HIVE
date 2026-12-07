@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1",
+  "type": "hive-consensus",
+  "id": "openfable-consensus",
+  "strategy": "byzantine",
+  "description": "Byzantine fault-tolerant consensus for HIVE Hive-Mind decision making",
+  "version": "1.0.0",
+  "settings": {
+    "faultTolerance": "f < n/3",
+    "minimumQuorum": 2,
+    "queenVoteWeight": 3,
+    "requiresUnanimousFor": [
+      "security-changes",
+      "architecture-changes",
+      "consensus-strategy-changes"
+    ],
+    "autoResolveTies": true,
+    "tieBreaker": "queen"
+  },
+  "votingRounds": {
+    "proposal": 30,
+    "discussion": 60,
+    "vote": 30,
+    "finalize": 10
+  },
+  "consensusStrategies": [
+    "byzantine",
+    "raft",
+    "gossip",
+    "crdt",
+    "quorum"
+  ],
+  "defaultStrategy": "byzantine",
+  "autoConsensus": true
+}

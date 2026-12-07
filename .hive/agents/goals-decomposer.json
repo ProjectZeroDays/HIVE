@@ -1,0 +1,20 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "goals-decomposer",
+    "name": "Goals Decomposer",
+    "version": "1.0.0",
+    "description": "Built-in editable prompt body for goal decomposition. Seeded into agent_prompts table. Breaks high-level security objectives into verifiable offensive testing intents.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["goals", "decomposition", "prompt"],
+    "compatibility": {
+        "hive": ">=1.0.0"
+    },
+    "entry": "agent/goals.go",
+    "model": "claude-opus-4-8",
+    "tools": [],
+    "hiveRole": "prompt-template",
+    "hiveType": "prompt",
+    "autoShip": true
+}

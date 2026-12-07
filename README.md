@@ -294,6 +294,53 @@ LLM profiles (provider, model, base URL, keys, rate limits, failover priority) a
 
 ---
 
+### HIVE Swarm Coordination (Queen-Led Byzantine Consensus)
+
+HIVE includes a queen-led hierarchical swarm with Byzantine fault-tolerant consensus, configured in `.hive/`:
+
+| File | Purpose |
+|---|---|
+| `.hive/config.json` | HIVE topology (hierarchical-mesh), consensus (byzantine), auto-ship enabled |
+| `.hive/queen/queen.json` | Queen configuration with agent assignments |
+| `.hive/consensus/consensus.json` | Byzantine consensus settings |
+| `.hive/memory/memory.json` | SQLite collective memory |
+| `.hive/agents/registry.json` | 10-agent registry (main-agent, planner, worker, retester, provider, scan-ingest, tool-catalog, goals-decomposer, capture-run, wrapup) |
+| `.hive/skills/registry.json` | 16-skill registry (10 existing + 6 offensive cyber) |
+| Root launcher: `./hive` | `init`, `spawn`, `spawn-cyber`, `status` |
+
+**Agents** (10, auto-ship enabled):
+- `main-agent` — Human-interface orchestrator (queen-interface)
+- `planner` — Event-driven LLM planner, sole intent generator
+- `worker` — LLM work agent, claims one intent at a time
+- `retester` — Vulnerability retest agent
+- `provider` — LLM provider configuration
+- `scan-ingest` — Scanner output ingestion (nmap, nuclei, httpx, ffuf)
+- `tool-catalog` — Built-in tools catalog
+- `goals-decomposer` — Goal decomposition prompt template
+- `capture-run` — Agent turn capture and activity recording
+- `wrapup` — Settlement prompts for terminated agents
+
+**Offensive Cyber Skills** (6, HIVE-integrated, consensus-required):
+- `cyber-recon` — Offensive reconnaissance
+- `cyber-exploit` — Exploit generation & delivery
+- `cyber-persistence` — Post-exploitation persistence
+- `cyber-c2` — Command & Control
+- `cyber-pivot` — Lateral movement
+- `cyber-exfil` — Data exfiltration
+
+All cyber skills require Byzantine fault-tolerant consensus (2/3 worker majority) before execution. They coordinate through the HIVE swarm with the queen assigning tasks based on consensus votes.
+
+**Root launcher:**
+
+```bash
+./hive init                                    # Initialize HIVE swarm
+./hive spawn "Assess target.example.com"       # Spawn a swarm with objective
+./hive spawn-cyber "target.example.com"        # Spawn offensive cyber swarm
+./hive status                                  # Check HIVE status
+```
+
+---
+
 ## CLI Reference
 
 Hive ships as a single binary; day-to-day operation is via the UI and API.

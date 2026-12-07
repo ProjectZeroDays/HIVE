@@ -1,0 +1,20 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "retester",
+    "name": "Retester",
+    "version": "1.0.0",
+    "description": "Vulnerability retest agent. Verifies the current state of a registered finding in a dedicated session. Calls get_finding_retest_context to read the finding, evidence/PoC/report, assets, original task constraints, and supplementary notes. Verdicts: reproduced/fixed/inconclusive.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["retester", "verification", "vulnerability", "retest"],
+    "compatibility": {
+        "hive": ">=1.0.0"
+    },
+    "entry": "agent/retester.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "Bash", "WebFetch", "record_finding_retest_result"],
+    "hiveRole": "verifier",
+    "hiveType": "retester",
+    "autoShip": true
+}
