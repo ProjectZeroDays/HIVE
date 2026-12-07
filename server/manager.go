@@ -304,6 +304,9 @@ const (
 	// when on, the four agent kinds wired into the platform (planner/worker/main
 	// agent/chat) have context compaction taken over by noa, replacing the built-in compaction. Read once per run; toggling affects only runs started afterwards.
 	settingNoaCompaction = "noa_compaction"
+	// Keep-alive cron: when on, installs a cron job that runs `hive keepalive`
+	// every 5 minutes to keep the HIVE instance awake and reachable.
+	settingKeepAlive = "keep_alive"
 	// defaultWebSearchBackend is used when web search is on but no backend was picked.
 	defaultWebSearchBackend = "ddgs"
 	// deepSeekWebSearchBackend borrows the active LLM profile instead of its own
@@ -541,6 +544,25 @@ func (m *Manager) NoaCompactionEnabled() bool {
 // the resolver reads it per run, so no rebuild is needed.
 func (m *Manager) SetNoaCompaction(on bool) error {
 	return m.pg.SetBool(settingNoaCompaction, on)
+}
+
+// SetKeepAlive persists the keep-alive cron toggle. When enabled, installs a cron
+// job at /etc/cron.d/hive-keepalive that runs `hive keepalive` every 5 minutes;
+// when disabled, removes the cron job.
+func (m *Manager) SetKeepAlive(on bool) error {
+	if err := m.pg.SetBool(settingKeepAlive, on); err != nil {
+		return err
+	}
+	cronPath := "/etc/cron.d/hive-keepalive"
+	if on {
+		cronLine := "*/5 * * * * root /usr/bin/hive keepalive --config /etc/hive/config.json >> /var/log/hive/keepalive.log 2>&1\n"
+		if err := os.WriteFile(cronPath, []byte(cronLine), 0o644); err != nil {
+			return err
+		}
+	} else {
+		_ = os.Remove(cronPath)
+	}
+	return nil
 }
 
 // LLMPoolEnabled reports whether LLM failover ("round-robin") is on (off by default;

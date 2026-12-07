@@ -3527,6 +3527,9 @@ func (s *Server) settingsPayload() map[string]any {
 		// Experimental: noa model-driven context compaction (default off). When on, noa takes over context
 		// compaction for the platform's four agent kinds, replacing built-in compaction; read once per run, applies to runs started afterwards.
 		"noa_compaction": s.m.NoaCompactionEnabled(),
+		// Keep-alive cron: when on, a cron job runs `hive keepalive` every 5 minutes
+		// to keep the HIVE instance awake and reachable.
+		"keep_alive": s.m.pg.GetBool(settingKeepAlive, false),
 		// Vulnerability IM push global settings. Channels are standalone resources managed via /api/notify/*;
 		// only the three items that "apply to all channels" live here.
 		"notify_enabled":             s.m.pg.GetBool(settingNotifyEnabled, true),
@@ -3602,6 +3605,9 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) {
 		ConstraintsInjectWorker  *bool `json:"constraints_inject_worker"`
 		// Experimental: noa context compaction switch (default off); read per run, applies to runs started afterwards, no agent rebuild needed.
 		NoaCompaction *bool `json:"noa_compaction"`
+		// Keep-alive cron switch: when on, installs a cron job that runs `hive keepalive`
+		// every 5 minutes to keep the HIVE instance awake and reachable.
+		KeepAlive *bool `json:"keep_alive"`
 		// Vulnerability IM push global settings. The delivery engine re-reads all three every round, so changes
 		// take effect immediately with no agent rebuild or restart.
 		NotifyEnabled    *bool   `json:"notify_enabled"`
@@ -3633,6 +3639,14 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) {
 	if req.NoaCompaction != nil {
 		// The resolver is read per run; toggling takes effect immediately for runs started afterwards, no applyLLM rebuild needed.
 		if err := s.m.SetNoaCompaction(*req.NoaCompaction); err != nil {
+			writeErr(w, 500, err.Error())
+			return
+		}
+	}
+	if req.KeepAlive != nil {
+		// When enabling keep-alive, install a cron job that runs `hive keepalive`
+		// every 5 minutes. When disabling, remove the cron job.
+		if err := s.m.SetKeepAlive(*req.KeepAlive); err != nil {
 			writeErr(w, 500, err.Error())
 			return
 		}

@@ -169,17 +169,28 @@ hive/
 
 ## Quick Start
 
+### Option A: Interactive setup (recommended)
+
 ```bash
-git clone https://github.com/ProjectZeroDays/EDG-Hive.git
+git clone https://github.com/ProjectZeroDays/HIVE.git
 cd HIVE
-cp .env.example .env            # set POSTGRES_PASSWORD (and optionally an LLM key)
-docker compose up -d --build    # builds from this checkout, starts PostgreSQL
+python3 setup.py
 ```
+
+The wizard asks whether to use **local PostgreSQL** or **Supabase**, collects any needed credentials, writes `.env`, and starts the HIVE server.
 
 Open **http://localhost:8787**. On first visit, `/setup` asks for the one-time setup token printed at startup:
 
 ```bash
-docker compose logs hive | grep "Setup token"
+grep "Setup token" /tmp/hive.log  # or wherever the server logs to
+```
+
+### Option B: Docker Compose
+
+```bash
+git clone https://github.com/ProjectZeroDays/EDG-Hive.git && cd HIVE
+cp .env.example .env            # set POSTGRES_PASSWORD (and optionally an LLM key)
+docker compose up -d --build    # builds from this checkout, starts PostgreSQL
 ```
 
 > There is no prebuilt image to pull; the image is always built from your checkout.
@@ -189,6 +200,22 @@ docker compose logs hive | grep "Setup token"
 ## Installation
 
 <details open>
+<summary><strong>Interactive setup wizard (setup.py)</strong></summary>
+
+```bash
+cd HIVE
+python3 setup.py
+```
+
+Prompts you to choose:
+- **Local PostgreSQL** — host, port, user, password, database name (auto-creates the database on first start).
+- **Supabase** — project URL, database password, optional anon/service-role keys, and optional Supabase Auth (GoTrue) web login so users authenticate via Supabase and HIVE data is retained in Supabase.
+
+Writes `.env` and launches `dist/hive-linux-amd64/hive` against the chosen database.
+
+</details>
+
+<details>
 <summary><strong>Docker Compose (recommended)</strong></summary>
 
 ```bash
@@ -206,7 +233,7 @@ docker compose up -d --build
 ./install.sh
 ```
 
-The script detects Docker, offers an all-Docker deployment or a local build-and-run path, and installs a systemd unit on Linux.
+Detects Docker, offers an all-Docker deployment or a local build-and-run path, and installs a systemd unit on Linux.
 
 </details>
 
@@ -217,9 +244,7 @@ The script detects Docker, offers an all-Docker deployment or a local build-and-
 curl -fsSL https://raw.githubusercontent.com/ProjectZeroDays/EDG-Hive/main/init_install.sh | bash
 ```
 
-Performs, in order: dependency install → clone/build + systemd unit → PostgreSQL container → optional Cloudflare quick tunnel → admin setup → optional local Ollama with a default model → engagement target creation.
-
-A PowerShell equivalent is provided as `init_install.ps1`.
+Performs: dependency install → clone/build + systemd unit → PostgreSQL container → optional Cloudflare quick tunnel → admin setup → optional local Ollama → engagement target creation. PowerShell equivalent: `init_install.ps1`.
 
 </details>
 
@@ -229,10 +254,12 @@ A PowerShell equivalent is provided as `init_install.ps1`.
 ```bash
 cd web && npm ci && npm run build:static
 rsync -a --delete web/out/ server/webui/dist/
-GOTOOLCHAIN=auto ./build.sh     # produces dist/hive-<os>-<arch>/hive
+GOTOOLCHAIN=auto ./build.sh --target linux/amd64   # produces dist/hive-linux-amd64/hive
 ```
 
 The release binary embeds the exported frontend (`-tags embedui`); the result is a single self-contained executable.
+
+> **Note:** `npm run build:static` requires a working Turbopack/Next.js build. In environments where the frontend cannot be compiled, provide a minimal `server/webui/dist/index.html` so the `-tags embedui` build still compiles (the API remains fully functional; a placeholder UI is served).
 
 </details>
 
@@ -256,11 +283,7 @@ hive setup
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ProjectZeroDays/HIVE/main/install.sh | sudo bash
-</details>
-
----
-
-## Dependencies
+```
 </details>
 
 ---
@@ -269,44 +292,48 @@ curl -fsSL https://raw.githubusercontent.com/ProjectZeroDays/HIVE/main/install.s
 
 | Component | Requirement | Notes |
 |---|---|---|
-| Go | 1.26+ (toolchain auto-downloads) | backend build |
-| Node.js + npm | 24 LTS recommended | frontend build |
-| PostgreSQL | 16+ | required at runtime |
-| Docker / Compose | any recent release | optional but recommended |
-| LLM provider | Anthropic, OpenAI-compatible, or Ollama | user-supplied |
+| Go | 1.26+ | backend build (install from go.dev if your distro's Go is older) |
+| Node.js + npm | 24 LTS recommended | frontend build (`npm run build:static`) |
+| PostgreSQL | 16+ (15 works locally) | required at runtime; auto-creates the `hive` database |
+| Docker / Compose | any recent release | optional, only for the compose deployment |
+| LLM provider | Anthropic, OpenAI-compatible, or Ollama | user-supplied; set in `.env` or via System → LLM in the UI |
 | OS | Linux, Windows, macOS | amd64/arm64 |
-
----
 
 ## Configuration
 
-Hive reads `config.json` (override with `HIVE_CONFIG`). Only database and skill root live here; LLM profiles and operational settings are managed in the UI.
-
-```json
-{
-  "database": {
-    "host": "127.0.0.1",
-    "port": 5432,
-    "user": "hive",
-    "password": "change-me",
-    "dbname": "hive",
-    "sslmode": "disable"
-  },
-  "skill_dir": "/opt/hive/skills"
-}
-```
-
-**Environment overrides** (take precedence over the file):
+HIVE reads `.env` (created by `setup.py` or copied from `.env.example`) and `config.json` (override with `HIVE_CONFIG`). Environment variables take precedence.
 
 | Variable | Purpose |
 |---|---|
-| `HIVE_CONFIG` | path to config file |
-| `HIVE_PG_DSN` | full PostgreSQL DSN |
-| `HIVE_SKILL_DIR` | skill root directory |
+| `HIVE_PG_DSN` | Full PostgreSQL connection string (required). Example: `postgresql://hive:hive@127.0.0.1:5432/hive?sslmode=disable` |
+| `HIVE_BIND_ADDR` | Address the UI binds on (`127.0.0.1` keeps it host-local; `0.0.0.0` exposes on LAN) |
+| `HIVE_SECRET_KEY` | 32-byte base64/hex key for at-rest secret encryption (auto-generated if unset) |
+| `SUPABASE_URL` / `SUPABASE_ANON_KEY` / `SUPABASE_SERVICE_ROLE_KEY` | Supabase project credentials (used only when targeting Supabase) |
+| `HIVE_AUTH_PROVIDER` | `supabase` enables Supabase Auth web login + data retention in Supabase; `local` uses HIVE accounts |
+| `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | LLM provider keys (engine is idle until one is configured) |
+| `HIVE_LLM_PROVIDER` / `HIVE_LLM_MODEL` / `HIVE_LLM_BASE_URL` | LLM profile defaults |
+| `HIVE_KEEP_ALIVE` | `1` to install a cron job that runs `hive keepalive` every 5 minutes (keeps instance awake). Also togglable in System → Settings. |
+| `HIVE_CLOUDFLARE_TUNNEL` | `1` to start `cloudflared tunnel --url http://127.0.0.1:8787` alongside HIVE and print a trycloudflare.com URL for browser access. |
 
-LLM profiles (provider, model, base URL, keys, rate limits, failover priority) are created under **System → LLM** in the UI and stored in PostgreSQL. A one-time setup token gates the first-run admin account; it is printed once at startup.
+LLM profiles (provider, model, base URL, keys, rate limits, failover priority) can also be created under **System → LLM** in the UI and are stored in PostgreSQL. A one-time setup token gates the first-run admin account; it is printed once at startup.
 
-**Database defaults.** With no `HIVE_PG_DSN` and no `database` section in the config file, the app connects to the built-in default `postgres://hive:hive@127.0.0.1:5432/hive?sslmode=disable` (the user/password/database the quick-start `init_install.sh` creates). While those default credentials are in effect, every login shows a prompt to rotate the database password; the new password is written into `config.json` (`0600`). Set `HIVE_PG_DSN` or a `database` section to opt out of the defaults.
+## Keep-alive cron
+
+HIVE includes a **keep-alive toggle** under **System → Settings**. When enabled:
+- A cron job is installed at `/etc/cron.d/hive-keepalive` running `hive keepalive` every 5 minutes.
+- The keepalive check verifies the HIVE server process is running and restarts it if needed.
+- Can also be enabled via `HIVE_KEEP_ALIVE=1` in `.env`.
+
+## Cloudflare Tunnel
+
+HIVE can be exposed to the public internet via Cloudflare Tunnel:
+- Enable `HIVE_CLOUDFLARE_TUNNEL=1` in `.env`, or answer "yes" during `python3 setup.py`.
+- The tunnel runs `cloudflared tunnel --url http://127.0.0.1:8787` and prints a `trycloudflare.com` URL.
+- Open that URL in your browser to access HIVE remotely.
+
+> Account-less trycloudflare tunnels have no uptime guarantee. For production, create a named tunnel with a Cloudflare account and a stable DNS record.
+
+**Database defaults.** With no `HIVE_PG_DSN` and no `database` section in the config file, the app connects to the built-in default `postgres://hive:hive@127.0.0.1:5432/hive?sslmode=disable`. Set `HIVE_PG_DSN` or a `database` section to opt out of the defaults.
 
 ---
 
