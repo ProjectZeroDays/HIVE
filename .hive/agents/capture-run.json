@@ -1,0 +1,20 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "capture-run",
+    "name": "Capture Run",
+    "version": "1.0.0",
+    "description": "Drives one agent turn-to-completion over Session.Prompt and emits a coalesced ActivityRecord per execution step (tool_use / tool_result / text / thinking / result). Shared by every LLM agent in the system.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["capture", "activity-record", "turn"],
+    "compatibility": {
+        "hive": ">=1.0.0"
+    },
+    "entry": "agent/capture.go",
+    "model": "claude-opus-4-8",
+    "tools": [],
+    "hiveRole": "infrastructure",
+    "hiveType": "capture",
+    "autoShip": true
+}

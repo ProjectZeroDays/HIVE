@@ -1,0 +1,20 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "planner",
+    "name": "Planner",
+    "version": "1.0.0",
+    "description": "Event-driven LLM planner. Each time the asset or exploration graph changes (debounced), it reads the exploration route, queries assets, judges whether the task goal is met, and emits 0..N exploration intents into the frontier. Sole intent generator.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["planner", "intent-generator", "exploration", "strategy"],
+    "compatibility": {
+        "hive": ">=1.0.0"
+    },
+    "entry": "agent/planner.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "Grep", "Bash", "WebFetch", "insert_assets"],
+    "hiveRole": "planner",
+    "hiveType": "planner",
+    "autoShip": true
+}

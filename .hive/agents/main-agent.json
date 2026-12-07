@@ -1,0 +1,20 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "main-agent",
+    "name": "Main Agent",
+    "version": "1.0.0",
+    "description": "Thin human-interface orchestrator. The human chats with it; it observes (read tools) and steers by injecting hints (→planner) or direct high-priority intents (→frontier). Does NOT run the autonomous intent-generation loop.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["orchestrator", "human-interface", "orchestration"],
+    "compatibility": {
+        "hive": ">=1.0.0"
+    },
+    "entry": "agent/mainagent.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "Grep", "Bash", "WebFetch"],
+    "hiveRole": "queen-interface",
+    "hiveType": "main-agent",
+    "autoShip": true
+}

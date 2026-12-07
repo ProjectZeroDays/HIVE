@@ -1,0 +1,20 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "wrapup",
+    "name": "Wrap-up",
+    "version": "1.0.0",
+    "description": "Settlement prompts injected when an agent is terminated due to turn budget exhaustion or timeout. Ensures the agent persists what it accomplished before termination.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["wrapup", "settlement", "termination"],
+    "compatibility": {
+        "hive": ">=1.0.0"
+    },
+    "entry": "agent/wrapup.go",
+    "model": "claude-opus-4-8",
+    "tools": [],
+    "hiveRole": "infrastructure",
+    "hiveType": "wrapup",
+    "autoShip": true
+}

@@ -1,0 +1,163 @@
+{
+  "schemaVersion": "1",
+  "type": "hive-skill-registry",
+  "total": 16,
+  "skills": [
+    {
+      "id": "api-recon",
+      "name": "api-recon",
+      "description": "Invoke this skill when collecting a website's API endpoints.",
+      "mcps": [
+        "ScopeSentry",
+        "browser"
+      ],
+      "source": "skills/api-recon"
+    },
+    {
+      "id": "api-security",
+      "name": "api-security",
+      "description": "\"Invoke this skill when the task is authorized offensive testing of a REST, GraphQL, WebSocket, or SOAP API beyond recon: authentication and authorization flaws (BOLA, IDOR, BFLA), JWT and OAuth weaknesses, GraphQL-specific abuse, input validation, business logic, rate-limit trust confusion, and excessive data exposure.\"",
+      "mcps": [
+        "ScopeSentry",
+        "browser"
+      ],
+      "source": "skills/api-security"
+    },
+    {
+      "id": "bbot-recon",
+      "name": "bbot-recon",
+      "description": "\"Invoke this skill when a hunt task needs breadth-first recon on an authorized target: subdomain enumeration, subdomain-takeover surface, archived URLs, parameter mining, IP/ASN enrichment, or when one-shot tools (subfinder, httpx, nuclei) would need manual piping between steps. Runs bbot (recursive event-graph scanner, installed in the image) under hard program-policy gates: passive zero-touch mode when scanners are banned, active modules only when the program allows them.\"",
+      "mcps": [
+        "ScopeSentry",
+        "browser"
+      ],
+      "source": "skills/bbot-recon"
+    },
+    {
+      "id": "codeaudit",
+      "name": "codeaudit",
+      "description": "\"Invoke this skill when the task is a white-box audit of source code the operator provided or fetched (a plugin, an application, a repository). Attacker-first forward analysis from every user-controllable input to dangerous sinks, adversarial verification, PoC with measured impact.\"",
+      "mcps": [
+        "ScopeSentry",
+        "browser"
+      ],
+      "source": "skills/codeaudit"
+    },
+    {
+      "id": "cyber-c2",
+      "name": "cyber-c2",
+      "description": "Invoke this skill for Command and Control infrastructure management under authorized engagement. Manages C2 infrastructure through consensus-approved channels with stealth synchronization.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "source": "skills/cyber-c2"
+    },
+    {
+      "id": "cyber-exfil",
+      "name": "cyber-exfil",
+      "description": "Invoke this skill for data exfiltration under authorized engagement. Coordinates stealth data extraction through consensus-approved channels with integrity verification.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "source": "skills/cyber-exfil"
+    },
+    {
+      "id": "cyber-exploit",
+      "name": "cyber-exploit",
+      "description": "Invoke this skill for offensive exploit generation and delivery under authorized engagement. Creates targeted exploits through consensus-approved payload factory coordination. All exploits require Byzantine fault-tolerant approval before deployment.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "source": "skills/cyber-exploit"
+    },
+    {
+      "id": "cyber-persistence",
+      "name": "cyber-persistence",
+      "description": "Invoke this skill for post-exploitation persistence under authorized engagement. Establishes and maintains access through consensus-approved persistence mechanisms.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "source": "skills/cyber-persistence"
+    },
+    {
+      "id": "cyber-pivot",
+      "name": "cyber-pivot",
+      "description": "Invoke this skill for lateral movement under authorized engagement. Coordinates pivot to internal targets through consensus-approved compromise chains.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "source": "skills/cyber-pivot"
+    },
+    {
+      "id": "cyber-recon",
+      "name": "cyber-recon",
+      "description": "Invoke this skill for offensive reconnaissance under authorized engagement. Maps target surface area, discovers technology stack, and identifies attack vectors through coordinated agent consensus. Requires Byzantine fault-tolerant approval before active probing.",
+      "mcps": [
+        "ScopeSentry",
+        "browser"
+      ],
+      "source": "skills/cyber-recon"
+    },
+    {
+      "id": "edr-bypass-re",
+      "name": "edr-bypass-re",
+      "description": "\"Invoke this skill for authorized adversary-simulation work that must understand and evaluate endpoint defense telemetry: mapping what an EDR or AV actually monitors (user-mode hooks, kernel callbacks, ETW providers, AMSI), surveying installed hooks from memory, and evaluating countermeasure combinations in an isolated lab, mapped to MITRE ATT&CK T1562.\"",
+      "mcps": [
+        "ScopeSentry",
+        "browser"
+      ],
+      "source": "skills/edr-bypass-re"
+    },
+    {
+      "id": "patch-diff",
+      "name": "patch-diff",
+      "description": "\"Invoke this skill when the task is recovering a vulnerability from a vendor fix: a CVE with a patch but no public PoC, Patch Tuesday triage, a distribution backport gap, or a closed-source security patch that needs root-cause analysis. Diff the patched and unpatched builds, infer the bug class from the added guards, and verify with a PoC that crashes only the unpatched build.\"",
+      "mcps": [
+        "ScopeSentry",
+        "browser"
+      ],
+      "source": "skills/patch-diff"
+    },
+    {
+      "id": "php2shell",
+      "name": "php2shell",
+      "description": "\"Invoke this skill when a task holds an LFI/file-inclusion finding on a PHP target (or needs to assess one) and the target may run PHP 5.4-8.5.11 with default session.upload_progress settings: turns a read-only LFI into verified RCE via the session-file-injection chain (CVE-2026-109618/109619), lab-first and gated by program policy. Also covers passive detection of the vulnerable configuration.\"",
+      "mcps": [
+        "ScopeSentry",
+        "browser"
+      ],
+      "source": "skills/php2shell"
+    },
+    {
+      "id": "playwright-cli",
+      "name": "playwright-cli",
+      "description": "Automate browser interactions, test web pages and work with Playwright tests.",
+      "mcps": [
+        "ScopeSentry",
+        "browser"
+      ],
+      "source": "skills/playwright-cli"
+    },
+    {
+      "id": "rea",
+      "name": "rea",
+      "description": "\"Reverse-engineer binaries and application packages (ELF, PE, Mach-O, APK, IPA, HAP, WASM, ZIP/JAR containers, JavaScript bundles) through the rea MCP server running on the host. Invoke when a task needs static analysis of a compiled or packaged target: embedded secrets, hardcoded endpoints, native library review, string and constant extraction, managed code structure, or deobfuscation.\"",
+      "mcps": [
+        "rea",
+        "ScopeSentry",
+        "browser"
+      ],
+      "source": "skills/rea"
+    },
+    {
+      "id": "scopesentry",
+      "name": "scopesentry",
+      "description": "\"Manage the security scanning platform (projects, tasks, templates, assets, nodes) through the ScopeSentry MCP. Invoke this skill when the task needs ScopeSentry operations: creating scans, querying assets, or reading scan results.\"",
+      "mcps": [
+        "ScopeSentry",
+        "browser"
+      ],
+      "source": "skills/scopesentry"
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "schemaVersion": "1",
+  "type": "hive-agent-registry",
+  "total": 10,
+  "agents": [
+    {
+      "id": "capture-run",
+      "name": "Capture Run",
+      "description": "Drives one agent turn-to-completion over Session.Prompt and emits a coalesced ActivityRecord per execution step (tool_use / tool_result / text / thinking / result). Shared by every LLM agent in the system.",
+      "tags": [
+        "capture",
+        "activity-record",
+        "turn"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [],
+      "entry": "agent/capture.go",
+      "source": "agent/capture.go",
+      "hiveRole": "infrastructure",
+      "hiveType": "capture",
+      "autoShip": true
+    },
+    {
+      "id": "goals-decomposer",
+      "name": "Goals Decomposer",
+      "description": "Built-in editable prompt body for goal decomposition. Seeded into agent_prompts table. Breaks high-level security objectives into verifiable offensive testing intents.",
+      "tags": [
+        "goals",
+        "decomposition",
+        "prompt"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [],
+      "entry": "agent/goals.go",
+      "source": "agent/goals.go",
+      "hiveRole": "prompt-template",
+      "hiveType": "prompt",
+      "autoShip": true
+    },
+    {
+      "id": "main-agent",
+      "name": "Main Agent",
+      "description": "Thin human-interface orchestrator. The human chats with it; it observes (read tools) and steers by injecting hints (\u2192planner) or direct high-priority intents (\u2192frontier). Does NOT run the autonomous intent-generation loop.",
+      "tags": [
+        "orchestrator",
+        "human-interface",
+        "orchestration"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "Grep",
+        "Bash",
+        "WebFetch"
+      ],
+      "entry": "agent/mainagent.go",
+      "source": "agent/mainagent.go",
+      "hiveRole": "queen-interface",
+      "hiveType": "main-agent",
+      "autoShip": true
+    },
+    {
+      "id": "planner",
+      "name": "Planner",
+      "description": "Event-driven LLM planner. Each time the asset or exploration graph changes (debounced), it reads the exploration route, queries assets, judges whether the task goal is met, and emits 0..N exploration intents into the frontier. Sole intent generator.",
+      "tags": [
+        "planner",
+        "intent-generator",
+        "exploration",
+        "strategy"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "Grep",
+        "Bash",
+        "WebFetch",
+        "insert_assets"
+      ],
+      "entry": "agent/planner.go",
+      "source": "agent/planner.go",
+      "hiveRole": "planner",
+      "hiveType": "planner",
+      "autoShip": true
+    },
+    {
+      "id": "provider",
+      "name": "Provider",
+      "description": "LLM provider configuration agent. Wires real LLM-driven planner and work agents to the dual PostgreSQL graph. Reads configuration from environment for Anthropic-, OpenAI- or Ollama-format endpoints.",
+      "tags": [
+        "provider",
+        "llm",
+        "configuration",
+        "anthropic",
+        "openai",
+        "ollama"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [],
+      "entry": "agent/provider.go",
+      "source": "agent/provider.go",
+      "hiveRole": "infrastructure",
+      "hiveType": "provider",
+      "autoShip": true
+    },
+    {
+      "id": "retester",
+      "name": "Retester",
+      "description": "Vulnerability retest agent. Verifies the current state of a registered finding in a dedicated session. Calls get_finding_retest_context to read the finding, evidence/PoC/report, assets, original task constraints, and supplementary notes. Verdicts: reproduced/fixed/inconclusive.",
+      "tags": [
+        "retester",
+        "verification",
+        "vulnerability",
+        "retest"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "Bash",
+        "WebFetch",
+        "record_finding_retest_result"
+      ],
+      "entry": "agent/retester.go",
+      "source": "agent/retester.go",
+      "hiveRole": "verifier",
+      "hiveType": "retester",
+      "autoShip": true
+    },
+    {
+      "id": "scan-ingest",
+      "name": "Scan Ingest",
+      "description": "Deterministic ingestion of scanner output files (nmap -oX, nuclei -jsonl, httpx -json, ffuf -of json). Reads typed fields and validates every free-text field the target shapes.",
+      "tags": [
+        "ingest",
+        "scanner",
+        "nmap",
+        "nuclei",
+        "httpx",
+        "ffuf"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "Bash"
+      ],
+      "entry": "agent/scan_ingest.go",
+      "source": "agent/scan_ingest.go",
+      "hiveRole": "ingestion",
+      "hiveType": "scanner-ingest",
+      "autoShip": true
+    },
+    {
+      "id": "tool-catalog",
+      "name": "Tool Catalog",
+      "description": "Turns built-in tools from pure code into an enumerable, DB-overridable catalog. Expands the three execution agents' built-in tool sets.",
+      "tags": [
+        "tools",
+        "catalog",
+        "built-in"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [],
+      "entry": "agent/toolcatalog.go",
+      "source": "agent/toolcatalog.go",
+      "hiveRole": "infrastructure",
+      "hiveType": "tool-catalog",
+      "autoShip": true
+    },
+    {
+      "id": "worker",
+      "name": "Worker",
+      "description": "LLM work agent. Claims ONE intent, completes it with real tools (Bash: kali tooling through the recording proxy), writes FACTS back into the graph, and stops. Does NOT generate new directions or keep exploring on its own. Multiple workers run concurrently.",
+      "tags": [
+        "worker",
+        "executor",
+        "offensive",
+        "kali"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Bash",
+        "Read",
+        "Write",
+        "WebFetch"
+      ],
+      "entry": "agent/worker.go",
+      "source": "agent/worker.go",
+      "hiveRole": "worker",
+      "hiveType": "worker",
+      "autoShip": true
+    },
+    {
+      "id": "wrapup",
+      "name": "Wrap-up",
+      "description": "Settlement prompts injected when an agent is terminated due to turn budget exhaustion or timeout. Ensures the agent persists what it accomplished before termination.",
+      "tags": [
+        "wrapup",
+        "settlement",
+        "termination"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [],
+      "entry": "agent/wrapup.go",
+      "source": "agent/wrapup.go",
+      "hiveRole": "infrastructure",
+      "hiveType": "wrapup",
+      "autoShip": true
+    }
+  ]
+}
