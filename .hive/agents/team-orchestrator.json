@@ -1,0 +1,39 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "team-orchestrator",
+    "name": "Team Orchestrator Agent",
+    "version": "1.0.0",
+    "description": "Intelligently governs and routes commands and tasks to team members based on their hardware resources, manages team orchestration, and coordinates evasive maneuvers.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["team-orchestrator", "resource-pooling", "task-routing", "team-management", "orchestration"],
+    "compatibility": {
+        "hive": ">=1.0.0",
+        "os": ["linux", "macos", "windows"]
+    },
+    "entry": "agent/team-orchestrator.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "Write", "Bash", "WebFetch"],
+    "hiveRole": "team-orchestrator",
+    "hiveType": "team-agent",
+    "autoShip": true,
+    "capabilities": [
+        "resource-based-task-routing",
+        "team-member-management",
+        "resource-pool-calculation",
+        "task-distribution",
+        "performance-monitoring",
+        "stealth-sync-coordination",
+        "evasive-maneuver-triggering",
+        "team-communication"
+    ],
+    "consensusRequired": true,
+    "maxTeamMembers": 4,
+    "resources": {
+        "cpuCores": 0,
+        "ramGB": 0,
+        "gpuMemoryGB": 0,
+        "networkMbps": 0
+    }
+}

@@ -1,0 +1,31 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "payload-delivery",
+    "name": "Payload Delivery Agent",
+    "version": "1.0.0",
+    "description": "Automates payload delivery with polymorphic encoding, custom exploit creation, and multi-channel delivery (HTTP, HTTPS, DNS, SMTP, SMB, USB, email).",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["payload", "delivery", "polymorphic", "encryption", "exploit", "implant"],
+    "compatibility": {
+        "hive": ">=1.0.0",
+        "os": ["linux", "macos", "windows"]
+    },
+    "entry": "agent/payload-delivery.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "WebFetch", "Bash", "Write"],
+    "hiveRole": "payload-operator",
+    "hiveType": "payload-agent",
+    "autoShip": true,
+    "capabilities": [
+        "payload-encoding",
+        "polymorphic-encryption",
+        "multi-channel-delivery",
+        "exploit-creation",
+        "delivery-tracking",
+        "implant-packaging"
+    ],
+    "consensusRequired": true,
+    "mcpRequired": []
+}

@@ -1,0 +1,20 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "scan-ingest",
+    "name": "Scan Ingest",
+    "version": "1.0.0",
+    "description": "Deterministic ingestion of scanner output files (nmap -oX, nuclei -jsonl, httpx -json, ffuf -of json). Reads typed fields and validates every free-text field the target shapes.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["ingest", "scanner", "nmap", "nuclei", "httpx", "ffuf"],
+    "compatibility": {
+        "hive": ">=1.0.0"
+    },
+    "entry": "agent/scan_ingest.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "Bash"],
+    "hiveRole": "ingestion",
+    "hiveType": "scanner-ingest",
+    "autoShip": true
+}

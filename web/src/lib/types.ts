@@ -955,6 +955,9 @@ export interface Settings {
   // platform's four agent kinds (planner/worker/main agent/chat) have context compression
   // taken over by noa, replacing built-in compaction; read once per run, applying to runs started afterwards.
   noa_compaction?: boolean;
+  // Keep-alive cron: when on, a cron job runs `hive keepalive` every 5 minutes
+  // to keep the HIVE instance awake and reachable.
+  keep_alive?: boolean;
   // ---- Vulnerability IM push (channels are a standalone resource, see /api/notify/*; only three global settings live here) ----
   notify_enabled?: boolean; // master push switch, on by default; one-click kill switch for maintenance windows
   notify_public_base_url?: string; // external base URL for vulnerability detail links; empty = messages carry no link

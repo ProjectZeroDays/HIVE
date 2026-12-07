@@ -1,0 +1,29 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "hf-model-search",
+    "name": "HF Model Search Agent",
+    "version": "1.0.0",
+    "description": "Searches HuggingFace for abliterated LLMs (GGUF/MLX formats) compatible with host hardware and target OS. Downloads and configures models for execution via built-in Ollama or llama.cpp clients.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["huggingface", "ml", "model-search", "abliterated", "gguf", "mlx", "ollama", "llamacpp"],
+    "compatibility": {
+        "hive": ">=1.0.0",
+        "os": ["linux", "macos", "windows"]
+    },
+    "entry": "agent/hf-model-search.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "WebFetch", "Bash", "Write"],
+    "hiveRole": "ml-engineer",
+    "hiveType": "ml-agent",
+    "autoShip": true,
+    "capabilities": [
+        "hf-model-search",
+        "hardware-compatibility-analysis",
+        "model-download",
+        "ollama-configuration",
+        "llamacpp-configuration",
+        "quantization-selection"
+    ]
+}

@@ -1,0 +1,31 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "c2-implant",
+    "name": "C2 Implant Agent",
+    "version": "1.0.0",
+    "description": "Manages covert C2 communications with field implants through polymorphic encrypted channels, beacon management, and task distribution.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["c2", "implant", "beacon", "covert", "polymorphic", "command-control"],
+    "compatibility": {
+        "hive": ">=1.0.0",
+        "os": ["linux", "macos", "windows"]
+    },
+    "entry": "agent/c2-implant.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "WebFetch", "Bash", "Write"],
+    "hiveRole": "c2-operator",
+    "hiveType": "c2-agent",
+    "autoShip": true,
+    "capabilities": [
+        "implant-management",
+        "beacon-coordination",
+        "task-distribution",
+        "result-collection",
+        "stealth-communication",
+        "polymorphic-encryption"
+    ],
+    "consensusRequired": true,
+    "mcpRequired": []
+}

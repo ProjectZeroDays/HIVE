@@ -1,0 +1,459 @@
+{
+  "schemaVersion": "1",
+  "type": "hive-skill-registry",
+  "total": 40,
+  "skills": [
+    {
+      "id": "api-recon",
+      "name": "api-recon",
+      "description": "Invoke this skill when collecting a website's API endpoints.",
+      "mcps": [
+        "ScopeSentry",
+        "browser"
+      ],
+      "hiveIntegration": false,
+      "consensusRequired": false,
+      "source": "skills/api-recon"
+    },
+    {
+      "id": "api-security",
+      "name": "api-security",
+      "description": "\"Invoke this skill when the task is authorized offensive testing of a REST, GraphQL, WebSocket, or SOAP API beyond recon: authentication and authorization flaws (BOLA, IDOR, BFLA), JWT and OAuth weaknesses, GraphQL-specific abuse, input validation, business logic, rate-limit trust confusion, and excessive data exposure.\"",
+      "mcps": [
+        "ScopeSentry",
+        "browser"
+      ],
+      "hiveIntegration": false,
+      "consensusRequired": false,
+      "source": "skills/api-security"
+    },
+    {
+      "id": "bbot-recon",
+      "name": "bbot-recon",
+      "description": "\"Invoke this skill when a hunt task needs breadth-first recon on an authorized target: subdomain enumeration, subdomain-takeover surface, archived URLs, parameter mining, IP/ASN enrichment, or when one-shot tools (subfinder, httpx, nuclei) would need manual piping between steps. Runs bbot (recursive event-graph scanner, installed in the image) under hard program-policy gates: passive zero-touch mode when scanners are banned, active modules only when the program allows them.\"",
+      "mcps": [
+        "ScopeSentry",
+        "browser"
+      ],
+      "hiveIntegration": false,
+      "consensusRequired": false,
+      "source": "skills/bbot-recon"
+    },
+    {
+      "id": "codeaudit",
+      "name": "codeaudit",
+      "description": "\"Invoke this skill when the task is a white-box audit of source code the operator provided or fetched (a plugin, an application, a repository). Attacker-first forward analysis from every user-controllable input to dangerous sinks, adversarial verification, PoC with measured impact.\"",
+      "mcps": [
+        "ScopeSentry",
+        "browser"
+      ],
+      "hiveIntegration": false,
+      "consensusRequired": false,
+      "source": "skills/codeaudit"
+    },
+    {
+      "id": "cyber-c2",
+      "name": "cyber-c2",
+      "description": "Invoke this skill for Command and Control infrastructure management under authorized engagement. Manages C2 infrastructure through consensus-approved channels with stealth synchronization.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "hiveIntegration": false,
+      "consensusRequired": false,
+      "source": "skills/cyber-c2"
+    },
+    {
+      "id": "cyber-exfil",
+      "name": "cyber-exfil",
+      "description": "Invoke this skill for data exfiltration under authorized engagement. Coordinates stealth data extraction through consensus-approved channels with integrity verification.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "hiveIntegration": false,
+      "consensusRequired": false,
+      "source": "skills/cyber-exfil"
+    },
+    {
+      "id": "cyber-exploit",
+      "name": "cyber-exploit",
+      "description": "Invoke this skill for offensive exploit generation and delivery under authorized engagement. Creates targeted exploits through consensus-approved payload factory coordination. All exploits require Byzantine fault-tolerant approval before deployment.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "hiveIntegration": false,
+      "consensusRequired": false,
+      "source": "skills/cyber-exploit"
+    },
+    {
+      "id": "cyber-persistence",
+      "name": "cyber-persistence",
+      "description": "Invoke this skill for post-exploitation persistence under authorized engagement. Establishes and maintains access through consensus-approved persistence mechanisms.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "hiveIntegration": false,
+      "consensusRequired": false,
+      "source": "skills/cyber-persistence"
+    },
+    {
+      "id": "cyber-pivot",
+      "name": "cyber-pivot",
+      "description": "Invoke this skill for lateral movement under authorized engagement. Coordinates pivot to internal targets through consensus-approved compromise chains.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "hiveIntegration": false,
+      "consensusRequired": false,
+      "source": "skills/cyber-pivot"
+    },
+    {
+      "id": "cyber-recon",
+      "name": "cyber-recon",
+      "description": "Invoke this skill for offensive reconnaissance under authorized engagement. Maps target surface area, discovers technology stack, and identifies attack vectors through coordinated agent consensus. Requires Byzantine fault-tolerant approval before active probing.",
+      "mcps": [
+        "ScopeSentry",
+        "browser"
+      ],
+      "hiveIntegration": false,
+      "consensusRequired": false,
+      "source": "skills/cyber-recon"
+    },
+    {
+      "id": "dnsrecon",
+      "name": "dnsrecon",
+      "description": "Invoke this skill for DNS reconnaissance under authorized engagement. DNSrecon performs DNS enumeration including zone transfer, SRV records, TXT records, and subdomain brute-forcing. Requires consensus approval before active DNS probing.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "hiveIntegration": false,
+      "consensusRequired": false,
+      "source": "skills/dnsrecon"
+    },
+    {
+      "id": "edr-bypass-re",
+      "name": "edr-bypass-re",
+      "description": "\"Invoke this skill for authorized adversary-simulation work that must understand and evaluate endpoint defense telemetry: mapping what an EDR or AV actually monitors (user-mode hooks, kernel callbacks, ETW providers, AMSI), surveying installed hooks from memory, and evaluating countermeasure combinations in an isolated lab, mapped to MITRE ATT&CK T1562.\"",
+      "mcps": [
+        "ScopeSentry",
+        "browser"
+      ],
+      "hiveIntegration": false,
+      "consensusRequired": false,
+      "source": "skills/edr-bypass-re"
+    },
+    {
+      "id": "emailosint",
+      "name": "emailosint",
+      "description": "Invoke this skill for email-based OSINT under authorized engagement. Queries emailosint.org to discover email addresses associated with domains, breaches, and public records. Requires consensus approval before querying external OSINT services.",
+      "mcps": [
+        "[]"
+      ],
+      "hiveIntegration": true,
+      "consensusRequired": true,
+      "source": "skills/emailosint"
+    },
+    {
+      "id": "hf-model-search",
+      "name": "hf-model-search",
+      "description": "Invoke this skill for searching HuggingFace for abliterated LLMs (GGUF/MLX formats) compatible with host hardware and target OS. Downloads and configures models for execution via built-in Ollama or llama.cpp clients.",
+      "mcps": [
+        "[]"
+      ],
+      "hiveIntegration": true,
+      "consensusRequired": true,
+      "source": "skills/hf-model-search"
+    },
+    {
+      "id": "maltego",
+      "name": "maltego",
+      "description": "Invoke this skill for link analysis and entity relationship mapping under authorized engagement. Maltego performs visual link analysis across domains, IPs, people, organizations, and infrastructure. Requires consensus approval before active entity transformation.",
+      "mcps": [
+        "[]"
+      ],
+      "hiveIntegration": true,
+      "consensusRequired": true,
+      "source": "skills/maltego"
+    },
+    {
+      "id": "ml-engine",
+      "name": "ml-engine",
+      "description": "Invoke this skill for continual AI training and improvement under authorized engagement. The ML engine continuously learns from engagement results, retrains models on verified findings, and improves agent effectiveness over time. Requires consensus approval before model updates.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "hiveIntegration": false,
+      "consensusRequired": false,
+      "source": "skills/ml-engine"
+    },
+    {
+      "id": "network-evasion",
+      "name": "network-evasion",
+      "description": "Invoke this skill for network identity change, stealth operations, and anonymity management. Handles MAC spoofing, hostname rotation, user-agent rotation, proxy chaining, and traffic pattern obfuscation.",
+      "mcps": [
+        "[]"
+      ],
+      "hiveIntegration": true,
+      "consensusRequired": true,
+      "source": "skills/network-evasion"
+    },
+    {
+      "id": "network-manager",
+      "name": "network-manager",
+      "description": "Invoke this skill for unified network tunneling management across Tailscale, Opentunnel.xyz, Cloudflare Tunnel, and ngrok. Prevents incompatible option selection and applies recommended settings based on AI decision engine analysis.",
+      "mcps": [
+        "[]"
+      ],
+      "hiveIntegration": true,
+      "consensusRequired": true,
+      "source": "skills/network-manager"
+    },
+    {
+      "id": "nikto",
+      "name": "nikto",
+      "description": "Invoke this skill for web server vulnerability scanning under authorized engagement. Nikto scans web servers for dangerous files/CGIs, outdated server software, and other problems. Requires Byzantine consensus approval before active scanning.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "hiveIntegration": false,
+      "consensusRequired": false,
+      "source": "skills/nikto"
+    },
+    {
+      "id": "ollama-integration",
+      "name": "ollama-integration",
+      "description": "Invoke this skill for local LLM execution via built-in Ollama or llama.cpp clients. Manages model lifecycle, GPU acceleration, context window optimization, and inference routing.",
+      "mcps": [
+        "[]"
+      ],
+      "hiveIntegration": true,
+      "consensusRequired": false,
+      "source": "skills/ollama-integration"
+    },
+    {
+      "id": "onionshare",
+      "name": "onionshare",
+      "description": "Invoke this skill for anonymous file sharing through OnionShare using Tor onion services. Enables HIVE AI to send findings, loot, and reports anonymously without revealing the sender's identity or location.",
+      "mcps": [
+        "[]"
+      ],
+      "hiveIntegration": true,
+      "consensusRequired": true,
+      "source": "skills/onionshare"
+    },
+    {
+      "id": "patch-diff",
+      "name": "patch-diff",
+      "description": "\"Invoke this skill when the task is recovering a vulnerability from a vendor fix: a CVE with a patch but no public PoC, Patch Tuesday triage, a distribution backport gap, or a closed-source security patch that needs root-cause analysis. Diff the patched and unpatched builds, infer the bug class from the added guards, and verify with a PoC that crashes only the unpatched build.\"",
+      "mcps": [
+        "ScopeSentry",
+        "browser"
+      ],
+      "hiveIntegration": false,
+      "consensusRequired": false,
+      "source": "skills/patch-diff"
+    },
+    {
+      "id": "php2shell",
+      "name": "php2shell",
+      "description": "\"Invoke this skill when a task holds an LFI/file-inclusion finding on a PHP target (or needs to assess one) and the target may run PHP 5.4-8.5.11 with default session.upload_progress settings: turns a read-only LFI into verified RCE via the session-file-injection chain (CVE-2026-109618/109619), lab-first and gated by program policy. Also covers passive detection of the vulnerable configuration.\"",
+      "mcps": [
+        "ScopeSentry",
+        "browser"
+      ],
+      "hiveIntegration": false,
+      "consensusRequired": false,
+      "source": "skills/php2shell"
+    },
+    {
+      "id": "playwright-cli",
+      "name": "playwright-cli",
+      "description": "Automate browser interactions, test web pages and work with Playwright tests.",
+      "mcps": [
+        "ScopeSentry",
+        "browser"
+      ],
+      "hiveIntegration": false,
+      "consensusRequired": false,
+      "source": "skills/playwright-cli"
+    },
+    {
+      "id": "rea",
+      "name": "rea",
+      "description": "\"Reverse-engineer binaries and application packages (ELF, PE, Mach-O, APK, IPA, HAP, WASM, ZIP/JAR containers, JavaScript bundles) through the rea MCP server running on the host. Invoke when a task needs static analysis of a compiled or packaged target: embedded secrets, hardcoded endpoints, native library review, string and constant extraction, managed code structure, or deobfuscation.\"",
+      "mcps": [
+        "rea",
+        "ScopeSentry",
+        "browser"
+      ],
+      "hiveIntegration": false,
+      "consensusRequired": false,
+      "source": "skills/rea"
+    },
+    {
+      "id": "sandbox",
+      "name": "sandbox",
+      "description": "Invoke this skill for safe file testing and malicious file analysis under authorized engagement. Provides an isolated sandbox environment where AI can test files, study malicious payloads, and analyze behavior without risking production systems. Requires consensus approval before sandbox deployment.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "hiveIntegration": false,
+      "consensusRequired": false,
+      "source": "skills/sandbox"
+    },
+    {
+      "id": "scopesentry",
+      "name": "scopesentry",
+      "description": "\"Manage the security scanning platform (projects, tasks, templates, assets, nodes) through the ScopeSentry MCP. Invoke this skill when the task needs ScopeSentry operations: creating scans, querying assets, or reading scan results.\"",
+      "mcps": [
+        "ScopeSentry",
+        "browser"
+      ],
+      "hiveIntegration": false,
+      "consensusRequired": false,
+      "source": "skills/scopesentry"
+    },
+    {
+      "id": "sherlock",
+      "name": "sherlock",
+      "description": "Invoke this skill for username-based social media OSINT under authorized engagement. Sherlock searches across hundreds of social media platforms for username existence and profile discovery. Requires consensus approval before active platform queries.",
+      "mcps": [
+        "[]"
+      ],
+      "hiveIntegration": true,
+      "consensusRequired": true,
+      "source": "skills/sherlock"
+    },
+    {
+      "id": "shodan",
+      "name": "shodan",
+      "description": "Invoke this skill for internet-wide device discovery under authorized engagement. Shodan searches for internet-connected devices, services, and vulnerabilities using the Shodan API. Requires consensus approval and valid API key.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "hiveIntegration": false,
+      "consensusRequired": false,
+      "source": "skills/shodan"
+    },
+    {
+      "id": "shodan-io",
+      "name": "shodan-io",
+      "description": "Invoke this skill for internet-wide device discovery under authorized engagement. Shodan searches for internet-connected devices, services, and vulnerabilities using the Shodan API. Requires consensus approval and valid API key.",
+      "mcps": [
+        "[]"
+      ],
+      "hiveIntegration": true,
+      "consensusRequired": true,
+      "source": "skills/shodan-io"
+    },
+    {
+      "id": "stealth-scan",
+      "name": "stealth-scan",
+      "description": "Invoke this skill for stealth network scanning under authorized engagement. Uses timing evasion, packet fragmentation, and decoy scanning to avoid detection. Requires consensus approval before use.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "hiveIntegration": false,
+      "consensusRequired": false,
+      "source": "skills/stealth-scan"
+    },
+    {
+      "id": "theharvester",
+      "name": "theharvester",
+      "description": "Invoke this skill for OSINT and open-source intelligence gathering under authorized engagement. theHarvester gathers emails, subdomains, hosts, employee names, and public information from public sources. Requires consensus approval before use.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "hiveIntegration": false,
+      "consensusRequired": false,
+      "source": "skills/theharvester"
+    },
+    {
+      "id": "tor-dnsrypt",
+      "name": "tor-dnsrypt",
+      "description": "Invoke this skill for anonymous network routing through Tor with DNSrypt DNS encryption, DNS-over-HTTPS reverse proxy, DNSSEC validation, and zero-logging policy. Provides complete network anonymity for HIVE swarm operations.",
+      "mcps": [
+        "[]"
+      ],
+      "hiveIntegration": true,
+      "consensusRequired": true,
+      "source": "skills/tor-dnsrypt"
+    },
+    {
+      "id": "traffic-obfuscator",
+      "name": "traffic-obfuscator",
+      "description": "Invoke this skill for network traffic obfuscation under authorized engagement. Uses tunneling, protocol mimicry, and traffic padding to hide reconnaissance and exploitation traffic from network monitoring. Requires consensus approval before deployment.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "hiveIntegration": false,
+      "consensusRequired": false,
+      "source": "skills/traffic-obfuscator"
+    },
+    {
+      "id": "wapiti",
+      "name": "wapiti",
+      "description": "Invoke this skill for black-box web application vulnerability scanning under authorized engagement. Wapiti performs injection (SQLi, XSS, XXE, command injection), file inclusion, and weak authentication detection by crawling the target and injecting payloads. Requires Byzantine consensus approval before active scanning.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "hiveIntegration": false,
+      "consensusRequired": false,
+      "source": "skills/wapiti"
+    },
+    {
+      "id": "c2-implant",
+      "name": "c2-implant",
+      "description": "Invoke this skill for managing covert C2 communications with field implants through polymorphic encrypted channels, beacon management, and task distribution. Requires consensus approval for implant operations.",
+      "mcps": [
+        "[]"
+      ],
+      "hiveIntegration": true,
+      "consensusRequired": true,
+      "source": ".hive/skills/c2-implant"
+    },
+    {
+      "id": "ducky-script",
+      "name": "ducky-script",
+      "description": "Invoke this skill for encoding Ducky Script for Hak5 Rubber Ducky and O.MG cable implants. Converts human-readable keystroke scripts into binary inject.bin format for HID injection attacks.",
+      "mcps": [
+        "[]"
+      ],
+      "hiveIntegration": true,
+      "consensusRequired": true,
+      "source": ".hive/skills/ducky-script"
+    },
+    {
+      "id": "exploit-builder",
+      "name": "exploit-builder",
+      "description": "Invoke this skill for creating custom exploit modules for buffer overflow, command injection, SQL injection, XSS, RCE, privilege escalation, and client-side attacks with target-specific payload packaging.",
+      "mcps": [
+        "[]"
+      ],
+      "hiveIntegration": true,
+      "consensusRequired": true,
+      "source": ".hive/skills/exploit-builder"
+    },
+    {
+      "id": "exploit-db-sourcing",
+      "name": "exploit-db-sourcing",
+      "description": "Invoke this skill for searching exploit databases (CVE MITRE, NVD, Exploit-DB, OSV, GitHub Advisories, SecurityFocus, Packet Storm, CVE Details) for CVE and exploit information under authorized engagement. Read-only reconnaissance - no consensus required for searching.",
+      "mcps": [
+        "[]"
+      ],
+      "hiveIntegration": true,
+      "consensusRequired": false,
+      "source": ".hive/skills/exploit-db-sourcing"
+    },
+    {
+      "id": "polymorphic-payload",
+      "name": "polymorphic-payload",
+      "description": "Invoke this skill for polymorphic encryption of payloads. Uses rotating keys, metamorphic code transformation, and environmental keying to evade signature-based detection.",
+      "mcps": [
+        "[]"
+      ],
+      "hiveIntegration": true,
+      "consensusRequired": true,
+      "source": ".hive/skills/polymorphic-payload"
+    }
+  ]
+}

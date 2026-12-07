@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1",
+  "type": "mcp-extension",
+  "id": "memory-mcp",
+  "name": "Memory MCP Extension",
+  "version": "1.0.0",
+  "description": "Memory management MCP server for storing, retrieving, and managing context and session data",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["memory", "mcp", "context-storage", "session-data", "caching"],
+  "compatibility": {
+    "hive": ">=1.0.0",
+    "os": ["linux", "macos", "windows"]
+  },
+  "capabilities": [
+    "store-memory",
+    "retrieve-memory",
+    "delete-memory",
+    "search-memory",
+    "clear-memory",
+    "context-persistence"
+  ],
+  "endpoint": "plugins/Project Zero/plugins/extensions/memory-mcp/server.js",
+  "autoStart": true
+}

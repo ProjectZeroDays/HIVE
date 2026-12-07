@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "port-scanner",
+  "name": "Port Scanner Tool",
+  "version": "1.0.0",
+  "description": "High-performance port scanner with service detection, banner grabbing, and OS fingerprinting",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["port-scanning", "network-scanning", "service-detection", "banner-grabbing"],
+  "category": "offensive",
+  "scanTypes": ["syn-connect", "tcp-connect", "udp", "stealth", "version-detection"],
+  "entry": "c2/tools/port-scanner/index.js",
+  "autoStart": false
+}

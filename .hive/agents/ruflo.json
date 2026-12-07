@@ -1,0 +1,30 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "ruflo",
+    "name": "Ruflo Agent",
+    "version": "1.0.0",
+    "description": "Ruflo agent harness integration - MCP server bridge, swarm plugin, AgentDB memory layer, and plugin marketplace wiring. Coordinates dual-stack (Rust + TypeScript) agent orchestration across HIVE swarm.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["ruflo", "agent-harness", "mcp-bridge", "swarm-plugin", "agentdb", "plugin-marketplace"],
+    "compatibility": {
+        "hive": ">=1.0.0"
+    },
+    "entry": "agent/ruflo.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "WebFetch", "Bash", "mcp-bridge"],
+    "hiveRole": "agent-harness",
+    "hiveType": "ruflo-agent",
+    "autoShip": true,
+    "dualStack": {
+        "rust": true,
+        "typescript": true
+    },
+    "capabilities": [
+        "mcp-server-bridge",
+        "swarm-plugin",
+        "agentdb-memory-layer",
+        "plugin-marketplace-wiring"
+    ]
+}
