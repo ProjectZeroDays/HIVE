@@ -1,0 +1,34 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "evasive-maneuver-agent",
+    "name": "Evasive Maneuver Agent",
+    "version": "1.0.0",
+    "description": "Monitors network activity and triggers identity changes, proxy rotation, and evasive maneuvers for team members when threats are detected.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["evasive-maneuvers", "network-monitoring", "identity-change", "stealth-preservation"],
+    "compatibility": {
+        "hive": ">=1.0.0",
+        "os": ["linux", "macos", "windows"]
+    },
+    "entry": "agent/evasive-maneuver-agent.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "WebFetch", "Bash"],
+    "hiveRole": "evasive-manager",
+    "hiveType": "evasive-agent",
+    "autoShip": true,
+    "capabilities": [
+        "network-activity-monitoring",
+        "threat-detection",
+        "identity-change-triggering",
+        "proxy-rotation",
+        "mac-rotation",
+        "hostname-rotation",
+        "stealth-escalation"
+    ],
+    "consensusRequired": false,
+    "activeManeuvers": 0,
+    "lastTriggered": null,
+    "triggerHistory": []
+}

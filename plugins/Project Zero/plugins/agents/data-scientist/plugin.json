@@ -1,0 +1,29 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "data-scientist",
+    "name": "Data Scientist Agent",
+    "version": "1.0.0",
+    "description": "Performs data analysis, statistical modeling, pattern recognition, and predictive analytics on security data",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["data-science", "data-analysis", "machine-learning", "predictive-analytics"],
+    "compatibility": {
+        "hive": ">=1.0.0",
+        "os": ["linux", "macos", "windows"]
+    },
+    "entry": "plugins/Project Zero/plugins/agents/data-scientist/index.js",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "Write", "Bash"],
+    "hiveRole": "data-scientist",
+    "hiveType": "analysis-agent",
+    "autoShip": true,
+    "capabilities": [
+        "data-analysis",
+        "statistical-modeling",
+        "pattern-recognition",
+        "predictive-analytics",
+        "data-visualization"
+    ],
+    "consensusRequired": false
+}

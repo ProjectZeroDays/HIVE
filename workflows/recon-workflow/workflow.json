@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "1",
+  "type": "workflow",
+  "id": "recon-workflow",
+  "name": "Reconnaissance Workflow",
+  "version": "1.0.0",
+  "description": "Automated reconnaissance workflow for target discovery, enumeration, and vulnerability identification",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["reconnaissance", "workflow", "automation", "scanning"],
+  "steps": [
+    {
+      "id": "step-1",
+      "name": "Target Discovery",
+      "agent": "network-engineer",
+      "skill": "network-scanning",
+      "tool": "port-scanner",
+      "description": "Discover live hosts and open ports on target network",
+      "dependsOn": [],
+      "timeout": 300
+    },
+    {
+      "id": "step-2",
+      "name": "Service Enumeration",
+      "agent": "network-engineer",
+      "skill": "network-scanning",
+      "tool": "port-scanner",
+      "description": "Enumerate running services and versions on discovered hosts",
+      "dependsOn": ["step-1"],
+      "timeout": 600
+    },
+    {
+      "id": "step-3",
+      "name": "Vulnerability Scanning",
+      "agent": "security-analyst",
+      "skill": "vulnerability-assessment",
+      "tool": "vulnerability-scanner",
+      "description": "Identify vulnerabilities in discovered services",
+      "dependsOn": ["step-2"],
+      "timeout": 900
+    },
+    {
+      "id": "step-4",
+      "name": "OSINT Gathering",
+      "agent": "sherlock-agent",
+      "skill": "sherlock",
+      "description": "Gather OSINT information on discovered targets",
+      "dependsOn": ["step-1"],
+      "timeout": 600
+    },
+    {
+      "id": "step-5",
+      "name": "Report Generation",
+      "agent": "security-analyst",
+      "skill": "security-audit",
+      "tool": null,
+      "description": "Generate comprehensive reconnaissance report",
+      "dependsOn": ["step-3", "step-4"],
+      "timeout": 300
+    }
+  ],
+  "consensusRequired": true,
+  "maxExecutionTime": 3600,
+  "autoEscalate": false
+}
