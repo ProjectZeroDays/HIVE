@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1",
+  "type": "ca-config",
+  "id": "hive-ca",
+  "name": "HIVE Internal CA",
+  "version": "1.0.0",
+  "description": "Certificate Authority for HIVE team member mTLS certificates",
+  "created": "2026-12-07T00:00:00Z",
+  "config": {
+    "keyAlgorithm": "RSA",
+    "keySize": 4096,
+    "signatureAlgorithm": "SHA256",
+    "validityDays": 365,
+    "country": "US",
+    "organization": "ProjectZeroDays HIVE",
+    "organizationalUnit": "Security",
+    "locality": "",
+    "province": ""
+  },
+  "settings": {
+    "autoRenew": true,
+    "renewalDays": 30,
+    "requireTeamMemberCert": true,
+    "maxTeamMembers": 4
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1",
+  "type": "agent",
+  "id": "penetration-tester",
+  "name": "Penetration Tester Agent",
+  "version": "1.0.0",
+  "description": "Executes penetration testing workflows including reconnaissance, exploitation, and post-exploitation activities",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["penetration-testing", "exploitation", "reconnaissance", "post-exploitation"],
+  "compatibility": {
+    "hive": ">=1.0.0",
+    "os": ["linux", "macos", "windows"]
+  },
+  "entry": "plugins/Project Zero/plugins/agents/penetration-tester/index.js",
+  "model": "claude-opus-4-8",
+  "tools": ["Read", "WebFetch", "Bash", "Write"],
+  "hiveRole": "pentester",
+  "hiveType": "exploitation-agent",
+  "autoShip": true,
+  "capabilities": [
+    "reconnaissance",
+    "vulnerability-exploitation",
+    "post-exploitation",
+    "lateral-movement",
+    "privilege-escalation",
+    "report-generation"
+  ],
+  "consensusRequired": true,
+  "maxTeamMembers": 4
+}

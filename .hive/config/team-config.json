@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "1",
+  "type": "team-config",
+  "id": "hive-team-config",
+  "name": "HIVE Team Management Configuration",
+  "version": "1.0.0",
+  "description": "Team management configuration with max 4 accounts, resource pooling, stealth sync, and orchestration",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "created": "2026-12-07",
+  "teamSettings": {
+    "maxAccounts": 4,
+    "adminAccountId": "admin-001",
+    "resourcePooling": true,
+    "stealthSync": true,
+    "evasiveManeuvers": true,
+    "autoReconnect": true,
+    "consensusRequired": true
+  },
+  "teamMembers": [],
+  "resourcePool": {
+    "totalCpuCores": 0,
+    "totalRamGB": 0,
+    "totalGpuMemoryGB": 0,
+    "totalNetworkMbps": 0,
+    "combinedHashRate": 0,
+    "lastUpdated": null
+  },
+  "stealthSettings": {
+    "mode": "medium",
+    "beaconInterval": 600,
+    "proxyChains": 2,
+    "torRouting": true,
+    "dnsEncryption": true,
+    "dnssecRequired": true,
+    "packetFragmentation": true,
+    "decoyTraffic": false,
+    "userAgentRotation": true,
+    "macSpoofing": true,
+    "hostnameRotation": false,
+    "timeDelayMin": 60,
+    "timeDelayMax": 300,
+    "jitterPercent": 30,
+    "riskTolerance": "medium",
+    "lastSynced": null
+  },
+  "evasiveManeuverSettings": {
+    "enabled": true,
+    "triggerConditions": [
+      "unusualNetworkActivity",
+      "portScanDetected",
+      "ipsBlocked",
+      "connectionDropped",
+      "anomalousTrafficPattern"
+    ],
+    "autoIdentityChange": true,
+    "autoProxyRotation": true,
+    "autoMacRotation": true,
+    "autoHostnameRotation": false,
+    "cooldownPeriod": 300,
+    "maxIdentityChanges": 5,
+    "lastTriggered": null
+  },
+  "taskDistribution": {
+    "strategy": "resource-based",
+    "maxConcurrentTasks": 0,
+    "taskTimeout": 300,
+    "retryAttempts": 3,
+    "loadBalancing": "weighted-round-robin"
+  },
+  "connectionSettings": {
+    "heartbeatInterval": 30,
+    "reconnectTimeout": 60,
+    "maxReconnectAttempts": 10,
+    "keepaliveEnabled": true,
+    "keepaliveInterval": 15
+  }
+}

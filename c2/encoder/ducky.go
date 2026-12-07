@@ -10,10 +10,8 @@ import (
 	"io"
 	"os"
 	"regexp"
-	"sort"
 	"strconv"
 	"strings"
-	"time"
 )
 
 // KeyCode represents a USB HID keycode
@@ -182,7 +180,6 @@ func (p *DuckyScriptParser) Parse() ([]Report, error) {
 			str := strings.Join(parts[1:], " ")
 			reports = append(reports, p.stringReports(str)...)
 		case "DEFAULTDELAY":
-		case "DEFAULTDELAY":
 			// Not implemented for basic encoder
 		case "REPEAT":
 			// Repeat last command - simplified
@@ -338,12 +335,14 @@ func DecodeFile(inputPath string) (string, error) {
 		i += 8
 
 		// End marker
-		if report == Report{0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF} {
+		if report[0] == 0xFF && report[1] == 0xFF && report[2] == 0xFF && report[3] == 0xFF &&
+			report[4] == 0xFF && report[5] == 0xFF && report[6] == 0xFF && report[7] == 0xFF {
 			break
 		}
 
 		// Empty report (delay or key release)
-		if report == Report{} {
+		if report[0] == 0 && report[1] == 0 && report[2] == 0 && report[3] == 0 &&
+			report[4] == 0 && report[5] == 0 && report[6] == 0 && report[7] == 0 {
 			script.WriteString("DELAY 20\n")
 			continue
 		}

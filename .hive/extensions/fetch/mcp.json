@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1",
+  "type": "mcp-extension",
+  "id": "fetch-mcp",
+  "name": "Fetch MCP Extension",
+  "version": "1.0.0",
+  "description": "HTTP fetch MCP extension for making HTTP requests to external resources",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["fetch", "mcp", "http-request", "web-request", "api-client"],
+  "compatibility": {
+    "hive": ">=1.0.0",
+    "os": ["linux", "macos", "windows"]
+  },
+  "capabilities": [
+    "get-request",
+    "post-request",
+    "put-request",
+    "delete-request",
+    "patch-request",
+    "download-file",
+    "upload-file",
+    "stream-response"
+  ],
+  "endpoint": "plugins/Project Zero/plugins/extensions/fetch-mcp/server.js",
+  "autoStart": true
+}
