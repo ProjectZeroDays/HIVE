@@ -1,8 +1,33 @@
 {
   "schemaVersion": "1",
   "type": "hive-agent-registry",
-  "total": 24,
+  "total": 29,
   "agents": [
+    {
+      "id": "c2-implant",
+      "name": "C2 Implant Agent",
+      "description": "Manages covert C2 communications with field implants through polymorphic encrypted channels, beacon management, and task distribution.",
+      "tags": [
+        "c2",
+        "implant",
+        "beacon",
+        "covert",
+        "polymorphic",
+        "command-control"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "Bash",
+        "Write"
+      ],
+      "entry": "agent/c2-implant.go",
+      "source": "agent/c2-implant.go",
+      "hiveRole": "c2-operator",
+      "hiveType": "c2-agent",
+      "autoShip": true
+    },
     {
       "id": "capture-run",
       "name": "Capture Run",
@@ -18,6 +43,30 @@
       "source": "agent/capture.go",
       "hiveRole": "infrastructure",
       "hiveType": "capture",
+      "autoShip": true
+    },
+    {
+      "id": "ducky-encoder",
+      "name": "Ducky Script Encoder Agent",
+      "description": "Encodes Ducky Script for Hak5 Rubber Ducky and O.MG cable implants, converting human-readable keystroke scripts into binary inject.bin format.",
+      "tags": [
+        "ducky",
+        "rubber-ducky",
+        "omg",
+        "hid",
+        "keystroke-injection",
+        "implant"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "Write",
+        "Bash"
+      ],
+      "entry": "agent/ducky-encoder.go",
+      "source": "agent/ducky-encoder.go",
+      "hiveRole": "implant-encoder",
+      "hiveType": "encoder-agent",
       "autoShip": true
     },
     {
@@ -41,6 +90,32 @@
       "source": "agent/emailosint-agent.go",
       "hiveRole": "osint",
       "hiveType": "osint-agent",
+      "autoShip": true
+    },
+    {
+      "id": "exploit-builder",
+      "name": "Exploit Builder Agent",
+      "description": "Creates custom exploit modules for buffer overflow, command injection, SQL injection, XSS, RCE, privilege escalation, and client-side attacks with target-specific payload packaging.",
+      "tags": [
+        "exploit",
+        "buffer-overflow",
+        "rce",
+        "sqli",
+        "xss",
+        "privilege-escalation",
+        "client-side"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "Bash",
+        "Write"
+      ],
+      "entry": "agent/exploit-builder.go",
+      "source": "agent/exploit-builder.go",
+      "hiveRole": "exploit-developer",
+      "hiveType": "exploit-agent",
       "autoShip": true
     },
     {
@@ -156,6 +231,31 @@
       "autoShip": true
     },
     {
+      "id": "network-evasion-c2",
+      "name": "C2 Network Evasion Agent",
+      "description": "Handles network identity change, MAC spoofing, hostname rotation, proxy chaining, and Tor/DNSrypt routing for C2 stealth communications.",
+      "tags": [
+        "network-evasion",
+        "c2-stealth",
+        "tor",
+        "dnsrypt",
+        "identity-change",
+        "proxy-chain"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "Bash",
+        "Write"
+      ],
+      "entry": "agent/network-evasion-c2.go",
+      "source": "agent/network-evasion-c2.go",
+      "hiveRole": "evasion-operator",
+      "hiveType": "evasion-agent",
+      "autoShip": true
+    },
+    {
       "id": "network-evasion",
       "name": "Network Evasion Agent",
       "description": "Handles network identity change, stealth operations, and anonymity management through MAC spoofing, hostname rotation, user-agent rotation, proxy chaining, and traffic pattern obfuscation. Coordinates Tor + DNSrypt, onion services, and tunneling for maximum anonymity.",
@@ -227,6 +327,31 @@
       "source": "agent/ollama-provider.go",
       "hiveRole": "llm-provider",
       "hiveType": "provider-agent",
+      "autoShip": true
+    },
+    {
+      "id": "payload-delivery",
+      "name": "Payload Delivery Agent",
+      "description": "Automates payload delivery with polymorphic encoding, custom exploit creation, and multi-channel delivery (HTTP, HTTPS, DNS, SMTP, SMB, USB, email).",
+      "tags": [
+        "payload",
+        "delivery",
+        "polymorphic",
+        "encryption",
+        "exploit",
+        "implant"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "Bash",
+        "Write"
+      ],
+      "entry": "agent/payload-delivery.go",
+      "source": "agent/payload-delivery.go",
+      "hiveRole": "payload-operator",
+      "hiveType": "payload-agent",
       "autoShip": true
     },
     {
