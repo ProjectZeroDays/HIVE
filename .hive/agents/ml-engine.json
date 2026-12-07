@@ -1,0 +1,28 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "ml-engine",
+    "name": "ML Engine Agent",
+    "version": "1.0.0",
+    "description": "Enables continual AI training and improvement through model retraining, feature extraction, and validation based on engagement results and verified findings.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["ml-engine", "continual-learning", "model-retraining", "feature-extraction", "ai-improvement"],
+    "compatibility": {
+        "hive": ">=1.0.0",
+        "os": ["linux", "macos", "windows"]
+    },
+    "entry": "agent/ml-engine.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "Write", "Bash"],
+    "hiveRole": "ml-engineer",
+    "hiveType": "ml-agent",
+    "autoShip": true,
+    "capabilities": [
+        "continual-training",
+        "model-retraining",
+        "feature-extraction",
+        "model-validation",
+        "ai-improvement"
+    ]
+}

@@ -7,13 +7,15 @@
   "type": "strategic",
   "description": "Strategic queen coordinator for HIVE Hive-Mind. Orchestrates all worker agents through collective decision-making and shared memory.",
   "version": "1.0.0",
-  "maxWorkers": 16,
+  "maxWorkers": 32,
   "voteWeight": 3,
   "consensusStrategy": "byzantine",
   "topology": "hierarchical-mesh",
   "agentAssignments": {
-    "planning": ["planner", "main-agent"],
-    "recon": ["worker", "scan-ingest"],
+    "planning": ["planner", "main-agent", "hf-model-search"],
+    "recon": ["worker", "scan-ingest", "network-evasion"],
+    "evasion": ["network-evasion", "tor-dnsrypt"],
+    "network": ["network-manager", "network-evasion"],
     "exploitation": ["worker", "retester"],
     "persistence": ["worker"],
     "c2": ["worker"],
@@ -21,13 +23,23 @@
     "exfil": ["worker"],
     "verification": ["retester"],
     "scanning": ["scan-ingest"],
-    "ingestion": ["scan-ingest"]
+    "ingestion": ["scan-ingest"],
+    "reverse-engineering": ["rea-reverse", "rea-static", "rea-deobfuscate"],
+    "sandbox": ["sandbox-agent"],
+    "ml-training": ["ml-engine", "hf-model-search"],
+    "llm-provider": ["ollama-provider", "provider"],
+    "agent-harness": ["ruflo"],
+    "anonymous-sharing": ["onionshare", "network-evasion"]
   },
   "autoSpawn": true,
   "spawnOnInit": [
     "planner",
     "main-agent",
+    "network-evasion",
+    "network-manager",
     "scan-ingest",
-    "retester"
+    "retester",
+    "hf-model-search",
+    "ollama-provider"
   ]
 }
