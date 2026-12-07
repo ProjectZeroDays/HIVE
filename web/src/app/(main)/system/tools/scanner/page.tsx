@@ -255,10 +255,10 @@ export default function NetworkScannerPage() {
                       <TableHeaderCell>Categories</TableHeaderCell>
                       <TableHeaderCell>Actions</TableHeaderCell>
                     </TableRow>
-                    <TableBody>
-                      {/* Target list would go here */}
-                    </TableBody>
-                  </Table>
+                  <TableBody>
+                    {/* Target list would go here */}
+                  </TableBody>
+                </Table>
                 </div>
               </CardContent>
             </Card>

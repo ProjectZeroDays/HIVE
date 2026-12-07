@@ -123,7 +123,7 @@ export default function RelayServerPage() {
                 ))}
               </TableBody>
             </Table>
-          </Card>
+          </div>
         </TabsContent>
 
         <TabsContent value="selection-criteria" className="mt-6">
