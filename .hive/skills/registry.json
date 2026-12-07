@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1",
   "type": "hive-skill-registry",
-  "total": 16,
+  "total": 25,
   "skills": [
     {
       "id": "api-recon",
@@ -99,6 +99,15 @@
       "source": "skills/cyber-recon"
     },
     {
+      "id": "dnsrecon",
+      "name": "dnsrecon",
+      "description": "Invoke this skill for DNS reconnaissance under authorized engagement. DNSrecon performs DNS enumeration including zone transfer, SRV records, TXT records, and subdomain brute-forcing. Requires consensus approval before active DNS probing.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "source": "skills/dnsrecon"
+    },
+    {
       "id": "edr-bypass-re",
       "name": "edr-bypass-re",
       "description": "\"Invoke this skill for authorized adversary-simulation work that must understand and evaluate endpoint defense telemetry: mapping what an EDR or AV actually monitors (user-mode hooks, kernel callbacks, ETW providers, AMSI), surveying installed hooks from memory, and evaluating countermeasure combinations in an isolated lab, mapped to MITRE ATT&CK T1562.\"",
@@ -107,6 +116,24 @@
         "browser"
       ],
       "source": "skills/edr-bypass-re"
+    },
+    {
+      "id": "ml-engine",
+      "name": "ml-engine",
+      "description": "Invoke this skill for continual AI training and improvement under authorized engagement. The ML engine continuously learns from engagement results, retrains models on verified findings, and improves agent effectiveness over time. Requires consensus approval before model updates.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "source": "skills/ml-engine"
+    },
+    {
+      "id": "nikto",
+      "name": "nikto",
+      "description": "Invoke this skill for web server vulnerability scanning under authorized engagement. Nikto scans web servers for dangerous files/CGIs, outdated server software, and other problems. Requires Byzantine consensus approval before active scanning.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "source": "skills/nikto"
     },
     {
       "id": "patch-diff",
@@ -150,6 +177,15 @@
       "source": "skills/rea"
     },
     {
+      "id": "sandbox",
+      "name": "sandbox",
+      "description": "Invoke this skill for safe file testing and malicious file analysis under authorized engagement. Provides an isolated sandbox environment where AI can test files, study malicious payloads, and analyze behavior without risking production systems. Requires consensus approval before sandbox deployment.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "source": "skills/sandbox"
+    },
+    {
       "id": "scopesentry",
       "name": "scopesentry",
       "description": "\"Manage the security scanning platform (projects, tasks, templates, assets, nodes) through the ScopeSentry MCP. Invoke this skill when the task needs ScopeSentry operations: creating scans, querying assets, or reading scan results.\"",
@@ -158,6 +194,51 @@
         "browser"
       ],
       "source": "skills/scopesentry"
+    },
+    {
+      "id": "shodan",
+      "name": "shodan",
+      "description": "Invoke this skill for internet-wide device discovery under authorized engagement. Shodan searches for internet-connected devices, services, and vulnerabilities using the Shodan API. Requires consensus approval and valid API key.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "source": "skills/shodan"
+    },
+    {
+      "id": "stealth-scan",
+      "name": "stealth-scan",
+      "description": "Invoke this skill for stealth network scanning under authorized engagement. Uses timing evasion, packet fragmentation, and decoy scanning to avoid detection. Requires consensus approval before use.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "source": "skills/stealth-scan"
+    },
+    {
+      "id": "theharvester",
+      "name": "theharvester",
+      "description": "Invoke this skill for OSINT and open-source intelligence gathering under authorized engagement. theHarvester gathers emails, subdomains, hosts, employee names, and public information from public sources. Requires consensus approval before use.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "source": "skills/theharvester"
+    },
+    {
+      "id": "traffic-obfuscator",
+      "name": "traffic-obfuscator",
+      "description": "Invoke this skill for network traffic obfuscation under authorized engagement. Uses tunneling, protocol mimicry, and traffic padding to hide reconnaissance and exploitation traffic from network monitoring. Requires consensus approval before deployment.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "source": "skills/traffic-obfuscator"
+    },
+    {
+      "id": "wapiti",
+      "name": "wapiti",
+      "description": "Invoke this skill for black-box web application vulnerability scanning under authorized engagement. Wapiti performs injection (SQLi, XSS, XXE, command injection), file inclusion, and weak authentication detection by crawling the target and injecting payloads. Requires Byzantine consensus approval before active scanning.",
+      "mcps": [
+        "ScopeSentry"
+      ],
+      "source": "skills/wapiti"
     }
   ]
 }
