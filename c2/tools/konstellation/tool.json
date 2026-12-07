@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "konstellation",
+  "name": "Konstellation",
+  "version": "1.0.0",
+  "description": "Configuration-driven CLI tool to enumerate cloud resources and store data into Neo4j",
+  "author": "ProjectZeroDays",
+  "license": "MIT",
+  "tags": ["cloud-enumeration", "neo4j", "asset-discovery", "configuration-driven"],
+  "category": "recon",
+  "capabilities": ["cloud-resource-enumeration", "graph-storage", "neo4j-integration"],
+  "entry": "c2/tools/konstellation/index.js",
+  "autoStart": false
+}

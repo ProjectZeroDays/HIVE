@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "titus",
+  "name": "Titus",
+  "version": "1.0.0",
+  "description": "High-performance secrets scanner; CLI, Go library, Burp Suite extension, and Chrome extension. 487 detection rules with live credential validation",
+  "author": "ProjectZeroDays",
+  "license": "Apache-2.0",
+  "tags": ["secrets-scanner", "api-keys", "tokens", "burp-extension", "chrome-extension", "live-validation"],
+  "category": "secrets",
+  "capabilities": ["secret-detection", "live-credential-validation", "risk-scoring", "container-image-scanning", "binary-extraction"],
+  "entry": "c2/tools/titus/index.js",
+  "autoStart": false
+}

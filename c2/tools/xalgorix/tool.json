@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "xalgorix",
+  "name": "Xalgorix",
+  "version": "1.0.0",
+  "description": "Open-source AI penetration testing agent that exploit-verifies every finding; autonomous 22-phase pentests of web apps & APIs with CVSS-scored PDF reports",
+  "author": "ProjectZeroDays",
+  "license": "Apache-2.0",
+  "tags": ["ai-pentest", "exploit-verification", "22-phase-methodology", "cvss-scoring", "pdf-reports", "self-hosted"],
+  "category": "ai-pentest",
+  "capabilities": ["autonomous-pentesting", "exploit-verification", "web-app-testing", "api-testing", "cvss-scoring"],
+  "entry": "c2/tools/xalgorix/index.js",
+  "autoStart": false
+}

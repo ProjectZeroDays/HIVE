@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "aria-x",
+  "name": "ARIA-X",
+  "version": "0.3.0",
+  "description": "Local-first state-space reasoning engine for security research; fuses ARTEX, Cairn & PentAGI. Python, zero dependencies",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["state-space-reasoning", "security-research", "planner-worker", "scope-enforcement", "evidence-chain"],
+  "category": "ai-pentest",
+  "capabilities": ["autonomous-reasoning", "controlled-tool-execution", "evidence-management", "scope-white-listing", "sandboxed-terminals"],
+  "entry": "c2/tools/aria-x/index.js",
+  "autoStart": false
+}

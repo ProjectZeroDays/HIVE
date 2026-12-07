@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "pius",
+  "name": "Pius",
+  "version": "1.0.0",
+  "description": "Organizational asset discovery tool with 20+ plugins covering certificate transparency, passive DNS, and all 5 Regional Internet Registries",
+  "author": "ProjectZeroDays",
+  "license": "Apache-2.0",
+  "tags": ["asset-discovery", "osint", "certificate-transparency", "passive-dns", "rir", "whois", "cidr"],
+  "category": "recon",
+  "capabilities": ["domain-discovery", "cidr-discovery", "three-phase-pipeline", "confidence-scoring", "multi-rir-support"],
+  "entry": "c2/tools/pius/index.js",
+  "autoStart": false
+}

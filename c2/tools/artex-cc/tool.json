@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "artex-cc",
+  "name": "ARTEX-CC",
+  "version": "1.0.0",
+  "description": "Autonomous penetration testing platform for Claude Code; 71 MCP tools, dual-graph architecture, multi-instance coordination",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["artex", "claude-code", "mcp-tools", "dual-graph", "autonomous-pentesting"],
+  "category": "ai-pentest",
+  "capabilities": ["claude-code-integration", "mcp-tools", "exploration-graph", "recording-proxy", "evidence-capture"],
+  "entry": "c2/tools/artex-cc/index.js",
+  "autoStart": false
+}

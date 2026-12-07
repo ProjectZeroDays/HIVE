@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "keip",
+  "name": "KEIP",
+  "version": "1.0.0",
+  "description": "Kernel-Enforced Install-Time Policies; eBPF/LSM based security tool that detects and blocks malicious network activity during pip install",
+  "author": "ProjectZeroDays",
+  "license": "MIT",
+  "tags": ["ebpf", "lsm", "supply-chain-security", "pip-install-security", "malware-detection"],
+  "category": "supply-chain",
+  "capabilities": ["kernel-enforced-policies", "install-time-monitoring", "behavioral-detection", "pth-file-auditing"],
+  "entry": "c2/tools/keip/index.js",
+  "autoStart": false
+}

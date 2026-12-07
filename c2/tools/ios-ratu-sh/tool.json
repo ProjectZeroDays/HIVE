@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "ios-ratu-sh",
+  "name": "ios.ratu.sh",
+  "version": "1.0.0",
+  "description": "Personal APT repository for RootHide Bootstrap, Dopamine, and modern rootless jailbreaks",
+  "author": "ProjectZeroDays",
+  "license": "MIT",
+  "tags": ["ios", "jailbreak", "apt-repository", "rootless", "mobile-security"],
+  "category": "mobile",
+  "capabilities": ["ios-jailbreak-packages", "apt-repository", "mobile-security-research"],
+  "entry": "c2/tools/ios-ratu-sh/index.js",
+  "autoStart": false
+}

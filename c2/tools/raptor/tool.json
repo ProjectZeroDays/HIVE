@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "raptor",
+  "name": "RAPTOR",
+  "version": "3.1.0",
+  "description": "Turns Claude Code into a general-purpose AI offensive/defensive security agent; static analysis, binary analysis, LLM-powered vulnerability validation, exploit generation, and patch writing",
+  "author": "ProjectZeroDays",
+  "license": "MIT",
+  "tags": ["claude-code", "security-agent", "static-analysis", "binary-analysis", "vulnerability-validation", "exploit-generation"],
+  "category": "ai-pentest",
+  "capabilities": ["source-code-audit", "binary-investigation", "vulnerability-validation", "exploit-generation", "patch-writing"],
+  "entry": "c2/tools/raptor/index.js",
+  "autoStart": false
+}

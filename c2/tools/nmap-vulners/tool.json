@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "nmap-vulners",
+  "name": "nmap-vulners",
+  "version": "2.0",
+  "description": "Nmap NSE scripts that turn a service scan into CVEs, CVSS scores and known exploits; fingerprints software from HTTP responses and checks every detected CPE against the Vulners database",
+  "author": "ProjectZeroDays",
+  "license": "Nmap-Public-Source",
+  "tags": ["nmap", "nse", "vulnerability-scanning", "cve", "cvss", "vulners", "service-fingerprinting"],
+  "category": "recon",
+  "capabilities": ["service-version-lookup", "cve-mapping", "cvss-scoring", "kev-flags", "eppss-scores", "web-fingerprinting"],
+  "entry": "c2/tools/nmap-vulners/index.js",
+  "autoStart": false
+}

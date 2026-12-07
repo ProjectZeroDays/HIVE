@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "sliver-tor-bridge",
+  "name": "Sliver Tor Bridge",
+  "version": "1.0.0",
+  "description": "Tor transport bridge for Sliver C2 - anonymous command and control; creates hidden service proxies to Sliver server",
+  "author": "ProjectZeroDays",
+  "license": "MIT",
+  "tags": ["sliver", "c2", "tor", "anonymous-command-control", "hidden-service"],
+  "category": "c2",
+  "capabilities": ["tor-hidden-service", "anonymous-c2", "sliver-integration", "ip-obfuscation"],
+  "entry": "c2/tools/sliver-tor-bridge/index.js",
+  "autoStart": false
+}

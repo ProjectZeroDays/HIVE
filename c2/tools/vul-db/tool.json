@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "vul-db",
+  "name": "vul_db",
+  "version": "1.0.0",
+  "description": "CVE index and vulnerability database lookup",
+  "author": "ProjectZeroDays",
+  "license": "MIT",
+  "tags": ["vulnerability-database", "cve-index", "exploit-lookup"],
+  "category": "vuln-db",
+  "capabilities": ["cve-lookup", "vulnerability-index"],
+  "entry": "c2/tools/vul-db/index.js",
+  "autoStart": false
+}

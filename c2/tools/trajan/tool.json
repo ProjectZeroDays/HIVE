@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "trajan",
+  "name": "Trajan",
+  "version": "1.0.0",
+  "description": "Multi-platform CI/CD vulnerability detection and attack automation tool for GitHub, GitLab, and Azure DevOps",
+  "author": "ProjectZeroDays",
+  "license": "Apache-2.0",
+  "tags": ["cicd", "github", "gitlab", "azure-devops", "supply-chain", "detection-rules", "attack-plans"],
+  "category": "cicd",
+  "capabilities": ["pipeline-vulnerability-detection", "graph-modeling", "authorized-attack-verification", "neo4j-integration"],
+  "entry": "c2/tools/trajan/index.js",
+  "autoStart": false
+}

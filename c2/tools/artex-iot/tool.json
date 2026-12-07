@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "artex-iot",
+  "name": "ARTEX-IOT",
+  "version": "0.3.3",
+  "description": "ARTEX IoT fork; firmware audit and binary reversing for IoT devices with IDA headless decompilation and PoC generation",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["artex", "iot", "firmware-audit", "binary-reversing", "ida", "poc-generation"],
+  "category": "iot",
+  "capabilities": ["firmware-unpacking", "binary-reversing", "poc-generation", "component-level-vulnerability-mining"],
+  "entry": "c2/tools/artex-iot/index.js",
+  "autoStart": false
+}

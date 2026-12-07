@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "nerva",
+  "name": "Nerva",
+  "version": "1.0.0",
+  "description": "Fast service fingerprinting CLI for 170+ protocols (TCP/UDP/SCTP); built by Praetorian",
+  "author": "ProjectZeroDays",
+  "license": "Apache-2.0",
+  "tags": ["service-fingerprinting", "tcp", "udp", "sctp", "network-reconnaissance", "misconfiguration-detection"],
+  "category": "recon",
+  "capabilities": ["protocol-fingerprinting", "http-fingerprinting", "misconfiguration-detection", "proxy-support", "pipeline-integration"],
+  "entry": "c2/tools/nerva/index.js",
+  "autoStart": false
+}

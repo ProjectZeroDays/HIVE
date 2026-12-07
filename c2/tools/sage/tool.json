@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "sage",
+  "name": "Sage",
+  "version": "1.0.0",
+  "description": "Virtual Mythic agent that uses an AI agentic system to operate Mythic and Mythic agents running on compromised hosts",
+  "author": "ProjectZeroDays",
+  "license": "MIT",
+  "tags": ["mythic-agent", "ai-agentic-system", "c2-integration", "engagement-state-ledger"],
+  "category": "ai-pentest",
+  "capabilities": ["mythic-integration", "agentic-operation", "engagement-state-tracking", "bloodhound-integration"],
+  "entry": "c2/tools/sage/index.js",
+  "autoStart": false
+}

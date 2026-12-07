@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "bolt-installer",
+  "name": "bolt-installer",
+  "version": "1.0.0",
+  "description": "One-shot installer and launcher for bolt; the containerized security-tool MCP server",
+  "author": "ProjectZeroDays",
+  "license": "MIT",
+  "tags": ["bolt", "installer", "mcp-server", "docker", "security-tools"],
+  "category": "tool-collection",
+  "capabilities": ["bolt-installation", "docker-setup", "mcp-server-launch"],
+  "entry": "c2/tools/bolt-installer/index.js",
+  "autoStart": false
+}

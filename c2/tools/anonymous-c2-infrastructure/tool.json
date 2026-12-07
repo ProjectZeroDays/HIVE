@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "anonymous-c2-infrastructure",
+  "name": "Anonymous C2 Infrastructure",
+  "version": "1.0.0",
+  "description": "Proof-of-Concept Command and Control infrastructure operating entirely over Tor Hidden Services; firewall and NAT evasion",
+  "author": "ProjectZeroDays",
+  "license": "MIT",
+  "tags": ["anonymous-c2", "tor-hidden-service", "firewall-evasion", "nat-evasion", "end-to-end-encryption"],
+  "category": "c2",
+  "capabilities": ["tor-hidden-service-c2", "firewall-nat-evasion", "end-to-end-encryption", "asynchronous-beaconing"],
+  "entry": "c2/tools/anonymous-c2-infrastructure/index.js",
+  "autoStart": false
+}

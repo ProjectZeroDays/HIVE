@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "omniroute",
+  "name": "OmniRoute",
+  "version": "3.8.50",
+  "description": "Free MIT AI gateway: one endpoint, 340 providers (90+ free), 1200+ models; quota-aware auto-fallback, RTK+Caveman compression",
+  "author": "ProjectZeroDays",
+  "license": "MIT",
+  "tags": ["ai-gateway", "llm-proxy", "model-fallback", "token-compression", "multi-provider"],
+  "category": "infra",
+  "capabilities": ["model-routing", "quota-aware-fallback", "token-compression", "mcp-integration", "multi-provider-support"],
+  "entry": "c2/tools/omniroute/index.js",
+  "autoStart": false
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "spydermonkey",
+  "name": "SpyderMonkey",
+  "version": "8.2.0",
+  "description": "Self-improving autonomous attack dispatcher; 11,683-skill corpus, self-play training, published benchmarks, MCP 50 tools, zero deps",
+  "author": "ProjectZeroDays",
+  "license": "MIT",
+  "tags": ["attack-dispatcher", "skill-corpus", "self-play", "benchmarks", "mcp", "autonomous"],
+  "category": "ai-pentest",
+  "capabilities": ["attack-dispatching", "skill-execution", "self-play-training", "benchmark-validation", "mcp-tools"],
+  "entry": "c2/tools/spydermonkey/index.js",
+  "autoStart": false
+}

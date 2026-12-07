@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "mythic",
+  "name": "Mythic C2 Framework",
+  "version": "1.0.0",
+  "description": "Collaborative, multi-platform, red teaming framework for post-exploitation with agent and C2 profile management",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["c2", "red-team", "post-exploitation", "agent-management"],
+  "category": "c2",
+  "capabilities": ["agent-deployment", "c2-profile-management", "payload-generation", "tasking"],
+  "entry": "c2/tools/mythic/index.js",
+  "autoStart": false
+}

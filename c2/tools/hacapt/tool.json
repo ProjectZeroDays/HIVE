@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "hacapt",
+  "name": "HacApt",
+  "version": "1.0.0",
+  "description": "Package manager for hackers built by hackers; focuses on installation of information security tools over Tor connections",
+  "author": "ProjectZeroDays",
+  "license": "MIT",
+  "tags": ["package-manager", "security-tools", "tor", "tool-installation"],
+  "category": "infra",
+  "capabilities": ["security-tool-installation", "tor-based-distribution"],
+  "entry": "c2/tools/hacapt/index.js",
+  "autoStart": false
+}

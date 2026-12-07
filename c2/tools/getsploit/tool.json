@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "getsploit",
+  "name": "Getsploit",
+  "version": "1.0.0",
+  "description": "Search and download public exploits from the Vulners database; online or fully offline from a local SQLite FTS5 index",
+  "author": "ProjectZeroDays",
+  "license": "MIT",
+  "tags": ["exploit-search", "vulners", "offline-index", "sqlite-fts5", "exploit-download"],
+  "category": "vuln-db",
+  "capabilities": ["exploit-search", "offline-search", "exploit-mirroring", "machine-readable-output"],
+  "entry": "c2/tools/getsploit/index.js",
+  "autoStart": false
+}

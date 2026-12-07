@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "glato",
+  "name": "Glato (GitLab Attack TOolkit)",
+  "version": "1.0.0",
+  "description": "Enumeration and attack tool for GitLab pipeline vulnerabilities and CI/CD secret exfiltration",
+  "author": "ProjectZeroDays",
+  "license": "Apache-2.0",
+  "tags": ["gitlab", "cicd", "pipeline-attack", "secret-exfiltration", "poisoned-pipeline"],
+  "category": "cicd",
+  "capabilities": ["project-enumeration", "secret-enumeration", "runner-enumeration", "poisoned-pipeline-execution"],
+  "entry": "c2/tools/glato/index.js",
+  "autoStart": false
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "bolt",
+  "name": "Bolt",
+  "version": "1.0.0",
+  "description": "Docker-based Kali Linux security tools via MCP; 100+ pre-installed penetration testing tools (nmap, nuclei, sqlmap, metasploit suite)",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["kali", "mcp", "security-tools", "nmap", "nuclei", "sqlmap", "metasploit"],
+  "category": "tool-collection",
+  "capabilities": ["subdomain-enumeration", "port-scanning", "web-discovery", "vuln-scanning", "exploitation", "credential-attacks", "password-cracking", "active-directory", "cloud-security"],
+  "entry": "c2/tools/bolt/index.js",
+  "autoStart": false
+}

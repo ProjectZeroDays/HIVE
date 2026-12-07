@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "artex-god",
+  "name": "ARTEX-GOD",
+  "version": "0.3.3",
+  "description": "ARTEX enhanced edition; one-click getshell, long-chain post-exploitation, lateral movement, logic vulnerability enhancement, IoT protocol testing",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["artex", "getshell", "post-exploitation", "lateral-movement", "iot-protocols", "enhanced-edition"],
+  "category": "c2",
+  "capabilities": ["one-click-getshell", "post-exploitation", "lateral-movement", "logic-vulnerability-testing", "iot-protocol-testing"],
+  "entry": "c2/tools/artex-god/index.js",
+  "autoStart": false
+}

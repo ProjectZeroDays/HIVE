@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "cyber-harness",
+  "name": "Cyber Harness",
+  "version": "1.0.0",
+  "description": "AI-driven agent harness for cyber security; single binary for pentest, red team, bug bounty",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["agent-harness", "cyber-security", "pentest", "red-team", "bug-bounty"],
+  "category": "ai-pentest",
+  "capabilities": ["agent-orchestration", "tool-execution", "workflow-automation", "web-hub"],
+  "entry": "c2/tools/cyber-harness/index.js",
+  "autoStart": false
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "pandemia",
+  "name": "Pandemia",
+  "version": "1.0.0",
+  "description": "Real-world username/password dictionaries and login combos, captured live from a controlled honeypot environment",
+  "author": "ProjectZeroDays",
+  "license": "MIT",
+  "tags": ["credential-dictionaries", "password-lists", "honeypot", "brute-force", "usernames", "combos"],
+  "category": "credentials",
+  "capabilities": ["username-dictionaries", "password-dictionaries", "login-combos", "credential-lists"],
+  "entry": "c2/tools/pandemia/index.js",
+  "autoStart": false
+}

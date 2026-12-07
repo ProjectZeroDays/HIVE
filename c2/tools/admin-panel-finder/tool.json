@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "admin-panel-finder",
+  "name": "Admin Panel Finder",
+  "version": "2.3.2",
+  "description": "Authorized admin panel finder and login scanner for WordPress, cPanel, Plesk, Joomla and CMS targets; GET/HEAD only",
+  "author": "ProjectZeroDays",
+  "license": "MIT",
+  "tags": ["admin-panel", "login-scanner", "wordpress", "cpanel", "plesk", "joomla", "recon"],
+  "category": "recon",
+  "capabilities": ["cms-admin-discovery", "hosting-panel-discovery", "login-page-detection", "scope-enforcement"],
+  "entry": "c2/tools/admin-panel-finder/index.js",
+  "autoStart": false
+}

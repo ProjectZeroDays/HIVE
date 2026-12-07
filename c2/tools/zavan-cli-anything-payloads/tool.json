@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "zavan-cli-anything-payloads",
+  "name": "zavan-cli-anything-payloads",
+  "version": "1.0.0",
+  "description": "CLI payload generator from PayloadsAllTheThings; search, extract, and export security payloads",
+  "author": "ProjectZeroDays",
+  "license": "MIT",
+  "tags": ["payloads", "payloadsallthethings", "cli", "injection", "xss", "sqli"],
+  "category": "payloads",
+  "capabilities": ["payload-search", "code-block-extraction", "intruder-wordlists", "payload-export"],
+  "entry": "c2/tools/zavan-cli-anything-payloads/index.js",
+  "autoStart": false
+}

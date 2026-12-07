@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "vespasian",
+  "name": "Vespasian",
+  "version": "1.0.0",
+  "description": "API discovery tool that maps attack surfaces from captured traffic and generates specs for REST, GraphQL, SOAP, and WebSocket APIs",
+  "author": "ProjectZeroDays",
+  "license": "Apache-2.0",
+  "tags": ["api-discovery", "attack-surface", "openapi", "graphql", "wsdl", "traffic-analysis"],
+  "category": "recon",
+  "capabilities": ["rest-api-discovery", "graphql-discovery", "soap-wsdl-discovery", "websocket-discovery", "traffic-import", "active-probing"],
+  "entry": "c2/tools/vespasian/index.js",
+  "autoStart": false
+}

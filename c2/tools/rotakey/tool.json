@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "rotakey",
+  "name": "RotaKey",
+  "version": "1.0.0",
+  "description": "API key rotation and model fallback proxy; battle-tested on OpenRouter, supports Anthropic, OpenAI, and Gemini",
+  "author": "ProjectZeroDays",
+  "license": "MIT",
+  "tags": ["api-key-rotation", "model-fallback", "proxy", "openrouter", "anthropic", "openai", "gemini"],
+  "category": "infra",
+  "capabilities": ["key-rotation", "model-failover", "provider-spillover", "prometheus-metrics"],
+  "entry": "c2/tools/rotakey/index.js",
+  "autoStart": false
+}

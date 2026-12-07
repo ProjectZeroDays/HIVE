@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "echidna",
+  "name": "Echidna",
+  "version": "1.0.0",
+  "description": "Virtual LLM agent for Mythic C2; turns large language models into red team operators with skill agents and delegation bridge",
+  "author": "ProjectZeroDays",
+  "license": "MIT",
+  "tags": ["llm-agent", "mythic-c2", "red-team-operator", "skill-agents", "delegation-bridge"],
+  "category": "ai-pentest",
+  "capabilities": ["llm-agent-orchestration", "skill-agent-management", "mythic-integration", "campaign-automation"],
+  "entry": "c2/tools/echidna/index.js",
+  "autoStart": false
+}

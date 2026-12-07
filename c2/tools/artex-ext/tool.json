@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "artex-ext",
+  "name": "ARTEX-EXT",
+  "version": "0.3.32",
+  "description": "Audited, source-built English edition of ARTEX with OAST, Repeater & browser tools; autonomous multi-agent AI pentester",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["artex", "ai-pentest", "autonomous", "oast", "repeater", "browser-tools"],
+  "category": "ai-pentest",
+  "capabilities": ["multi-agent-pentesting", "exploit-verification", "attack-surface-mapping", "audited-source-build"],
+  "entry": "c2/tools/artex-ext/index.js",
+  "autoStart": false
+}

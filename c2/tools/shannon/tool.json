@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "shannon",
+  "name": "Shannon",
+  "version": "1.0.0",
+  "description": "AI pentester for web applications and APIs; analyzes source code, identifies attack vectors, and executes real exploits to prove vulnerabilities",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["web-pentest", "api-pentest", "source-code-analysis", "exploit-verification", "sarif"],
+  "category": "web",
+  "capabilities": ["source-code-analysis", "attack-vector-identification", "real-exploit-execution", "sarif-reporting", "cicd-integration"],
+  "entry": "c2/tools/shannon/index.js",
+  "autoStart": false
+}

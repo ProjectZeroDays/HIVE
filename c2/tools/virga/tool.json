@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "virga",
+  "name": "Virga",
+  "version": "1.0.0",
+  "description": "Modern C2 framework with local LLM embedded in beacon implants for autonomous post-exploitation",
+  "author": "ProjectZeroDays",
+  "license": "MIT",
+  "tags": ["c2", "llm-beacon", "autonomous-post-exploitation", "cross-platform", "http-https"],
+  "category": "c2",
+  "capabilities": ["c2-framework", "llm-embedded-beacons", "autonomous-post-exploitation", "session-management", "file-transfer"],
+  "entry": "c2/tools/virga/index.js",
+  "autoStart": false
+}

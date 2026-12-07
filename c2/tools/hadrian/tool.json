@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "hadrian",
+  "name": "Hadrian",
+  "version": "1.0.0",
+  "description": "API security testing framework for REST, GraphQL, and gRPC that validates authorization logic using role-based testing and YAML-driven templates",
+  "author": "ProjectZeroDays",
+  "license": "Apache-2.0",
+  "tags": ["api-security", "authorization", "bola", "bfla", "rest", "graphql", "grpc", "owasp-api-top-10"],
+  "category": "web",
+  "capabilities": ["role-based-authorization-testing", "mutation-testing", "yaml-templates", "sarif-reporting"],
+  "entry": "c2/tools/hadrian/index.js",
+  "autoStart": false
+}

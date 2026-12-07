@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "rat",
+  "name": "RAT",
+  "version": "1.6-beta",
+  "description": "Build powerful Remote Access Trojans with intuitive builder, featuring anti-VM bypass, Discord webhooks, and one-click EXE generation",
+  "author": "ProjectZeroDays",
+  "license": "MIT",
+  "tags": ["rat", "remote-access-trojan", "builder", "anti-vm", "discord-webhooks"],
+  "category": "c2",
+  "capabilities": ["remote-access", "trojan-builder", "anti-vm-bypass", "discord-exfiltration", "exe-generation"],
+  "entry": "c2/tools/rat/index.js",
+  "autoStart": false
+}
