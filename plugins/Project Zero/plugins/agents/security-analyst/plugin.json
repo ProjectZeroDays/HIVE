@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1",
+  "type": "agent",
+  "id": "security-analyst",
+  "name": "Security Analyst Agent",
+  "version": "1.0.0",
+  "description": "Performs security analysis of findings, correlates data across sources, and generates actionable security intelligence reports",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["security-analysis", "threat-intelligence", "vulnerability-analysis", "risk-assessment"],
+  "compatibility": {
+    "hive": ">=1.0.0",
+    "os": ["linux", "macos", "windows"]
+  },
+  "entry": "plugins/Project Zero/plugins/agents/security-analyst/index.js",
+  "model": "claude-opus-4-8",
+  "tools": ["Read", "WebFetch", "Write"],
+  "hiveRole": "security-analyst",
+  "hiveType": "analysis-agent",
+  "autoShip": true,
+  "capabilities": [
+    "threat-analysis",
+    "vulnerability-correlation",
+    "risk-scoring",
+    "report-generation",
+    "attack-path-analysis"
+  ],
+  "consensusRequired": false
+}

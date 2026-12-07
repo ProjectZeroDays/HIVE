@@ -417,6 +417,55 @@ All cyber, anonymity, and OSINT skills require Byzantine fault-tolerant consensu
 
 ---
 
+## Operation Modes
+
+HIVE supports four operation modes that control stealth, speed, and aggressiveness. Mode changes require Byzantine consensus (2/3 worker majority).
+
+| Mode | Name | Description | Best For |
+|------|------|-------------|----------|
+| `slow` | Quiet/Stealth | Max stealth, 3600s beacon, 3 proxy chains, TOR + DNSrypt | Long-term operations, high-security targets |
+| `medium` | Quick/Careful | Balanced speed/stealth, 600s beacon, 2 proxy chains | Standard engagements, general assessments |
+| `fast` | Visible/Efficient | Rapid execution, visible presence, 120s beacon | Time-sensitive engagements, low-security targets |
+| `aggressive` | Visible/Obvious | Maximum speed, full visibility, 30s beacon, stealth disabled | Red team exercises, CTF competitions |
+
+**Default mode:** `medium`
+
+**Mode switching:** Requires Byzantine consensus. Aggressive mode requires explicit confirmation.
+
+**Configure in:** `.hive/config.json` → `operationModes` section, or via `./hive-swarm setup`
+
+---
+
+## Windows Plugin Directory
+
+HIVE includes a Windows plugin directory at:
+
+```
+C:\Users\Project Zero\plugins\
+```
+
+| Subdirectory | Purpose |
+|-------------|---------|
+| `agents/` | Agent manifest files (JSON) |
+| `skills/` | Skill definitions (SKILL.md) |
+| `config/` | Plugin configuration (plugin-manifest.json, operation-modes.json) |
+| `modes/` | Operation mode configs (slow.json, medium.json, fast.json, aggressive.json) |
+| `scripts/` | PowerShell setup and helper scripts |
+| `logs/` | Plugin log files |
+
+**Setup script:** `C:\Users\Project Zero\plugins\scripts\hive-setup.ps1`
+
+Run the setup script from PowerShell:
+```powershell
+# Run first-time setup
+& "C:\Users\Project Zero\plugins\scripts\hive-setup.ps1"
+
+# Or with specific options
+& "C:\Users\Project Zero\plugins\scripts\hive-setup.ps1" -SkipBuild -SkipTailscale -SkipProviderKeys
+```
+
+---
+
 ## CLI Reference
 
 Hive ships as a single binary; day-to-day operation is via the UI and API.
@@ -432,6 +481,27 @@ hive -config /path/config.json   # explicit config path
 | Reset admin password | `./reset-password.sh` |
 | Update | `./update.sh` |
 | Build release | `./build.sh [--release]` |
+| First-time setup | `./hive setup` (interactive TUI) |
+| Configure HIVE | `./hive config` |
+| Manage AI providers | `./hive providers` |
+| Network tunnels | `./hive network` (Tailscale, Cloudflare, ngrok, Opentunnel) |
+| Database config | `./hive database` (Supabase or local SQLite) |
+| Cron jobs | `./hive cron` (keepalive, schedules) |
+| Keepalive check | `./hive keepalive` |
+| HIVE status | `./hive status` |
+| Windows setup | `C:\Users\Project Zero\plugins\scripts\hive-setup.ps1` |
+
+---
+
+## Operation Mode CLI
+
+```bash
+# Switch operation mode (requires consensus)
+./hive network --mode slow          # Stealth mode
+./hive network --mode medium        # Balanced mode (default)
+./hive network --mode fast          # Rapid execution mode
+./hive network --mode aggressive    # Maximum speed mode
+```
 
 ---
 

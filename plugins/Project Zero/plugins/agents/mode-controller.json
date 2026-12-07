@@ -1,0 +1,31 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "mode-controller",
+    "name": "Operation Mode Controller",
+    "version": "1.0.0",
+    "description": "Manages HIVE operation modes (Slow/Medium/Fast/Aggressive) with stealth, speed, and aggressiveness configurations. Controls beacon intervals, proxy chains, TOR routing, and all stealth parameters.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["mode-controller", "operation-mode", "stealth", "aggressiveness", "configuration"],
+    "compatibility": {
+        "hive": ">=1.0.0",
+        "os": ["linux", "macos", "windows"]
+    },
+    "entry": "agent/mode-controller.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "Write", "Bash", "WebFetch"],
+    "hiveRole": "mode-controller",
+    "hiveType": "mode-agent",
+    "autoShip": true,
+    "capabilities": [
+        "mode-switching",
+        "stealth-configuration",
+        "beacon-timing",
+        "proxy-chain-management",
+        "risk-assessment",
+        "mode-validation"
+    ],
+    "consensusRequired": true,
+    "modes": ["slow", "medium", "fast", "aggressive"]
+}

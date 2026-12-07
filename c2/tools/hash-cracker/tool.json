@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1",
+  "type": "tool",
+  "id": "hash-cracker",
+  "name": "Hash Cracker Tool",
+  "version": "1.0.0",
+  "description": "Cryptographic hash cracking tool supporting MD5, SHA1, SHA256, SHA512, NTLM, and bcrypt algorithms",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["hash-cracking", "password-cracking", "md5", "sha256", "ntlm", "bcrypt"],
+  "category": "offensive",
+  "supportedHashes": ["md5", "sha1", "sha256", "sha512", "ntlm", "bcrypt", "sha3-256"],
+  "attackModes": ["straight", "mask", "rule-based", "hybrid"],
+  "entry": "c2/tools/hash-cracker/index.js",
+  "autoStart": false
+}

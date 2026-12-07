@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1",
+  "type": "mcp-extension",
+  "id": "web-search-mcp",
+  "name": "Web Search MCP Extension",
+  "version": "1.0.0",
+  "description": "Web search MCP extension for searching the web and retrieving search results",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["web-search", "mcp", "search-engine", "osint"],
+  "compatibility": {
+    "hive": ">=1.0.0",
+    "os": ["linux", "macos", "windows"]
+  },
+  "capabilities": [
+    "search-web",
+    "search-images",
+    "search-videos",
+    "search-news",
+    "get-search-results",
+    "extract-page-content"
+  ],
+  "endpoint": "plugins/Project Zero/plugins/extensions/web-search-mcp/server.js",
+  "autoStart": true,
+  "authRequired": false
+}

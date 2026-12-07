@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1",
+  "type": "mcp-extension",
+  "id": "github-mcp",
+  "name": "GitHub MCP Extension",
+  "version": "1.0.0",
+  "description": "GitHub integration MCP server for repository management, issue tracking, and code operations",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["github", "mcp", "repository", "issues", "code-management"],
+  "compatibility": {
+    "hive": ">=1.0.0",
+    "os": ["linux", "macos", "windows"]
+  },
+  "capabilities": [
+    "list-repositories",
+    "create-issue",
+    "get-issue",
+    "update-issue",
+    "close-issue",
+    "list-pull-requests",
+    "create-pull-request",
+    "get-file-content",
+    "create-file",
+    "update-file",
+    "delete-file"
+  ],
+  "endpoint": "plugins/Project Zero/plugins/extensions/github-mcp/server.js",
+  "autoStart": true,
+  "authRequired": true,
+  "authType": "personal-access-token"
+}
