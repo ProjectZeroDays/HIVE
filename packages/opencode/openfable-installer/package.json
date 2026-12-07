@@ -1,0 +1,22 @@
+{
+  "name": "@openfable/installer",
+  "version": "1.0.0",
+  "description": "OpenFable CLI installer - Install OpenFable CLI globally with all dependencies",
+  "main": "install.js",
+  "bin": {
+    "openfable-install": "install.js"
+  },
+  "scripts": {
+    "install": "node install.js"
+  },
+  "keywords": ["opencode", "cli", "installer", "ai", "coding-agent"],
+  "author": "OpenFable Contributors",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ProjectZeroDays/OpenFable-v2.git"
+  },
+  "bin": {
+    "openfable-install": "install.js"
+  }
+}
