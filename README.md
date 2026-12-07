@@ -38,7 +38,7 @@
 ---
 
 ## Table of Contents
--
+
 - [Executive Summary](#executive-summary)
 - [Features](#features)
 - [Architecture](#architecture)
