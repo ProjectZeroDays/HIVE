@@ -279,19 +279,19 @@ The release binary embeds the exported frontend (`-tags embedui`); the result is
 
 ## Configuration
 
- HIVE reads `config.json` (override with ` HIVE_CONFIG`). Only database and skill root live here; LLM profiles and operational settings are managed in the UI.
+HIVE reads `config.json` (override with `HIVE_CONFIG`). Only database and skill root live here; LLM profiles and operational settings are managed in the UI.
 
 ```json
 {
   "database": {
     "host": "127.0.0.1",
     "port": 5432,
-    "user": " HIVE",
+    "user": "hive",
     "password": "change-me",
-    "dbname": " HIVE",
+    "dbname": "hive",
     "sslmode": "disable"
   },
-  "skill_dir": "/opt/ HIVE/skills"
+  "skill_dir": "/opt/hive/skills"
 }
 ```
 
@@ -299,13 +299,13 @@ The release binary embeds the exported frontend (`-tags embedui`); the result is
 
 | Variable | Purpose |
 |---|---|
-| ` HIVE_CONFIG` | path to config file |
-| ` HIVE_PG_DSN` | full PostgreSQL DSN |
-| ` HIVE_SKILL_DIR` | skill root directory |
+| `HIVE_CONFIG` | path to config file |
+| `HIVE_PG_DSN` | full PostgreSQL DSN |
+| `HIVE_SKILL_DIR` | skill root directory |
 
 LLM profiles (provider, model, base URL, keys, rate limits, failover priority) are created under **System → LLM** in the UI and stored in PostgreSQL. A one-time setup token gates the first-run admin account; it is printed once at startup.
 
-**Database defaults.** With no ` HIVE_PG_DSN` and no `database` section in the config file, the app connects to the built-in default `postgres:// HIVE: HIVE@127.0.0.1:5432/ HIVE?sslmode=disable` (the user/password/database the quick-start `init_install.sh` creates). While those default credentials are in effect, every login shows a prompt to rotate the database password; the new password is written into `config.json` (`0600`). Set ` HIVE_PG_DSN` or a `database` section to opt out of the defaults.
+**Database defaults.** With no `HIVE_PG_DSN` and no `database` section in the config file, the app connects to the built-in default `postgres://hive:hive@127.0.0.1:5432/hive?sslmode=disable` (the user/password/database the quick-start `init_install.sh` creates). While those default credentials are in effect, every login shows a prompt to rotate the database password; the new password is written into `config.json` (`0600`). Set `HIVE_PG_DSN` or a `database` section to opt out of the defaults.
 
 ---
 
@@ -325,14 +325,18 @@ LLM profiles (provider, model, base URL, keys, rate limits, failover priority) a
  HIVE ships as a single binary; day-to-day operation is via the UI and API.
 
 ```bash
- HIVE                      # start server (config from  HIVE_CONFIG or ./config.json)
- HIVE -config /path/config.json   # explicit config path
+./hive                                        # start with HIVE_CONFIG or ./config.json
+HIVE_CONFIG=/path/config.json ./hive         # explicit config file
+./hive -addr 127.0.0.1:8787 -proxy 127.0.0.1:8788 -data ./data
 ```
 
 Set `HIVE_CONFIG` to an explicit config file when needed; there is no active `-config` flag in the current runtime.
 
 | Surface | Command / path |
 |---|---|
+| HTTP listen address | `-addr 127.0.0.1:8787` |
+| Traffic proxy address | `-proxy 127.0.0.1:8788` (empty string disables it) |
+| Runtime data directory | `-data ./data` |
 | Service (systemd) | `systemctl status  HIVE` |
 | Reset admin password | `./reset-password.sh` |
 | Update | `./update.sh` |

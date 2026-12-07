@@ -1,0 +1,21 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "rea-static",
+    "name": "REA Static Analysis Agent",
+    "version": "1.0.0",
+    "description": "Performs static analysis of compiled and packaged targets through the rea MCP server. Extracts embedded secrets, hardcoded endpoints, native library review, string and constant extraction, managed code structure, and deobfuscation.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["rea", "static-analysis", "binary-analysis", "secrets-extraction"],
+    "compatibility": {
+        "hive": ">=1.0.0"
+    },
+    "entry": "agent/rea-static.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "WebFetch", "rea-mcp"],
+    "hiveRole": "static-analyst",
+    "hiveType": "rea-agent",
+    "autoShip": true,
+    "mcpRequired": ["rea"]
+}

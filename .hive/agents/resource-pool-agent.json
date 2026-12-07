@@ -1,0 +1,36 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "resource-pool-agent",
+    "name": "Resource Pool Agent",
+    "version": "1.0.0",
+    "description": "Aggregates and manages pooled resources from all team members (CPU, RAM, GPU, network) for intelligent task allocation.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["resource-pool", "resource-aggregation", "hardware-monitoring", "capacity-planning"],
+    "compatibility": {
+        "hive": ">=1.0.0",
+        "os": ["linux", "macos", "windows"]
+    },
+    "entry": "agent/resource-pool-agent.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "Bash", "WebFetch"],
+    "hiveRole": "resource-manager",
+    "hiveType": "resource-agent",
+    "autoShip": true,
+    "capabilities": [
+        "resource-aggregation",
+        "hardware-monitoring",
+        "capacity-planning",
+        "load-balancing",
+        "resource-allocation",
+        "performance-tracking"
+    ],
+    "consensusRequired": false,
+    "totalResources": {
+        "cpuCores": 0,
+        "ramGB": 0,
+        "gpuMemoryGB": 0,
+        "networkMbps": 0
+    }
+}

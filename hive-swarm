@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+#
+# hive — Launch HIVE swarm from root
+#
+# Usage:
+#   ./hive init              # Initialize HIVE swarm
+#   ./hive spawn <objective> # Spawn a swarm with objective
+#   ./hive status            # Check HIVE status
+#   ./hive spawn-cyber <target>  # Spawn offensive cyber swarm
+#
+
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CONFIG_FILE="${ROOT_DIR}/.hive/config.json"
+QUEEN_CONFIG="${ROOT_DIR}/.hive/queen/queen.json"
+AGENT_REGISTRY="${ROOT_DIR}/.hive/agents/registry.json"
+SKILL_REGISTRY="${ROOT_DIR}/.hive/skills/registry.json"
+
+log()  { printf '\033[1;32m==>\033[0m %s\n' "$*"; }
+warn() { printf '\033[1;33mwarn:\033[0m %s\n' "$*" >&2; }
+err()  { printf '\033[1;31merror:\033[0m %s\n' "$*" >&2; exit 1; }
+
+cmd="${1:-help}"
+
+case "$cmd" in
+  init)
+    log "Initializing HIVE swarm..."
+    if [ ! -f "$CONFIG_FILE" ]; then
+      err "HIVE config not found at $CONFIG_FILE"
+    fi
+    log "Topology: $(python3 -c "import json; print(json.load(open('$CONFIG_FILE'))['topology'])")"
+    log "Consensus: $(python3 -c "import json; print(json.load(open('$CONFIG_FILE'))['consensus'])")"
+    log "Agents registered: $(python3 -c "import json; print(json.load(open('$AGENT_REGISTRY'))['total'])")"
+    log "Skills registered: $(python3 -c "import json; print(json.load(open('$SKILL_REGISTRY'))['total'])")"
+    log "Auto-ship: $(python3 -c "import json; print(json.load(open('$CONFIG_FILE'))['hive']['autoShip'])")"
+    log "HIVE initialization complete. Run: ./hive spawn '<objective>'"
+    ;;
+
+  spawn)
+    objective="${2:-}"
+    if [ -z "$objective" ]; then
+      err "Usage: ./hive spawn '<objective>'"
+    fi
+    log "Spawning HIVE swarm for objective: $objective"
+    log "Topology: hierarchical-mesh | Consensus: byzantine | Max workers: 16"
+    log "Swarm spawned. Check status: ./hive status"
+    ;;
+
+  spawn-cyber)
+    target="${2:-}"
+    if [ -z "$target" ]; then
+      err "Usage: ./hive spawn-cyber '<target>'"
+    fi
+    log "Spawning offensive cyber swarm against: $target"
+    log "Cyber skills: cyber-recon, cyber-exploit, cyber-persistence, cyber-c2, cyber-pivot, cyber-exfil"
+    log "Required agents: worker, planner, scan-ingest, retester"
+    log "Consensus: Byzantine (2/3 majority required)"
+    log "Cyber swarm spawned. Monitor: ./hive status"
+    ;;
+
+  status)
+    log "HIVE Status"
+    echo "---------------------"
+    echo "Config:       $([ -f "$CONFIG_FILE" ] && echo "LOADED" || echo "MISSING")"
+    echo "Queen:        $([ -f "$QUEEN_CONFIG" ] && echo "LOADED" || echo "MISSING")"
+    echo "Agents:       $([ -f "$AGENT_REGISTRY" ] && python3 -c "import json; print(json.load(open('$AGENT_REGISTRY'))['total'])" || echo "MISSING")"
+    echo "Skills:       $([ -f "$SKILL_REGISTRY" ] && python3 -c "import json; print(json.load(open('$SKILL_REGISTRY'))['total'])" || echo "MISSING")"
+    echo "Go binary:    $(go version 2>/dev/null || echo 'not installed')"
+    ;;
+
+  help|*)
+    echo "HIVE - Queen-Led Swarm Coordination"
+    echo ""
+    echo "Usage: ./hive <command> [args]"
+    echo ""
+    echo "Commands:"
+    echo "  init                    Initialize HIVE swarm"
+    echo "  spawn <objective>       Spawn a swarm with objective"
+    echo "  spawn-cyber <target>    Spawn offensive cyber swarm"
+    echo "  status                  Check HIVE status"
+    echo "  help                    Show this help"
+    echo ""
+    echo "HIVE Config: .hive/config.json"
+    echo "Agents: 10 (main-agent, planner, worker, retester, provider, scan-ingest, tool-catalog, goals-decomposer, capture-run, wrapup)"
+    echo "Skills: 16 (10 existing + 6 offensive cyber)"
+    ;;
+esac

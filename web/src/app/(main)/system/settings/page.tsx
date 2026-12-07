@@ -41,6 +41,8 @@ export default function SystemSettingsPage() {
   const [injectWorker, setInjectWorker] = React.useState(true);
   // Experimental: noa context compaction (off by default).
   const [noaCompaction, setNoaCompaction] = React.useState(false);
+  // Keep-alive cron: keeps the HIVE instance awake via a cron job (off by default).
+  const [keepAlive, setKeepAlive] = React.useState(false);
   // Pure frontend preference: bypasses /api/settings, reads and writes localStorage directly.
   const sendMode = useChatSendMode();
 
@@ -58,6 +60,7 @@ export default function SystemSettingsPage() {
     setInjectPlanner(s.constraints_inject_planner !== false);
     setInjectWorker(s.constraints_inject_worker !== false);
     setNoaCompaction(!!s.noa_compaction);
+    setKeepAlive(!!s.keep_alive);
   }, []);
 
   const saveWorkers = () => {
@@ -161,6 +164,20 @@ export default function SystemSettingsPage() {
       })
       .catch((e) => {
         setNoaCompaction(!v); // revert on failure
+        toast.error(`Save failed: ${(e as Error).message}`);
+      });
+  };
+
+  const toggleKeepAlive = (v: boolean) => {
+    setKeepAlive(v); // optimistic
+    api
+      .setSettings({ keep_alive: v })
+      .then((s) => {
+        apply(s);
+        toast.success(v ? "Enabled keep-alive cron (runs every 5 minutes)" : "Disabled keep-alive cron");
+      })
+      .catch((e) => {
+        setKeepAlive(!v); // revert on failure
         toast.error(`Save failed: ${(e as Error).message}`);
       });
   };
@@ -442,6 +459,27 @@ export default function SystemSettingsPage() {
               checked={noaCompaction}
               disabled={!loaded}
               onCheckedChange={toggleNoaCompaction}
+            />
+          </CardContent>
+        </Card>
+
+        <Card className="mb-4 break-inside-avoid md:mb-6">
+          <CardHeader>
+            <CardTitle>Keep-alive cron</CardTitle>
+            <CardDescription>
+              Keeps the HIVE instance awake and reachable by running <code>hive keepalive</code> every 5 minutes via a cron job
+              ({keepAlive ? "On" : "Off"}). Installs / removes /etc/cron.d/hive-keepalive.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex items-center justify-between gap-4">
+            <Label htmlFor="keep-alive" className="text-sm font-normal text-muted-foreground">
+              Keep instance alive{keepAlive ? " · On" : " · Off"}
+            </Label>
+            <Switch
+              id="keep-alive"
+              checked={keepAlive}
+              disabled={!loaded}
+              onCheckedChange={toggleKeepAlive}
             />
           </CardContent>
         </Card>

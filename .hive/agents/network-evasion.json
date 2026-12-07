@@ -1,0 +1,31 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "network-evasion",
+    "name": "Network Evasion Agent",
+    "version": "1.0.0",
+    "description": "Handles network identity change, stealth operations, and anonymity management through MAC spoofing, hostname rotation, user-agent rotation, proxy chaining, and traffic pattern obfuscation. Coordinates Tor + DNSrypt, onion services, and tunneling for maximum anonymity.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["network-evasion", "anonymity", "stealth", "tor", "dnsrypt", "identity-change", "proxy-chain"],
+    "compatibility": {
+        "hive": ">=1.0.0",
+        "os": ["linux", "macos", "windows"]
+    },
+    "entry": "agent/network-evasion.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "WebFetch", "Bash", "Write"],
+    "hiveRole": "evasion",
+    "hiveType": "evasion-agent",
+    "autoShip": true,
+    "capabilities": [
+        "mac-spoofing",
+        "hostname-rotation",
+        "user-agent-rotation",
+        "proxy-chaining",
+        "traffic-obfuscation",
+        "dns-leak-prevention",
+        "tor-circuit-renewal",
+        "identity-isolation"
+    ]
+}

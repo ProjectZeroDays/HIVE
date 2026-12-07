@@ -1,0 +1,13 @@
+Package: hive
+Version: 1.0.0
+Section: security
+Priority: optional
+Architecture: amd64
+Depends: libc6, libssl3, ca-certificates, curl, wget, git, python3, nodejs, npm, postgresql, sqlite3
+Maintainer: ProjectZeroDays Contributors <maintainers@projectzerodays.com>
+Description: HIVE - Queen-Led Swarm Coordination for Offensive Security
+ HIVE turns high-level security objectives into verifiable offensive testing
+ with full receipts. Queen-led hierarchical swarm with Byzantine
+ fault-tolerant consensus, multi-agent coordination, and comprehensive
+ AI-powered security testing capabilities.
+Homepage: https://github.com/ProjectZeroDays/HIVE

@@ -23,7 +23,7 @@ go run ./cmd/hive -addr 127.0.0.1:8787 -proxy 127.0.0.1:8788
 npm --prefix web run dev
 ```
 
-The frontend defaults to `http://localhost:3000`; the API is on 8787 and the recording proxy on 8788. `bash dev.sh` starts both processes, but its printed frontend URL says 5173 even though the package script is plain `next dev`. `AUTOPENTEST_API` overrides the frontend's API rewrite destination.
+The frontend defaults to `http://localhost:3000`; the API is on 8787 and the recording proxy on 8788. `bash dev.sh` starts the backend, proxy, and Next.js dev server. `AUTOPENTEST_API` overrides the frontend's API rewrite destination.
 
 For the complete container deployment, configure `.env` from `.env.example`, including `POSTGRES_PASSWORD`, then run `docker compose up -d --build`. Compose builds the image from this checkout. Its PostgreSQL service is container-internal; it does not publish port 5432 for a host-side `go run`.
 
