@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1",
+  "type": "mode-config",
+  "id": "fast-mode",
+  "name": "Fast (Visible/Efficient)",
+  "version": "1.0.0",
+  "description": "Rapid execution with visible presence. Higher detection risk but faster completion.",
+  "category": "speed",
+  "settings": {
+    "beaconInterval": 120,
+    "timeout": 60,
+    "maxConcurrentTasks": 6,
+    "proxyChains": 1,
+    "torRouting": false,
+    "dnsEncryption": true,
+    "dnssecRequired": false,
+    "packetFragmentation": false,
+    "decoyTraffic": false,
+    "userAgentRotation": false,
+    "macSpoofing": false,
+    "hostnameRotation": false,
+    "timeDelayMin": 5,
+    "timeDelayMax": 30,
+    "jitterPercent": 10,
+    "riskTolerance": "high",
+    "autoEscalation": true,
+    "requireConsensus": false,
+    "logLevel": "normal",
+    "evidenceRetention": 7
+  },
+  "recommendedFor": [
+    "time-sensitive engagements",
+    "low-security targets",
+    "rapid assessment"
+  ],
+  "restrictions": [
+    "Consent required for aggressive actions",
+    "Rate limits must be respected",
+    "Evidence retention limited to 7 days"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1",
+  "type": "plugin",
+  "id": "code-execution",
+  "name": "Code Execution Extension",
+  "version": "1.0.0",
+  "description": "Execute code snippets in isolated environments across multiple languages",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["code-execution", "python", "javascript", "bash", "powershell", "sandbox"],
+  "compatibility": {
+    "hive": ">=1.0.0",
+    "os": ["linux", "macos", "windows"]
+  },
+  "capabilities": [
+    "execute-python",
+    "execute-javascript",
+    "execute-bash",
+    "execute-powershell",
+    "sandbox-isolation",
+    "timeout-control",
+    "output-capture"
+  ],
+  "entry": "plugins/Project Zero/plugins/extensions/code-execution/index.js",
+  "autoShip": true
+}

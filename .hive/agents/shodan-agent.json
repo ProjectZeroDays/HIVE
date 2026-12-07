@@ -1,0 +1,25 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "shodan-agent",
+    "name": "Shodan Agent",
+    "version": "1.0.0",
+    "description": "Internet device discovery agent. Searches for internet-connected devices, services, and vulnerabilities using the Shodan API under authorized engagement.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["shodan", "osint", "device-discovery", "service-discovery", "vulnerability-scanning"],
+    "compatibility": {
+        "hive": ">=1.0.0",
+        "os": ["linux", "macos", "windows"]
+    },
+    "entry": "agent/shodan-agent.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "WebFetch", "Write"],
+    "hiveRole": "osint",
+    "hiveType": "osint-agent",
+    "autoShip": true,
+    "mcpRequired": [],
+    "consensusRequired": true,
+    "targetTypes": ["ip-range", "domain", "organization"],
+    "outputTypes": ["device-list", "service-banners", "vulnerable-services", "geographic-distribution"]
+}

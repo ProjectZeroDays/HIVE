@@ -1,0 +1,28 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "ollama-provider",
+    "name": "Ollama Provider Agent",
+    "version": "1.0.0",
+    "description": "Manages local LLM execution through built-in Ollama or llama.cpp clients with GPU acceleration, context window optimization, and inference routing.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["ollama", "llamacpp", "llm-provider", "local-inference", "gpu-acceleration"],
+    "compatibility": {
+        "hive": ">=1.0.0",
+        "os": ["linux", "macos", "windows"]
+    },
+    "entry": "agent/ollama-provider.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "Write", "Bash"],
+    "hiveRole": "llm-provider",
+    "hiveType": "provider-agent",
+    "autoShip": true,
+    "capabilities": [
+        "ollama-management",
+        "llamacpp-management",
+        "gpu-acceleration",
+        "context-window-optimization",
+        "inference-routing"
+    ]
+}

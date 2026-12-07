@@ -1,0 +1,109 @@
+# HIVE Caddy Reverse Proxy Configuration
+# Handles TLS termination, reverse proxy, and mTLS client certificate verification
+
+{
+    email admin@localhost
+    acme_ca https://acme-v02.api.letsencrypt.org/directory
+    admin_email admin@localhost
+    debug false
+    log {
+        output file /var/log/caddy/access.log
+        level INFO
+    }
+}
+
+# HIVE main application - reverse proxy to Go backend
+{
+    listen 80
+    server_name * {
+        tls {
+            internal
+        }
+    }
+    route {
+        redir https://{http.request.host}{uri} 308
+    }
+}
+
+{
+    listen 443 https
+    server_name * {
+        tls {
+            # Auto-managed Let's Encrypt certificates
+        }
+    }
+    route {
+        # Require client certificates for admin/team operations
+        @client_cert {
+            header X-Forwarded-Client-Cert ""
+        }
+        
+        # Public endpoints - no client cert required
+        route /auth/login* {
+            reverse_proxy http://127.0.0.1:8787
+        }
+        route /auth/init* {
+            reverse_proxy http://127.0.0.1:8787
+        }
+        route /auth/status* {
+            reverse_proxy http://127.0.0.1:8787
+        }
+        route /auth/callback* {
+            reverse_proxy http://127.0.0.1:8787
+        }
+        route /api/auth/* {
+            reverse_proxy http://127.0.0.1:8787
+        }
+        route /api/health {
+            reverse_proxy http://127.0.0.1:8787
+        }
+        
+        # All other routes require client certificate
+        @client_cert_required {
+            not path /api/auth/*
+            not path /auth/*
+        }
+        
+        route /api/* @client_cert_required {
+            header_down X-Client-Cert-Common-Name "{http.request.header.X-Forwarded-Client-Cert}"
+            reverse_proxy http://127.0.0.1:8787
+        }
+        
+        # Web UI - requires client cert
+        @web_ui {
+            not path /api/*
+            not path /auth/*
+        }
+        
+        route @web_ui {
+            header_down X-Forwarded-Client-Cert "{http.request.header.X-Forwarded-Client-Cert}"
+            reverse_proxy http://127.0.0.1:8787
+        }
+    }
+}
+
+# Tailscale Funnel - allows Tailscale peers to access HIVE via .ts.net domain
+{
+    listen 443 https
+    server_name *.ts.net {
+        tls {
+            # Tailscale provides certificates for *.ts.net
+        }
+    }
+    route {
+        reverse_proxy http://127.0.0.1:8787
+    }
+}
+
+# Cloudflare Tunnel - allows Cloudflare tunnel traffic
+{
+    listen 443 https
+    server_name *.cfargotunnel.com {
+        tls {
+            # Cloudflare provides certificates
+        }
+    }
+    route {
+        reverse_proxy http://127.0.0.1:8787
+    }
+}

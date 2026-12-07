@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "1",
+  "type": "hive",
+  "id": "openfable-hive",
+  "name": "OpenFable Hive-Mind",
+  "version": "1.0.0",
+  "description": "Queen-led hierarchical swarm with Byzantine consensus for HIVE multi-agent offensive security coordination",
+  "author": "ProjectZeroDays Contributors",
+  "license": "AGPL-3.0",
+  "created": "2026-12-07",
+  "topology": "hierarchical-mesh",
+  "consensus": "byzantine",
+  "queen": {
+    "role": "queen",
+    "name": "openfable-queen",
+    "type": "strategic",
+    "maxWorkers": 32,
+    "weight": 3
+  },
+  "consensusSettings": {
+    "strategy": "byzantine",
+    "faultTolerance": "f < n/3",
+    "quorum": 2,
+    "weightedVoting": true
+  },
+  "memory": {
+    "type": "sqlite",
+    "wal": true,
+    "lruCache": true,
+    "consolidation": true
+  },
+  "operationModes": {
+    "default": "medium",
+    "available": ["slow", "medium", "fast", "aggressive"],
+    "requireConsensusForChange": true,
+    "requireConfirmationForAggressive": true,
+    "modeChangeCooldown": 300
+  },
+  "autoShip": true,
+  "agentSources": [
+    "agent/",
+    ".hive/agents/"
+  ],
+  "skillSources": [
+    "skills/",
+    ".hive/skills/"
+  ],
+  "pluginSources": [
+    "plugins/Project Zero/plugins/"
+  ]
+}

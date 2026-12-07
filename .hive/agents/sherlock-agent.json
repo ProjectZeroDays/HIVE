@@ -1,0 +1,25 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "sherlock-agent",
+    "name": "Sherlock Agent",
+    "version": "1.0.0",
+    "description": "Username-based social media OSINT agent. Searches across hundreds of social media platforms for username existence and profile discovery under authorized engagement.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["sherlock", "osint", "username", "social-media", "profile-discovery"],
+    "compatibility": {
+        "hive": ">=1.0.0",
+        "os": ["linux", "macos", "windows"]
+    },
+    "entry": "agent/sherlock-agent.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "WebFetch", "Write"],
+    "hiveRole": "osint",
+    "hiveType": "osint-agent",
+    "autoShip": true,
+    "mcpRequired": [],
+    "consensusRequired": true,
+    "targetTypes": ["username", "handle"],
+    "outputTypes": ["profile-existence", "profile-urls", "cross-platform-mapping"]
+}
