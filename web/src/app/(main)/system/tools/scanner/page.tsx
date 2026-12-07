@@ -15,7 +15,22 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { api } from "@/lib/api";
 
 type ScanTargetType = "ip" | "domain" | "mac" | "email" | "phone" | "username" | "url";
-type DeviceType = "camera" | "tv" | "mobile" | "iot" | "desktop" | "laptop" | "server" | "router" | "printer" | "nas" | "smart-tv" | "game-console" | "medical-device" | "industrial-control" | "unknown";
+type DeviceType =
+  | "camera"
+  | "tv"
+  | "mobile"
+  | "iot"
+  | "desktop"
+  | "laptop"
+  | "server"
+  | "router"
+  | "printer"
+  | "nas"
+  | "smart-tv"
+  | "game-console"
+  | "medical-device"
+  | "industrial-control"
+  | "unknown";
 
 interface ScanTarget {
   id: string;
@@ -54,7 +69,7 @@ const DEFAULT_TARGET_TYPES: ScanTargetType[] = ["ip", "domain", "mac", "email", 
 
 export default function NetworkScannerPage() {
   const [target, setTarget] = React.useState("");
-  const [targetType, setTargetType] = useState<ScanTargetType>("ip");
+  const [targetType, setTargetType] = React.useState<ScanTargetType>("ip");
   const [deviceTypes, setDeviceTypes] = React.useState<DeviceType[]>([]);
   const [scanResults, setScanResults] = React.useState<ScanResult[]>([]);
   const [scanning, setScanning] = React.useState(false);
@@ -118,7 +133,7 @@ export default function NetworkScannerPage() {
               <CardDescription>Scan targets for open ports, services, and vulnerabilities</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <form onSubmit={handleScan} className="space-y-4 max-w-2xl">
+              <form onSubmit={handleScan} className="flex flex-col gap-4 max-w-2xl">
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="target">Target</Label>
                   <div className="flex gap-2">
@@ -137,43 +152,43 @@ export default function NetworkScannerPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-2">
                     <Label htmlFor="targetType">Target Type</Label>
-                      <select
-                        className="border border-input bg-background rounded-md px-3 py-2 text-sm"
-                        value={targetType}
-                        onChange={(e) => setTargetType(e.target.value as ScanTargetType)}
-                      >
-                        {DEFAULT_TARGET_TYPES.map((t) => (
-                          <option key={t} value={t}>
-                            {t.charAt(0).toUpperCase() + t.slice(1)}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="flex flex-col gap-2">
-                      <Label htmlFor="deviceTypes">Device Types</Label>
-                      <div className="flex flex-wrap gap-2">
-                        {DEVICE_TYPES.map((dt) => (
-                          <label key={dt.id} className="flex items-center gap-2 cursor-pointer p-2 rounded hover:bg-muted/50">
-                            <input
-                              type="checkbox"
-                              checked={deviceTypes.includes(dt.id)}
-                              onChange={() => {
-                                setDeviceTypes(prev =>
-                                  prev.includes(dt.id)
-                                    ? prev.filter((t) => t !== dt.id)
-                                    : [...prev, dt.id]
-                                )}
-                            />
-                            <span>{dt.label}</span>
-                          </label>
-                        ))}
-                      </div>
+                    <select
+                      className="border border-input bg-background rounded-md px-3 py-2 text-sm"
+                      value={targetType}
+                      onChange={(e) => setTargetType(e.target.value as ScanTargetType)}
+                    >
+                      {DEFAULT_TARGET_TYPES.map((t) => (
+                        <option key={t} value={t}>
+                          {t.charAt(0).toUpperCase() + t.slice(1)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="deviceTypes">Device Types</Label>
+                    <div className="flex flex-wrap gap-2">
+                      {DEVICE_TYPES.map((dt) => (
+                        <label key={dt.id} className="flex items-center gap-2 cursor-pointer p-2 rounded hover:bg-muted/50">
+                          <input
+                            type="checkbox"
+                            checked={deviceTypes.includes(dt.id)}
+                            onChange={() => {
+                              setDeviceTypes((prev) =>
+                                prev.includes(dt.id)
+                                  ? prev.filter((t) => t !== dt.id)
+                                  : [...prev, dt.id]
+                              );
+                            }}
+                          />
+                          <span>{dt.label}</span>
+                        </label>
+                      ))}
                     </div>
                   </div>
-                  <Button type="submit" disabled={loading || !target} className="w-full">
-                    {scanning ? "Scanning..." : "Start Network Scan"}
-                  </Button>
                 </div>
+                <Button type="submit" disabled={loading || !target} className="w-full">
+                  {scanning ? "Scanning..." : "Start Network Scan"}
+                </Button>
               </form>
             </CardContent>
           </Card>
@@ -181,7 +196,9 @@ export default function NetworkScannerPage() {
           {scanResults.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle>Scan Results ({results.length} devices found)</CardTitle>
+                <CardTitle className="flex items-center gap-2">
+                  <ScanIcon className="h-4 w-4" /> Scan Results
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="overflow-x-auto">
@@ -198,9 +215,9 @@ export default function NetworkScannerPage() {
                     <TableBody>
                       {scanResults.map((r, i) => (
                         <TableRow key={i} className="border-b border-border">
-                          <TableCell className="font-mono text-xs">{r.target}</td>
-                          <TableCell className="text-xs capitalize">{r.deviceType}</td>
-                          <TableCell className="font-mono text-xs">{r.openPorts.join(", ") || "none"}</td>
+                          <TableCell className="font-mono text-xs">{r.target}</TableCell>
+                          <TableCell className="text-xs capitalize">{r.deviceType}</TableCell>
+                          <TableCell className="font-mono text-xs">{r.openPorts.join(", ") || "none"}</TableCell>
                           <TableCell className="text-sm">
                             {r.services.map((s) => `${s.service} (${s.port})`).join(", ") || "none"}
                           </TableCell>
@@ -225,30 +242,25 @@ export default function NetworkScannerPage() {
               <CardTitle>Target Management</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                <div className="flex items-center gap-2">
-                  <Input
-                    placeholder="Add target (IP, domain, email, etc.)"
-                    className="flex-1"
-                  />
-                  <Button onClick={handleAddTarget}>Add Target</Button>
-                </div>
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHeaderCell>Target</TableHeaderCell>
-                        <TableHeaderCell>Type</TableHeaderCell>
-                        <TableHeaderCell>Categories</TableHeaderCell>
-                        <TableHeaderCell>Actions</TableHeaderCell>
-                      </TableRow>
-                    </TableHeader>
+              <div className="flex items-center gap-2">
+                <Input placeholder="Add target (IP, domain, email, etc.)" className="flex-1" />
+                <Button onClick={handleAddTarget}>Add Target</Button>
+              </div>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHeaderCell>Target</TableHeaderCell>
+                      <TableHeaderCell>Type</TableHeaderCell>
+                      <TableHeaderCell>Categories</TableHeaderCell>
+                      <TableHeaderCell>Actions</TableHeaderCell>
+                    </TableRow>
                     <TableBody>
                       {/* Target list would go here */}
                     </TableBody>
                   </Table>
                 </div>
-              </div>
+              </CardContent>
             </Card>
           </TabsContent>
 

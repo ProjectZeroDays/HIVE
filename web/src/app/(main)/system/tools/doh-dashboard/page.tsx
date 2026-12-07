@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
@@ -79,7 +79,7 @@ export default function DoHDashboardPage() {
           <h1 className="text-2xl font-bold tracking-tight">DNS over HTTPS Setup</h1>
           <p className="text-muted-foreground">Configure DNS over HTTPS for stealth traffic routing through Google DNS</p>
         </div>
-        <Badge variant={tunnelStatus.connected ? "success" : "secondary"}>
+        <Badge variant={tunnelStatus.connected ? "default" : "secondary"}>
           {tunnelStatus.connected ? "Tunnel Active" : "Disconnected"}
         </Badge>
       </div>
@@ -161,10 +161,10 @@ export default function DoHDashboardPage() {
                   <TableBody>
                     {config.dohServers.map((s: any, i: number) => (
                       <TableRow key={i} className="border-b border-border">
-                        <TableCell className="font-mono text-xs">{s.name}</td>
-                        <TableCell className="font-mono text-xs">{s.endpoint}</td>
-                        <TableCell className="font-mono text-xs">{s.ipAddress}</td>
-                        <TableCell className="text-xs capitalize">{s.country}</td>
+                        <TableCell className="font-mono text-xs">{s.name}</TableCell>
+                        <TableCell className="font-mono text-xs">{s.endpoint}</TableCell>
+                        <TableCell className="font-mono text-xs">{s.ipAddress}</TableCell>
+                        <TableCell className="text-xs capitalize">{s.country}</TableCell>
                         <TableCell className="text-xs">
                           <Badge variant={s.supportsDNSSEC ? "default" : "secondary"}>
                             {s.supportsDNSSEC ? "Enabled" : "Disabled"}
@@ -175,68 +175,70 @@ export default function DoHDashboardPage() {
                             {s.noLogging ? "Enabled" : "Disabled"}
                           </Badge>
                         </TableCell>
-                        <TableCell className="font-mono text-xs">{s.latency}ms</td>
+                        <TableCell className="font-mono text-xs">{s.latency}ms</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
                 </Table>
               </div>
-            </Card>
-          </TabsContent>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-          <TabsContent value="tunnel" className="mt-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Tunnel Status</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="text-sm font-medium">Connection Status</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="flex items-center gap-2">
-                        <Badge variant={tunnelStatus.connected ? "success" : "secondary"}>
-                          {tunnelStatus.connected ? "Connected" : "Disconnected"}
-                        </Badge>
-                      </div>
-                    </CardContent>
-                  </Card>
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="text-sm font-medium">Bytes Sent</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="font-mono text-sm">{tunnelStatus.bytesSent}</p>
-                    </CardContent>
-                  </Card>
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="text-sm font-medium">Last Ping</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="font-mono text-sm">{tunnelStatus.lastPing}ms</p>
-                    </CardContent>
-                  </Card>
-                </div>
-                <div className="flex gap-2">
-                  <Button
-                    onClick={handleToggleTunnel}
-                    disabled={loading}
-                    variant={tunnelStatus.connected ? "destructive" : "default"}
-                  >
-                    {tunnelStatus.connected ? "Disconnect Tunnel" : "Connect Tunnel"}
-                  </Button>
-                  <Button onClick={handleTestConnection} disabled={loading}>
-                    Test Connection
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
-      </div>
+        <TabsContent value="tunnel" className="mt-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Tunnel Status</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Network className="h-4 w-4" /> Connection Status
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex items-center gap-2">
+                      <Badge variant={tunnelStatus.connected ? "default" : "secondary"}>
+                        {tunnelStatus.connected ? "Connected" : "Disconnected"}
+                      </Badge>
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-sm font-medium">Bytes Sent</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="font-mono text-sm">{tunnelStatus.bytesSent}</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-sm font-medium">Last Ping</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="font-mono text-sm">{tunnelStatus.lastPing}ms</p>
+                  </CardContent>
+                </Card>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  onClick={handleToggleTunnel}
+                  disabled={loading}
+                  variant={tunnelStatus.connected ? "destructive" : "default"}
+                >
+                  {tunnelStatus.connected ? "Disconnect Tunnel" : "Connect Tunnel"}
+                </Button>
+                <Button onClick={handleTestConnection} disabled={loading}>
+                  Test Connection
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

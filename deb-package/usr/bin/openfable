@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="/home/node/openfable"
+export PATH="$HOME/.bun/bin:$PATH"
+exec bun run --conditions=browser "$ROOT/packages/opencode/src/index.ts" "$@"

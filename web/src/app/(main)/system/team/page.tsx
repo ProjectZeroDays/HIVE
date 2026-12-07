@@ -38,17 +38,17 @@ export default function TeamManagementPage() {
     }
   };
 
-  const handleModeChange = async (newMode: string) => {
-    setMode(newMode);
+  const handleModeChange = async (modeId: string) => {
+    setMode(modeId);
     try {
       await api.post("/api/team/sync-stealth", {
-        mode: newMode,
-        beaconInterval: newMode === "slow" ? 3600 : newMode === "fast" ? 120 : newMode === "aggressive" ? 30 : 600,
-        proxyChains: newMode === "slow" ? 3 : newMode === "fast" ? 1 : newMode === "aggressive" ? 0 : 2,
-        torRouting: newMode !== "aggressive",
-        dnsEncryption: newMode !== "aggressive",
-        dnssecRequired: newMode !== "aggressive",
-        riskTolerance: newMode === "slow" ? "low" : newMode === "fast" ? "high" : newMode === "aggressive" ? "extreme" : "medium"
+        mode: modeId,
+        beaconInterval: modeId === "slow" ? 3600 : modeId === "fast" ? 120 : modeId === "aggressive" ? 30 : 600,
+        proxyChains: modeId === "slow" ? 3 : modeId === "fast" ? 1 : modeId === "aggressive" ? 0 : 2,
+        torRouting: modeId !== "aggressive",
+        dnsEncryption: modeId !== "aggressive",
+        dnssecRequired: modeId !== "aggressive",
+        riskTolerance: modeId === "slow" ? "low" : modeId === "fast" ? "high" : modeId === "aggressive" ? "extreme" : "medium",
       });
     } catch (err) {
       console.error("Failed to sync stealth settings", err);
@@ -56,17 +56,21 @@ export default function TeamManagementPage() {
   };
 
   const handleAddMember = async () => {
-    // Would open a modal to add a new team member
     console.log("Add member clicked");
   };
 
   const severityColor = (severity: string) => {
     switch (severity?.toLowerCase()) {
-      case "critical": return "destructive";
-      case "high": return "destructive";
-      case "medium": return "warning";
-      case "low": return "secondary";
-      default: return "outline";
+      case "critical":
+        return "destructive";
+      case "high":
+        return "destructive";
+      case "medium":
+        return "warning";
+      case "low":
+        return "secondary";
+      default:
+        return "outline";
     }
   };
 
@@ -113,8 +117,8 @@ export default function TeamManagementPage() {
                     members.map((m: any) => (
                       <div key={m.id} className="flex items-center justify-between p-2 border rounded-md bg-muted">
                         <div>
-                          <div className="font-medium">{m.username}</td>
-                          <div className="text-xs text-muted-foreground">{m.role}</td>
+                          <div className="font-medium">{m.username}</div>
+                          <div className="text-xs text-muted-foreground">{m.role}</div>
                         </div>
                         <Badge variant={m.isOnline ? "default" : "secondary"}>
                           {m.isOnline ? "Online" : "Offline"}
@@ -140,28 +144,28 @@ export default function TeamManagementPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="p-3 border rounded-lg">
                     <p className="text-xs text-muted-foreground">CPU Cores</p>
-                    <p className="text-xl font-bold">{resources.totalCpuCores || 0}</td>
+                    <p className="text-xl font-bold">{resources.totalCpuCores || 0}</p>
                   </div>
                   <div className="p-3 border rounded-lg">
                     <p className="text-xs text-muted-foreground">RAM (GB)</p>
-                    <p className="text-xl font-bold">{resources.totalRamGB || 0}</td>
+                    <p className="text-xl font-bold">{resources.totalRamGB || 0}</p>
                   </div>
                   <div className="p-3 border rounded-lg">
                     <p className="text-xs text-muted-foreground">GPU Memory</p>
-                    <p className="text-xl font-bold">{resources.totalGPU || 0}</td>
+                    <p className="text-xl font-bold">{resources.totalGPU || 0}</p>
                   </div>
                   <div className="p-3 border rounded-lg">
                     <p className="text-xs text-muted-foreground">Network (Mbps)</p>
-                    <p className="text-xl font-bold">{resources.totalNetwork || 0}</td>
+                    <p className="text-xl font-bold">{resources.totalNetwork || 0}</p>
                   </div>
                 </div>
                 <div className="flex justify-between mt-4">
                   <span className="text-xs text-muted-foreground">Available CPU</span>
-                  <span className="font-mono text-sm">{resources.availableCpuCores || 0}</td>
+                  <span className="font-mono text-sm">{resources.availableCpuCores || 0}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-xs text-muted-foreground">Available RAM</span>
-                  <span className="font-mono text-sm">{resources.availableRamGB || 0}</td>
+                  <span className="font-mono text-sm">{resources.availableRamGB || 0}</span>
                 </div>
               </CardContent>
             </Card>
@@ -190,15 +194,15 @@ export default function TeamManagementPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {members.map((m: any) => (
+                    {members.map((m) => (
                       <TableRow key={m.id} className="border-b border-border">
-                        <TableCell className="font-mono text-xs">{m.username}</td>
-                        <TableCell className="text-sm">{m.role}</td>
-                        <TableCell className="font-mono text-xs">{m.cpuCores}</td>
-                        <TableCell className="font-mono text-xs">{m.ramGB}</td>
-                        <TableCell className="font-mono text-xs">{m.gpuMemoryGB}</td>
-                        <TableCell className="font-mono text-xs">{m.networkMbps}</td>
-                        <TableCell className="font-mono text-xs">{m.currentTasks}/{m.maxTasks}</td>
+                        <TableCell className="font-mono text-xs">{m.username}</TableCell>
+                        <TableCell className="text-sm">{m.role}</TableCell>
+                        <TableCell className="font-mono text-xs">{m.cpuCores}</TableCell>
+                        <TableCell className="font-mono text-xs">{m.ramGB}</TableCell>
+                        <TableCell className="font-mono text-xs">{m.gpuMemoryGB}</TableCell>
+                        <TableCell className="font-mono text-xs">{m.networkMbps}</TableCell>
+                        <TableCell className="font-mono text-xs">{m.currentTasks}/{m.maxTasks}</TableCell>
                         <TableCell className="text-xs">
                           <Badge variant={m.isOnline ? "default" : "secondary"}>
                             {m.status}
@@ -209,40 +213,38 @@ export default function TeamManagementPage() {
                   </TableBody>
                 </Table>
               </div>
-            </Card>
-          </TabsContent>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-          <TabsContent value="modes" className="mt-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Operation Mode</CardTitle>
-                <CardDescription>Set the global operation mode for the entire team</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {[
-                    { id: "slow", name: "Slow (Quiet/Stealth)", desc: "Max stealth, minimal detection risk" },
-                    { id: "medium", name: "Medium (Quick/Careful)", desc: "Balanced speed and stealth" },
-                    { id: "fast", name: "Fast (Visible/Efficient)", desc: "Rapid execution, higher detection risk" },
-                    { id: "aggressive", name: "Aggressive (Visible/Obvious)", desc: "Maximum speed, full visibility" }
-                  ].map((m: any) => (
-                    <Card key={m.id} className={`cursor-pointer p-4 border rounded-lg ${mode === m.id ? "border-primary bg-muted/50" : "border-transparent hover:border-muted/50"}`} onClick={() => handleModeChange(m.id)}>
+        <TabsContent value="modes" className="mt-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Operation Mode</CardTitle>
+              <CardDescription>Set the global operation mode for the entire team</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {MODES.map((pid) => {
+                  const isSelected = mode === pid;
+                  return (
+                    <Card key={pid} className={`cursor-pointer p-4 border rounded-lg ${mode === pid ? "border-primary bg-muted/50" : "border-transparent hover:border-muted/50"}`} onClick={() => handleModeChange(pid)}>
                       <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-lg flex items-center justify-center {mode === m.id ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}">
-                          {mode === m.id ? <Check className="w-4 h-4" /> : <Circle className="w-3 h-3" />}
+                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${mode === pid ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
+                          {mode === pid ? <Check className="w-4 h-4" /> : <Circle className="w-3 h-3" />}
                         </div>
                         <div>
-                          <div className="font-medium">{m.name}</td>
-                          <div className="text-xs text-muted-foreground">{m.desc}</td>
+                          <div className="font-medium">{pid}</div>
+                          <div className="text-xs text-muted-foreground">{pid}</div>
                         </div>
                       </div>
                     </Card>
-                  ))}
+                  )}
                 </div>
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center gap-2">
                     <Label>Beacon Interval</Label>
-                    <span className="font-mono text-sm">{mode === "slow" ? "3600s" : mode === "fast" ? "120s" : mode === "aggressive" ? "30s" : "600s"}</td>
+                    <span className="font-mono text-xs">{mode === "slow" ? "3600s" : mode === "fast" ? "120s" : mode === "aggressive" ? "30s" : "600s"}</span>
                   </div>
                   <Slider value={mode === "slow" ? 3600 : mode === "fast" ? 120 : mode === "aggressive" ? 30 : 600} min={30} max={3600} step={30} />
                 </div>

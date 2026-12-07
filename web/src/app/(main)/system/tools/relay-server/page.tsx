@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Server, Shield, CheckCircle, AlertTriangle, Globe, Network } from "lucide-react";
+import { Server, Shield, Monitor, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -15,16 +15,11 @@ import { Switch } from "@/components/ui/switch";
 import { api } from "@/lib/api";
 
 export default function RelayServerPage() {
-  const [servers, setServers] = React.useState<any[]>([
-    { id: "google-dns-1", name: "Google DNS", ip: "8.8.8.8", port: 443, supportsDNSOH: true, supportsDNSSEC: true, noLogging: true, country: "US", latency: 30, bandwidth: 1000, uptime: 99.9 },
-    { id: "cloudflare-1", name: "Cloudflare DNS", ip: "1.1.1.1", port: 443, supportsDNSOH: true, supportsDNSSEC: true, noLogging: true, country: "US", latency: 25, bandwidth: 1000, uptime: 99.9 },
-    { id: "quad9-1", name: "Quad9 DNS", ip: "9.9.9.9", port: 443, supportsDNSOH: true, supportsDNSSEC: true, noLogging: true, country: "CH", latency: 45, bandwidth: 1000, uptime: 99.9 },
-  ]);
+  const [servers, setServers] = React.useState<any[]>([]);
   const [selectedRelay, setSelectedRelay] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
 
   const handleAddServer = () => {
-    // Would open a dialog to add a new relay server
     console.log("Add relay server clicked");
   };
 
@@ -33,16 +28,22 @@ export default function RelayServerPage() {
   };
 
   const handleRemoveServer = (id: string) => {
-    setServers(prev => prev.filter(s => s.id !== id));
+    setServers((prev) => prev.filter((s) => s.id !== id));
     if (selectedRelay === id) setSelectedRelay(null);
   };
 
   const severityColor = (status: string) => {
-    switch (status) {
-      case "active": return "default";
-      case "warning": return "warning";
-      case "offline": return "destructive";
-      default: return "secondary";
+    switch (severity?.toLowerCase()) {
+      case "critical":
+        return "destructive";
+      case "high":
+        return "destructive";
+      case "medium":
+        return "warning";
+      case "low":
+        return "secondary";
+      default:
+        return "outline";
     }
   };
 
@@ -53,9 +54,7 @@ export default function RelayServerPage() {
           <h1 className="text-2xl font-bold tracking-tight">Relay Server Management</h1>
           <p className="text-muted-foreground">Manage DNS over HTTPS relay servers for stealth traffic routing</p>
         </div>
-        <Button variant="outline" onClick={handleAddServer}>
-          Add Relay Server
-        </Button>
+        <Badge variant="default">Relay Management</Badge>
       </div>
 
       <Tabs defaultValue="servers" className="w-full">
@@ -81,16 +80,15 @@ export default function RelayServerPage() {
                   <TableHeaderCell>Uptime</TableHeaderCell>
                   <TableHeaderCell>Status</TableHeaderCell>
                   <TableHeaderCell>Actions</TableHeaderCell>
-                  <TableHeaderCell></TableHeaderCell>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {servers.map((server) => (
                   <TableRow key={server.id} className="border-b border-border">
-                    <TableCell className="font-mono text-xs">{server.name}</td>
-                    <TableCell className="font-mono text-xs">{server.ip}</td>
-                    <TableCell className="font-mono text-xs">{server.port}</td>
-                    <TableCell className="text-xs capitalize">{server.country}</td>
+                    <TableCell className="font-mono text-xs">{server.name}</TableCell>
+                    <TableCell className="font-mono text-xs">{server.ip}</TableCell>
+                    <TableCell className="font-mono text-xs">{server.port}</TableCell>
+                    <TableCell className="text-xs capitalize">{server.country}</TableCell>
                     <TableCell className="text-xs">
                       <Badge variant={server.supportsDNSOH ? "default" : "secondary"}>
                         {server.supportsDNSOH ? "Yes" : "No"}
@@ -106,16 +104,20 @@ export default function RelayServerPage() {
                         {server.noLogging ? "Yes" : "No"}
                       </Badge>
                     </TableCell>
-                    <TableCell className="font-mono text-xs">{server.latency}ms</td>
-                    <TableCell className="font-mono text-xs">{server.uptime}%</td>
+                    <TableCell className="font-mono text-xs">{server.latency}ms</TableCell>
+                    <TableCell className="font-mono text-xs">{server.uptime}%</TableCell>
                     <TableCell className="text-xs">
-                      <Badge variant={severityColor(server.uptime > 99 ? "active" : server.latency > 100 ? "warning" : "offline")}>
+                      <Badge variant={server.uptime > 99 ? "default" : server.latency > 100 ? "warning" : "destructive"}>
                         {server.uptime > 99 ? "Active" : server.latency > 100 ? "Warning" : "Offline"}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-xs">
-                      <Button size="sm" onClick={() => setSelectedRelay(server)}>Select</Button>
-                      <Button variant="destructive" size="sm" onClick={() => handleRemoveServer(server.id)}>Delete</Button>
+                      <Button variant="outline" size="sm" onClick={() => setSelectedRelay(server)}>
+                        Select
+                      </Button>
+                      <Button variant="destructive" size="sm" onClick={() => handleRemoveServer(server.id)}>
+                        Delete
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -133,7 +135,7 @@ export default function RelayServerPage() {
             <CardContent className="space-y-4">
               <div className="flex items-center justify-between p-3 border rounded-lg">
                 <div>
-                  <Label>Require DNS over HTTPS</Label>
+                  <Label>Enable DNS over HTTPS</Label>
                   <p className="text-xs text-muted-foreground">Only use servers with DNS over HTTPS support</p>
                 </div>
                 <Switch defaultChecked />
@@ -155,18 +157,18 @@ export default function RelayServerPage() {
               <div className="flex items-center justify-between p-3 border rounded-lg">
                 <div>
                   <Label>Max Latency (ms)</Label>
-                  <input className="border border-input bg-background rounded-md px-3 py-2 text-sm" type="number" value="100" />
+                  <input type="number" defaultValue="100" className="border border-input bg-background rounded-md px-3 py-2 text-sm" />
                 </div>
                 <div className="flex items-center justify-between p-3 border rounded-lg">
                   <div>
                     <Label>Minimum Uptime (%)</Label>
-                    <input className="border border-input bg-background rounded-md px-3 py-2 text-sm" type="number" value="99" />
+                    <input type="number" defaultValue="99" className="border border-input bg-background rounded-md px-3 py-2 text-sm" />
                   </div>
                 </div>
                 <div className="flex items-center justify-between p-3 border rounded-lg">
                   <div>
                     <Label>Minimum Bandwidth (Mbps)</Label>
-                    <input className="border border-input bg-background rounded-md px-3 py-2 text-sm" type="number" value="100" />
+                    <input type="number" defaultValue="100" className="border border-input bg-background rounded-md px-3 py-2 text-sm" />
                   </div>
                 </div>
               </CardContent>
@@ -195,15 +197,15 @@ export default function RelayServerPage() {
                     <TableBody>
                       {servers.map((server) => (
                         <TableRow key={server.id} className="border-b border-border">
-                          <TableCell className="font-mono text-xs">{server.name}</td>
+                          <TableCell className="font-mono text-xs">{server.name}</TableCell>
                           <TableCell className="text-xs">
                             <Badge variant={server.uptime > 99 ? "default" : "secondary"}>
                               {server.uptime > 99 ? "Online" : "Offline"}
                             </Badge>
                           </TableCell>
-                          <TableCell className="font-mono text-xs">{server.latency}ms</td>
-                          <TableCell className="font-mono text-xs">{server.uptime}%</td>
-                          <TableCell className="font-mono text-xs">just now</td>
+                          <TableCell className="font-mono text-xs">{server.latency}ms</TableCell>
+                          <TableCell className="font-mono text-xs">{server.uptime}%</TableCell>
+                          <TableCell className="font-mono text-xs">just now</TableCell>
                           <TableCell className="text-xs">
                             <Button variant="outline" size="sm">Test</Button>
                           </TableCell>
