@@ -1,0 +1,29 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "network-manager",
+    "name": "Network Manager Agent",
+    "version": "1.0.0",
+    "description": "Manages network tunneling across Tailscale, Opentunnel.xyz, Cloudflare Tunnel, and ngrok with intelligent incompatibility prevention and AI-recommended settings.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["network-manager", "tailscale", "opentunnel", "cloudflare-tunnel", "ngrok", "tunneling"],
+    "compatibility": {
+        "hive": ">=1.0.0",
+        "os": ["linux", "macos", "windows"]
+    },
+    "entry": "agent/network-manager.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "WebFetch", "Bash", "Write"],
+    "hiveRole": "network-manager",
+    "hiveType": "network-agent",
+    "autoShip": true,
+    "capabilities": [
+        "tailscale-management",
+        "opentunnel-management",
+        "cloudflare-tunnel-management",
+        "ngrok-management",
+        "incompatibility-prevention",
+        "ai-recommended-settings"
+    ]
+}

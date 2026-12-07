@@ -1,0 +1,30 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "ducky-encoder",
+    "name": "Ducky Script Encoder Agent",
+    "version": "1.0.0",
+    "description": "Encodes Ducky Script for Hak5 Rubber Ducky and O.MG cable implants, converting human-readable keystroke scripts into binary inject.bin format.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["ducky", "rubber-ducky", "omg", "hid", "keystroke-injection", "implant"],
+    "compatibility": {
+        "hive": ">=1.0.0",
+        "os": ["linux", "macos", "windows"]
+    },
+    "entry": "agent/ducky-encoder.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "Write", "Bash"],
+    "hiveRole": "implant-encoder",
+    "hiveType": "encoder-agent",
+    "autoShip": true,
+    "capabilities": [
+        "ducky-script-encoding",
+        "hid-report-generation",
+        "inject-bin-creation",
+        "variable-substitution",
+        "keyboard-layout-support"
+    ],
+    "consensusRequired": false,
+    "mcpRequired": []
+}
