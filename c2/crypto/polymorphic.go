@@ -8,7 +8,6 @@ import (
 	"crypto/cipher"
 	"crypto/rand"
 	"crypto/sha256"
-	"encoding/binary"
 	"encoding/hex"
 	"fmt"
 	"io"
@@ -49,7 +48,7 @@ func (pe *PolymorphicEngine) deriveNextKey() {
 	hash := sha256.New()
 	hash.Write(pe.masterKey)
 	hash.Write([]byte{byte(pe.current)})
-	hash.Write(pe.created.Append([]byte{}, 0))
+	hash.Write([]byte(pe.created.String()))
 	pe.keyChain = append(pe.keyChain, hash.Sum(nil))
 	pe.current++
 }

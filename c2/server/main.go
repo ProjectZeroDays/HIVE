@@ -14,7 +14,6 @@ import (
 	"io"
 	"log"
 	"net/http"
-	"strings"
 	"sync"
 	"time"
 )
@@ -248,13 +247,12 @@ func (s *C2Server) HandleBeacon(req *BeaconRequest) (*BeaconResponse, error) {
 	impl.Status = "active"
 
 	// Decrypt beacon payload if present
-	var decodedPayload []byte
 	if req.Encrypted && len(req.Payload) > 0 {
 		decoded, err := base64.StdEncoding.DecodeString(string(req.Payload))
 		if err == nil {
 			plaintext, err := s.encryption.Decrypt(decoded)
 			if err == nil {
-				decodedPayload = plaintext
+				_ = plaintext
 			}
 		}
 	}
