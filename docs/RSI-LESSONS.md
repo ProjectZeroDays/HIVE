@@ -1,4 +1,4 @@
-# RSI lessons (shadow mode)
+-# RSI lessons (shadow mode)
 
 Deterministic, evidence-gated lessons extracted from closed tasks. This is the
 memory layer of the RSI work: it records what earlier tasks proved, not what a

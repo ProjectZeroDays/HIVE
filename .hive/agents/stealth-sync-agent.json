@@ -1,0 +1,31 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "stealth-sync-agent",
+    "name": "Stealth Sync Agent",
+    "version": "1.0.0",
+    "description": "Synchronizes stealth settings from admin account to all team accounts based on AI-recommended settings.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["stealth-sync", "configuration-sync", "team-synchronization"],
+    "compatibility": {
+        "hive": ">=1.0.0",
+        "os": ["linux", "macos", "windows"]
+    },
+    "entry": "agent/stealth-sync-agent.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "Write"],
+    "hiveRole": "stealth-manager",
+    "hiveType": "stealth-agent",
+    "autoShip": true,
+    "capabilities": [
+        "stealth-settings-sync",
+        "admin-config-replication",
+        "team-member-config-update",
+        "mode-change-propagation",
+        "stealth-compliance-check"
+    ],
+    "consensusRequired": false,
+    "syncedMembers": 0,
+    "lastSync": null
+}
