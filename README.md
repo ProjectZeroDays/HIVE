@@ -301,14 +301,15 @@ HIVE includes a queen-led hierarchical swarm with Byzantine fault-tolerant conse
 | File | Purpose |
 |---|---|
 | `.hive/config.json` | HIVE topology (hierarchical-mesh), consensus (byzantine), auto-ship enabled |
+| `.hive/config/tor-dnsrypt.json` | Tor + DNSrypt + DoH + DNSSEC anonymity config |
 | `.hive/queen/queen.json` | Queen configuration with agent assignments |
 | `.hive/consensus/consensus.json` | Byzantine consensus settings |
 | `.hive/memory/memory.json` | SQLite collective memory |
-| `.hive/agents/registry.json` | 10-agent registry (main-agent, planner, worker, retester, provider, scan-ingest, tool-catalog, goals-decomposer, capture-run, wrapup) |
-| `.hive/skills/registry.json` | 16-skill registry (10 existing + 6 offensive cyber) |
-| Root launcher: `./hive` | `init`, `spawn`, `spawn-cyber`, `status` |
+| `.hive/agents/registry.json` | 30-agent registry |
+| `.hive/skills/registry.json` | 40-skill registry |
+| Root launcher: `./hive-swarm` | `init`, `spawn`, `spawn-cyber`, `status` |
 
-**Agents** (10, auto-ship enabled):
+**Agents** (30, auto-ship enabled):
 - `main-agent` — Human-interface orchestrator (queen-interface)
 - `planner` — Event-driven LLM planner, sole intent generator
 - `worker` — LLM work agent, claims one intent at a time
@@ -319,8 +320,35 @@ HIVE includes a queen-led hierarchical swarm with Byzantine fault-tolerant conse
 - `goals-decomposer` — Goal decomposition prompt template
 - `capture-run` — Agent turn capture and activity recording
 - `wrapup` — Settlement prompts for terminated agents
+- `rea-reverse` — REA binary reverse-engineering agent
+- `rea-static` — REA static analysis agent
+- `rea-deobfuscate` — REA deobfuscation agent
+- `ruflo` — Ruflo agent harness (MCP bridge, swarm plugin, AgentDB memory, plugin marketplace)
+- `network-evasion` — Network identity change, stealth, anonymity (MAC spoofing, hostname rotation, proxy chaining)
+- `network-evasion-c2` — C2 network evasion (identity change, stealth, anonymity)
+- `network-manager` — Unified tunneling (Tailscale, Opentunnel, Cloudflare Tunnel, ngrok) with incompatibility prevention
+- `hf-model-search` — HuggingFace abliterated LLM search (GGUF/MLX, hardware/OS compatibility)
+- `ml-engine` — Continual AI training and improvement
+- `ollama-provider` — Local LLM execution via Ollama/llama.cpp
+- `sandbox-agent` — Isolated file testing and malware analysis
+- `emailosint-agent` — Email OSINT via emailosint.org (domain email discovery, breach data)
+- `maltego-agent` — Link analysis & entity relationship mapping (Maltego transforms)
+- `sherlock-agent` — Username social media OSINT (profile discovery across platforms)
+- `shodan-agent` — Internet device discovery via Shodan API
+- `c2-implant` — Covert C2 communications & implant management
+- `payload-delivery` — Polymorphic payload delivery & distribution
+- `exploit-builder` — Custom exploit creation
+- `exploit-db-sourcing` — Multi-source CVE & exploit research agent
+- `ducky-encoder` — Hak5/O.MG Ducky Script encoder
 
-**Offensive Cyber Skills** (6, HIVE-integrated, consensus-required):
+**Network Anonymity** (Tor + DNSrypt + DoH + DNSSEC):
+- Tor SOCKS proxy (port 9050) with safe logging and client-only mode
+- DNSrypt DNS encryption (port 5300) with no-logs policy and DNSSEC validation
+- DNS-over-HTTPS reverse proxy (port 5053) with upstream HTTPS
+- Zero-logging policy enforced
+- DNS leak protection, WebRTC disable, IPv6 disable, force proxy DNS
+
+**Offensive Cyber Skills** (6, consensus-required):
 - `cyber-recon` — Offensive reconnaissance
 - `cyber-exploit` — Exploit generation & delivery
 - `cyber-persistence` — Post-exploitation persistence
@@ -328,15 +356,112 @@ HIVE includes a queen-led hierarchical swarm with Byzantine fault-tolerant conse
 - `cyber-pivot` — Lateral movement
 - `cyber-exfil` — Data exfiltration
 
-All cyber skills require Byzantine fault-tolerant consensus (2/3 worker majority) before execution. They coordinate through the HIVE swarm with the queen assigning tasks based on consensus votes.
+**Web Application Scanning Skills** (2, consensus-required):
+- `wapiti` — Black-box web application vulnerability scanner
+- `nikto` — Web server vulnerability scanner
+
+**Stealth & OSINT Skills** (5, consensus-required):
+- `dnsrecon` — DNS reconnaissance
+- `theharvester` — OSINT gathering
+- `stealth-scan` — Evasive network scanning
+- `traffic-obfuscator` — Network traffic obfuscation
+- `shodan` — Internet device discovery
+
+**OSINT Skills** (5, consensus-required for exploitation, not for searching):
+- `emailosint` — Email OSINT via emailosint.org (domain email discovery, breach data, public records)
+- `maltego` — Link analysis & entity relationship mapping (domains, IPs, people, organizations)
+- `sherlock` — Username social media OSINT (profile discovery across hundreds of platforms)
+- `shodan-io` — Internet device discovery via Shodan API
+- `exploit-db-sourcing` — Multi-source CVE & exploit research (CVE MITRE, NVD, Exploit-DB, OSV, GitHub Advisories, SecurityFocus, Packet Storm, CVE Details)
+
+**Exploit Database Sources** (8, read-only, no consensus required for searching):
+- `cve-mitre` — Official CVE dictionary (cve.mitre.org)
+- `nvd-nist` — U.S. National Vulnerability Database (nvd.nist.gov)
+- `exploit-db` — Offensive Security Exploit Database (exploit-db.com)
+- `osv-dev` — Open Source Vulnerability database (osv.dev)
+- `github-advisories` — GitHub Security Advisories
+- `securityfocus` — SecurityFocus vulnerability database
+- `packetstorm` — Packet Storm Security database
+- `cvedetails` — CVE Details aggregator
+
+**Network & Anonymity Skills** (4, consensus-required):
+- `tor-dnsrypt` — Tor + DNSrypt + DoH + DNSSEC anonymity
+- `onionshare` — Anonymous file sharing via Tor onion services
+- `network-manager` — Unified tunneling (Tailscale, Opentunnel, Cloudflare Tunnel, ngrok)
+- `network-evasion` — Identity change, stealth, anonymity
+
+**AI & Analysis Skills** (4, consensus-required):
+- `ml-engine` — Continual AI training and improvement
+- `sandbox` — Isolated file testing and malware analysis
+- `hf-model-search` — HuggingFace abliterated LLM search (GGUF/MLX)
+- `ollama-integration` — Local LLM execution via Ollama/llama.cpp
+
+**Existing Skills** (10):
+- `api-recon`, `api-security`, `bbot-recon`, `codeaudit`, `edr-bypass-re`, `patch-diff`, `php2shell`, `playwright-cli`, `rea`, `scopesentry`
+
+All cyber, anonymity, and OSINT skills require Byzantine fault-tolerant consensus (2/3 worker majority) before execution. They coordinate through the HIVE swarm with the queen assigning tasks based on consensus votes.
+
+**Network Manager** prevents incompatible tunnel provider selection:
+- Tailscale ↔ Cloudflare Tunnel: INCOMPATIBLE (port 443 conflicts)
+- Opentunnel.xyz ↔ ngrok: INCOMPATIBLE (HTTP tunnel conflicts)
+- AI decision engine recommends optimal settings based on host OS, hardware, and anonymity requirements
 
 **Root launcher:**
 
 ```bash
-./hive init                                    # Initialize HIVE swarm
-./hive spawn "Assess target.example.com"       # Spawn a swarm with objective
-./hive spawn-cyber "target.example.com"        # Spawn offensive cyber swarm
-./hive status                                  # Check HIVE status
+./hive-swarm init                                    # Initialize HIVE swarm
+./hive-swarm spawn "Assess target.example.com"       # Spawn a swarm with objective
+./hive-swarm spawn-cyber "target.example.com"        # Spawn offensive cyber swarm
+./hive-swarm status                                  # Check HIVE status
+```
+
+---
+
+## Operation Modes
+
+HIVE supports four operation modes that control stealth, speed, and aggressiveness. Mode changes require Byzantine consensus (2/3 worker majority).
+
+| Mode | Name | Description | Best For |
+|------|------|-------------|----------|
+| `slow` | Quiet/Stealth | Max stealth, 3600s beacon, 3 proxy chains, TOR + DNSrypt | Long-term operations, high-security targets |
+| `medium` | Quick/Careful | Balanced speed/stealth, 600s beacon, 2 proxy chains | Standard engagements, general assessments |
+| `fast` | Visible/Efficient | Rapid execution, visible presence, 120s beacon | Time-sensitive engagements, low-security targets |
+| `aggressive` | Visible/Obvious | Maximum speed, full visibility, 30s beacon, stealth disabled | Red team exercises, CTF competitions |
+
+**Default mode:** `medium`
+
+**Mode switching:** Requires Byzantine consensus. Aggressive mode requires explicit confirmation.
+
+**Configure in:** `.hive/config.json` → `operationModes` section, or via `./hive-swarm setup`
+
+---
+
+## Windows Plugin Directory
+
+HIVE includes a Windows plugin directory at:
+
+```
+C:\Users\Project Zero\plugins\
+```
+
+| Subdirectory | Purpose |
+|-------------|---------|
+| `agents/` | Agent manifest files (JSON) |
+| `skills/` | Skill definitions (SKILL.md) |
+| `config/` | Plugin configuration (plugin-manifest.json, operation-modes.json) |
+| `modes/` | Operation mode configs (slow.json, medium.json, fast.json, aggressive.json) |
+| `scripts/` | PowerShell setup and helper scripts |
+| `logs/` | Plugin log files |
+
+**Setup script:** `C:\Users\Project Zero\plugins\scripts\hive-setup.ps1`
+
+Run the setup script from PowerShell:
+```powershell
+# Run first-time setup
+& "C:\Users\Project Zero\plugins\scripts\hive-setup.ps1"
+
+# Or with specific options
+& "C:\Users\Project Zero\plugins\scripts\hive-setup.ps1" -SkipBuild -SkipTailscale -SkipProviderKeys
 ```
 
 ---
@@ -356,6 +481,27 @@ hive -config /path/config.json   # explicit config path
 | Reset admin password | `./reset-password.sh` |
 | Update | `./update.sh` |
 | Build release | `./build.sh [--release]` |
+| First-time setup | `./hive setup` (interactive TUI) |
+| Configure HIVE | `./hive config` |
+| Manage AI providers | `./hive providers` |
+| Network tunnels | `./hive network` (Tailscale, Cloudflare, ngrok, Opentunnel) |
+| Database config | `./hive database` (Supabase or local SQLite) |
+| Cron jobs | `./hive cron` (keepalive, schedules) |
+| Keepalive check | `./hive keepalive` |
+| HIVE status | `./hive status` |
+| Windows setup | `C:\Users\Project Zero\plugins\scripts\hive-setup.ps1` |
+
+---
+
+## Operation Mode CLI
+
+```bash
+# Switch operation mode (requires consensus)
+./hive network --mode slow          # Stealth mode
+./hive network --mode medium        # Balanced mode (default)
+./hive network --mode fast          # Rapid execution mode
+./hive network --mode aggressive    # Maximum speed mode
+```
 
 ---
 

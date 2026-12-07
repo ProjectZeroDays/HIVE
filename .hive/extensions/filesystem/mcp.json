@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1",
+  "type": "mcp-extension",
+  "id": "filesystem-mcp",
+  "name": "Filesystem MCP Extension",
+  "version": "1.0.0",
+  "description": "Filesystem access MCP server for reading, writing, and managing files across the system",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["filesystem", "mcp", "file-read", "file-write", "file-management"],
+  "compatibility": {
+    "hive": ">=1.0.0",
+    "os": ["linux", "macos", "windows"]
+  },
+  "capabilities": [
+    "read-file",
+    "write-file",
+    "list-directory",
+    "create-directory",
+    "delete-file",
+    "move-file",
+    "copy-file",
+    "file-exists",
+    "get-file-info"
+  ],
+  "endpoint": "plugins/Project Zero/plugins/extensions/filesystem-mcp/server.js",
+  "autoStart": true
+}

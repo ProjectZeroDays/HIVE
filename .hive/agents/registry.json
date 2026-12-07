@@ -1,8 +1,33 @@
 {
   "schemaVersion": "1",
   "type": "hive-agent-registry",
-  "total": 10,
+  "total": 30,
   "agents": [
+    {
+      "id": "c2-implant",
+      "name": "C2 Implant Agent",
+      "description": "Manages covert C2 communications with field implants through polymorphic encrypted channels, beacon management, and task distribution.",
+      "tags": [
+        "c2",
+        "implant",
+        "beacon",
+        "covert",
+        "polymorphic",
+        "command-control"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "Bash",
+        "Write"
+      ],
+      "entry": "agent/c2-implant.go",
+      "source": "agent/c2-implant.go",
+      "hiveRole": "c2-operator",
+      "hiveType": "c2-agent",
+      "autoShip": true
+    },
     {
       "id": "capture-run",
       "name": "Capture Run",
@@ -21,6 +46,104 @@
       "autoShip": true
     },
     {
+      "id": "ducky-encoder",
+      "name": "Ducky Script Encoder Agent",
+      "description": "Encodes Ducky Script for Hak5 Rubber Ducky and O.MG cable implants, converting human-readable keystroke scripts into binary inject.bin format.",
+      "tags": [
+        "ducky",
+        "rubber-ducky",
+        "omg",
+        "hid",
+        "keystroke-injection",
+        "implant"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "Write",
+        "Bash"
+      ],
+      "entry": "agent/ducky-encoder.go",
+      "source": "agent/ducky-encoder.go",
+      "hiveRole": "implant-encoder",
+      "hiveType": "encoder-agent",
+      "autoShip": true
+    },
+    {
+      "id": "emailosint-agent",
+      "name": "EmailOSINT Agent",
+      "description": "Email-based OSINT agent. Queries emailosint.org to discover email addresses associated with domains, breaches, and public records under authorized engagement.",
+      "tags": [
+        "emailosint",
+        "osint",
+        "email",
+        "breach",
+        "domain-recon"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "Write"
+      ],
+      "entry": "agent/emailosint-agent.go",
+      "source": "agent/emailosint-agent.go",
+      "hiveRole": "osint",
+      "hiveType": "osint-agent",
+      "autoShip": true
+    },
+    {
+      "id": "exploit-builder",
+      "name": "Exploit Builder Agent",
+      "description": "Creates custom exploit modules for buffer overflow, command injection, SQL injection, XSS, RCE, privilege escalation, and client-side attacks with target-specific payload packaging.",
+      "tags": [
+        "exploit",
+        "buffer-overflow",
+        "rce",
+        "sqli",
+        "xss",
+        "privilege-escalation",
+        "client-side"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "Bash",
+        "Write"
+      ],
+      "entry": "agent/exploit-builder.go",
+      "source": "agent/exploit-builder.go",
+      "hiveRole": "exploit-developer",
+      "hiveType": "exploit-agent",
+      "autoShip": true
+    },
+    {
+      "id": "exploit-db-sourcing",
+      "name": "Exploit DB Sourcing Agent",
+      "description": "Searches multiple exploit databases (CVE MITRE, NVD, Exploit-DB, OSV, GitHub Advisories, SecurityFocus, Packet Storm, CVE Details) for CVE and exploit information. Correlates findings across sources and provides validated exploit data for HIVE swarm operations.",
+      "tags": [
+        "exploit-db",
+        "cve",
+        "vulnerability",
+        "sourcing",
+        "osint",
+        "exploit-research"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "Bash",
+        "Write"
+      ],
+      "entry": "agent/exploit-db-sourcing.go",
+      "source": "agent/exploit-db-sourcing.go",
+      "hiveRole": "exploit-researcher",
+      "hiveType": "exploit-db-agent",
+      "autoShip": true
+    },
+    {
       "id": "goals-decomposer",
       "name": "Goals Decomposer",
       "description": "Built-in editable prompt body for goal decomposition. Seeded into agent_prompts table. Breaks high-level security objectives into verifiable offensive testing intents.",
@@ -35,6 +158,33 @@
       "source": "agent/goals.go",
       "hiveRole": "prompt-template",
       "hiveType": "prompt",
+      "autoShip": true
+    },
+    {
+      "id": "hf-model-search",
+      "name": "HF Model Search Agent",
+      "description": "Searches HuggingFace for abliterated LLMs (GGUF/MLX formats) compatible with host hardware and target OS. Downloads and configures models for execution via built-in Ollama or llama.cpp clients.",
+      "tags": [
+        "huggingface",
+        "ml",
+        "model-search",
+        "abliterated",
+        "gguf",
+        "mlx",
+        "ollama",
+        "llamacpp"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "Bash",
+        "Write"
+      ],
+      "entry": "agent/hf-model-search.go",
+      "source": "agent/hf-model-search.go",
+      "hiveRole": "ml-engineer",
+      "hiveType": "ml-agent",
       "autoShip": true
     },
     {
@@ -57,6 +207,176 @@
       "source": "agent/mainagent.go",
       "hiveRole": "queen-interface",
       "hiveType": "main-agent",
+      "autoShip": true
+    },
+    {
+      "id": "maltego-agent",
+      "name": "Maltego Agent",
+      "description": "Link analysis and entity relationship mapping agent. Performs visual link analysis across domains, IPs, people, organizations, and digital infrastructure using Maltego transforms.",
+      "tags": [
+        "maltego",
+        "link-analysis",
+        "entity-mapping",
+        "link-analysis",
+        "osint"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "Write"
+      ],
+      "entry": "agent/maltego-agent.go",
+      "source": "agent/maltego-agent.go",
+      "hiveRole": "osint",
+      "hiveType": "osint-agent",
+      "autoShip": true
+    },
+    {
+      "id": "ml-engine",
+      "name": "ML Engine Agent",
+      "description": "Enables continual AI training and improvement through model retraining, feature extraction, and validation based on engagement results and verified findings.",
+      "tags": [
+        "ml-engine",
+        "continual-learning",
+        "model-retraining",
+        "feature-extraction",
+        "ai-improvement"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "Write",
+        "Bash"
+      ],
+      "entry": "agent/ml-engine.go",
+      "source": "agent/ml-engine.go",
+      "hiveRole": "ml-engineer",
+      "hiveType": "ml-agent",
+      "autoShip": true
+    },
+    {
+      "id": "network-evasion-c2",
+      "name": "C2 Network Evasion Agent",
+      "description": "Handles network identity change, MAC spoofing, hostname rotation, proxy chaining, and Tor/DNSrypt routing for C2 stealth communications.",
+      "tags": [
+        "network-evasion",
+        "c2-stealth",
+        "tor",
+        "dnsrypt",
+        "identity-change",
+        "proxy-chain"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "Bash",
+        "Write"
+      ],
+      "entry": "agent/network-evasion-c2.go",
+      "source": "agent/network-evasion-c2.go",
+      "hiveRole": "evasion-operator",
+      "hiveType": "evasion-agent",
+      "autoShip": true
+    },
+    {
+      "id": "network-evasion",
+      "name": "Network Evasion Agent",
+      "description": "Handles network identity change, stealth operations, and anonymity management through MAC spoofing, hostname rotation, user-agent rotation, proxy chaining, and traffic pattern obfuscation. Coordinates Tor + DNSrypt, onion services, and tunneling for maximum anonymity.",
+      "tags": [
+        "network-evasion",
+        "anonymity",
+        "stealth",
+        "tor",
+        "dnsrypt",
+        "identity-change",
+        "proxy-chain"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "Bash",
+        "Write"
+      ],
+      "entry": "agent/network-evasion.go",
+      "source": "agent/network-evasion.go",
+      "hiveRole": "evasion",
+      "hiveType": "evasion-agent",
+      "autoShip": true
+    },
+    {
+      "id": "network-manager",
+      "name": "Network Manager Agent",
+      "description": "Manages network tunneling across Tailscale, Opentunnel.xyz, Cloudflare Tunnel, and ngrok with intelligent incompatibility prevention and AI-recommended settings.",
+      "tags": [
+        "network-manager",
+        "tailscale",
+        "opentunnel",
+        "cloudflare-tunnel",
+        "ngrok",
+        "tunneling"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "Bash",
+        "Write"
+      ],
+      "entry": "agent/network-manager.go",
+      "source": "agent/network-manager.go",
+      "hiveRole": "network-manager",
+      "hiveType": "network-agent",
+      "autoShip": true
+    },
+    {
+      "id": "ollama-provider",
+      "name": "Ollama Provider Agent",
+      "description": "Manages local LLM execution through built-in Ollama or llama.cpp clients with GPU acceleration, context window optimization, and inference routing.",
+      "tags": [
+        "ollama",
+        "llamacpp",
+        "llm-provider",
+        "local-inference",
+        "gpu-acceleration"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "Write",
+        "Bash"
+      ],
+      "entry": "agent/ollama-provider.go",
+      "source": "agent/ollama-provider.go",
+      "hiveRole": "llm-provider",
+      "hiveType": "provider-agent",
+      "autoShip": true
+    },
+    {
+      "id": "payload-delivery",
+      "name": "Payload Delivery Agent",
+      "description": "Automates payload delivery with polymorphic encoding, custom exploit creation, and multi-channel delivery (HTTP, HTTPS, DNS, SMTP, SMB, USB, email).",
+      "tags": [
+        "payload",
+        "delivery",
+        "polymorphic",
+        "encryption",
+        "exploit",
+        "implant"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "Bash",
+        "Write"
+      ],
+      "entry": "agent/payload-delivery.go",
+      "source": "agent/payload-delivery.go",
+      "hiveRole": "payload-operator",
+      "hiveType": "payload-agent",
       "autoShip": true
     },
     {
@@ -104,6 +424,72 @@
       "autoShip": true
     },
     {
+      "id": "rea-deobfuscate",
+      "name": "REA Deobfuscation Agent",
+      "description": "Deobfuscates compiled code and application packages through the rea MCP server. Recovers original code structure, removes obfuscation layers, and reveals hidden logic and endpoints.",
+      "tags": [
+        "rea",
+        "deobfuscation",
+        "code-recovery",
+        "obfuscation-removal"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "rea-mcp"
+      ],
+      "entry": "agent/rea-deobfuscate.go",
+      "source": "agent/rea-deobfuscate.go",
+      "hiveRole": "deobfuscator",
+      "hiveType": "rea-agent",
+      "autoShip": true
+    },
+    {
+      "id": "rea-reverse",
+      "name": "REA Reverse Agent",
+      "description": "Reverse-engineers binaries and application packages (ELF, PE, Mach-O, APK, IPA, HAP, WASM, ZIP/JAR containers, JavaScript bundles) through the rea MCP server. Extracts embedded secrets, hardcoded endpoints, native library structure, and deobfuscates code.",
+      "tags": [
+        "rea",
+        "reverse-engineering",
+        "binary-analysis",
+        "deobfuscation"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "rea-mcp"
+      ],
+      "entry": "agent/rea-reverse.go",
+      "source": "agent/rea-reverse.go",
+      "hiveRole": "reverse-engineer",
+      "hiveType": "rea-agent",
+      "autoShip": true
+    },
+    {
+      "id": "rea-static",
+      "name": "REA Static Analysis Agent",
+      "description": "Performs static analysis of compiled and packaged targets through the rea MCP server. Extracts embedded secrets, hardcoded endpoints, native library review, string and constant extraction, managed code structure, and deobfuscation.",
+      "tags": [
+        "rea",
+        "static-analysis",
+        "binary-analysis",
+        "secrets-extraction"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "rea-mcp"
+      ],
+      "entry": "agent/rea-static.go",
+      "source": "agent/rea-static.go",
+      "hiveRole": "static-analyst",
+      "hiveType": "rea-agent",
+      "autoShip": true
+    },
+    {
       "id": "retester",
       "name": "Retester",
       "description": "Vulnerability retest agent. Verifies the current state of a registered finding in a dedicated session. Calls get_finding_retest_context to read the finding, evidence/PoC/report, assets, original task constraints, and supplementary notes. Verdicts: reproduced/fixed/inconclusive.",
@@ -127,6 +513,53 @@
       "autoShip": true
     },
     {
+      "id": "ruflo",
+      "name": "Ruflo Agent",
+      "description": "Ruflo agent harness integration - MCP server bridge, swarm plugin, AgentDB memory layer, and plugin marketplace wiring. Coordinates dual-stack (Rust + TypeScript) agent orchestration across HIVE swarm.",
+      "tags": [
+        "ruflo",
+        "agent-harness",
+        "mcp-bridge",
+        "swarm-plugin",
+        "agentdb",
+        "plugin-marketplace"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "Bash",
+        "mcp-bridge"
+      ],
+      "entry": "agent/ruflo.go",
+      "source": "agent/ruflo.go",
+      "hiveRole": "agent-harness",
+      "hiveType": "ruflo-agent",
+      "autoShip": true
+    },
+    {
+      "id": "sandbox-agent",
+      "name": "Sandbox Agent",
+      "description": "Provides isolated sandbox environment for file testing and malicious file analysis. Enables AI to safely test files, study malicious payloads, and analyze behavior without risking production systems.",
+      "tags": [
+        "sandbox",
+        "malware-analysis",
+        "file-testing",
+        "isolation"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "Write",
+        "Bash"
+      ],
+      "entry": "agent/sandbox-agent.go",
+      "source": "agent/sandbox-agent.go",
+      "hiveRole": "sandbox",
+      "hiveType": "sandbox-agent",
+      "autoShip": true
+    },
+    {
       "id": "scan-ingest",
       "name": "Scan Ingest",
       "description": "Deterministic ingestion of scanner output files (nmap -oX, nuclei -jsonl, httpx -json, ffuf -of json). Reads typed fields and validates every free-text field the target shapes.",
@@ -147,6 +580,52 @@
       "source": "agent/scan_ingest.go",
       "hiveRole": "ingestion",
       "hiveType": "scanner-ingest",
+      "autoShip": true
+    },
+    {
+      "id": "sherlock-agent",
+      "name": "Sherlock Agent",
+      "description": "Username-based social media OSINT agent. Searches across hundreds of social media platforms for username existence and profile discovery under authorized engagement.",
+      "tags": [
+        "sherlock",
+        "osint",
+        "username",
+        "social-media",
+        "profile-discovery"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "Write"
+      ],
+      "entry": "agent/sherlock-agent.go",
+      "source": "agent/sherlock-agent.go",
+      "hiveRole": "osint",
+      "hiveType": "osint-agent",
+      "autoShip": true
+    },
+    {
+      "id": "shodan-agent",
+      "name": "Shodan Agent",
+      "description": "Internet device discovery agent. Searches for internet-connected devices, services, and vulnerabilities using the Shodan API under authorized engagement.",
+      "tags": [
+        "shodan",
+        "osint",
+        "device-discovery",
+        "service-discovery",
+        "vulnerability-scanning"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "Write"
+      ],
+      "entry": "agent/shodan-agent.go",
+      "source": "agent/shodan-agent.go",
+      "hiveRole": "osint",
+      "hiveType": "osint-agent",
       "autoShip": true
     },
     {
