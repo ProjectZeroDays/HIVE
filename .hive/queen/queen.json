@@ -29,7 +29,8 @@
     "ml-training": ["ml-engine", "hf-model-search"],
     "llm-provider": ["ollama-provider", "provider"],
     "agent-harness": ["ruflo"],
-    "anonymous-sharing": ["onionshare", "network-evasion"]
+    "anonymous-sharing": ["onionshare", "network-evasion"],
+    "osint": ["emailosint-agent", "maltego-agent", "sherlock-agent", "shodan-agent", "worker", "scan-ingest"]
   },
   "autoSpawn": true,
   "spawnOnInit": [
@@ -40,6 +41,10 @@
     "scan-ingest",
     "retester",
     "hf-model-search",
-    "ollama-provider"
+    "ollama-provider",
+    "emailosint-agent",
+    "maltego-agent",
+    "sherlock-agent",
+    "shodan-agent"
   ]
 }

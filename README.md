@@ -305,11 +305,11 @@ HIVE includes a queen-led hierarchical swarm with Byzantine fault-tolerant conse
 | `.hive/queen/queen.json` | Queen configuration with agent assignments |
 | `.hive/consensus/consensus.json` | Byzantine consensus settings |
 | `.hive/memory/memory.json` | SQLite collective memory |
-| `.hive/agents/registry.json` | 20-agent registry |
-| `.hive/skills/registry.json` | 32-skill registry |
+| `.hive/agents/registry.json` | 24-agent registry |
+| `.hive/skills/registry.json` | 35-skill registry |
 | Root launcher: `./hive-swarm` | `init`, `spawn`, `spawn-cyber`, `status` |
 
-**Agents** (20, auto-ship enabled):
+**Agents** (24, auto-ship enabled):
 - `main-agent` — Human-interface orchestrator (queen-interface)
 - `planner` — Event-driven LLM planner, sole intent generator
 - `worker` — LLM work agent, claims one intent at a time
@@ -330,6 +330,10 @@ HIVE includes a queen-led hierarchical swarm with Byzantine fault-tolerant conse
 - `ml-engine` — Continual AI training and improvement
 - `ollama-provider` — Local LLM execution via Ollama/llama.cpp
 - `sandbox-agent` — Isolated file testing and malware analysis
+- `emailosint-agent` — Email OSINT via emailosint.org (domain email discovery, breach data)
+- `maltego-agent` — Link analysis & entity relationship mapping (Maltego transforms)
+- `sherlock-agent` — Username social media OSINT (profile discovery across platforms)
+- `shodan-agent` — Internet device discovery via Shodan API
 
 **Network Anonymity** (Tor + DNSrypt + DoH + DNSSEC):
 - Tor SOCKS proxy (port 9050) with safe logging and client-only mode
@@ -357,13 +361,19 @@ HIVE includes a queen-led hierarchical swarm with Byzantine fault-tolerant conse
 - `traffic-obfuscator` — Network traffic obfuscation
 - `shodan` — Internet device discovery
 
+**OSINT Skills** (4, consensus-required):
+- `emailosint` — Email OSINT via emailosint.org (domain email discovery, breach data, public records)
+- `maltego` — Link analysis & entity relationship mapping (domains, IPs, people, organizations)
+- `sherlock` — Username social media OSINT (profile discovery across hundreds of platforms)
+- `shodan-io` — Internet device discovery via Shodan API
+
 **Network & Anonymity Skills** (4, consensus-required):
 - `tor-dnsrypt` — Tor + DNSrypt + DoH + DNSSEC anonymity
 - `onionshare` — Anonymous file sharing via Tor onion services
 - `network-manager` — Unified tunneling (Tailscale, Opentunnel, Cloudflare Tunnel, ngrok)
 - `network-evasion` — Identity change, stealth, anonymity
 
-**AI & Analysis Skills** (3, consensus-required):
+**AI & Analysis Skills** (4, consensus-required):
 - `ml-engine` — Continual AI training and improvement
 - `sandbox` — Isolated file testing and malware analysis
 - `hf-model-search` — HuggingFace abliterated LLM search (GGUF/MLX)
@@ -372,7 +382,7 @@ HIVE includes a queen-led hierarchical swarm with Byzantine fault-tolerant conse
 **Existing Skills** (10):
 - `api-recon`, `api-security`, `bbot-recon`, `codeaudit`, `edr-bypass-re`, `patch-diff`, `php2shell`, `playwright-cli`, `rea`, `scopesentry`
 
-All cyber and anonymity skills require Byzantine fault-tolerant consensus (2/3 worker majority) before execution. They coordinate through the HIVE swarm with the queen assigning tasks based on consensus votes.
+All cyber, anonymity, and OSINT skills require Byzantine fault-tolerant consensus (2/3 worker majority) before execution. They coordinate through the HIVE swarm with the queen assigning tasks based on consensus votes.
 
 **Network Manager** prevents incompatible tunnel provider selection:
 - Tailscale ↔ Cloudflare Tunnel: INCOMPATIBLE (port 443 conflicts)

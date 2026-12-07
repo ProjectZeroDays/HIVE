@@ -1,0 +1,25 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "maltego-agent",
+    "name": "Maltego Agent",
+    "version": "1.0.0",
+    "description": "Link analysis and entity relationship mapping agent. Performs visual link analysis across domains, IPs, people, organizations, and digital infrastructure using Maltego transforms.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["maltego", "link-analysis", "entity-mapping", "link-analysis", "osint"],
+    "compatibility": {
+        "hive": ">=1.0.0",
+        "os": ["linux", "macos", "windows"]
+    },
+    "entry": "agent/maltego-agent.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "WebFetch", "Write"],
+    "hiveRole": "osint",
+    "hiveType": "osint-agent",
+    "autoShip": true,
+    "mcpRequired": [],
+    "consensusRequired": true,
+    "targetTypes": ["domain", "ip", "person", "organization"],
+    "outputTypes": ["entity-map", "infrastructure-chain", "link-analysis"]
+}
