@@ -32,7 +32,7 @@
     "llm-provider": ["ollama-provider", "provider"],
     "agent-harness": ["ruflo"],
     "anonymous-sharing": ["onionshare", "network-evasion"],
-    "osint": ["emailosint-agent", "maltego-agent", "sherlock-agent", "shodan-agent", "worker", "scan-ingest"],
+    "osint": ["emailosint-agent", "maltego-agent", "sherlock-agent", "shodan-agent", "exploit-db-sourcing", "worker", "scan-ingest"],
     "ducky-encoding": ["ducky-encoder"],
     "payload-encoding": ["payload-delivery", "ml-engine"]
   },

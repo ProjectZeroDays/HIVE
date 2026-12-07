@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1",
   "type": "hive-agent-registry",
-  "total": 29,
+  "total": 30,
   "agents": [
     {
       "id": "c2-implant",
@@ -116,6 +116,31 @@
       "source": "agent/exploit-builder.go",
       "hiveRole": "exploit-developer",
       "hiveType": "exploit-agent",
+      "autoShip": true
+    },
+    {
+      "id": "exploit-db-sourcing",
+      "name": "Exploit DB Sourcing Agent",
+      "description": "Searches multiple exploit databases (CVE MITRE, NVD, Exploit-DB, OSV, GitHub Advisories, SecurityFocus, Packet Storm, CVE Details) for CVE and exploit information. Correlates findings across sources and provides validated exploit data for HIVE swarm operations.",
+      "tags": [
+        "exploit-db",
+        "cve",
+        "vulnerability",
+        "sourcing",
+        "osint",
+        "exploit-research"
+      ],
+      "model": "claude-opus-4-8",
+      "tools": [
+        "Read",
+        "WebFetch",
+        "Bash",
+        "Write"
+      ],
+      "entry": "agent/exploit-db-sourcing.go",
+      "source": "agent/exploit-db-sourcing.go",
+      "hiveRole": "exploit-researcher",
+      "hiveType": "exploit-db-agent",
       "autoShip": true
     },
     {

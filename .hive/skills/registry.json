@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1",
   "type": "hive-skill-registry",
-  "total": 39,
+  "total": 40,
   "skills": [
     {
       "id": "api-recon",
@@ -432,6 +432,17 @@
       "hiveIntegration": true,
       "consensusRequired": true,
       "source": ".hive/skills/exploit-builder"
+    },
+    {
+      "id": "exploit-db-sourcing",
+      "name": "exploit-db-sourcing",
+      "description": "Invoke this skill for searching exploit databases (CVE MITRE, NVD, Exploit-DB, OSV, GitHub Advisories, SecurityFocus, Packet Storm, CVE Details) for CVE and exploit information under authorized engagement. Read-only reconnaissance - no consensus required for searching.",
+      "mcps": [
+        "[]"
+      ],
+      "hiveIntegration": true,
+      "consensusRequired": false,
+      "source": ".hive/skills/exploit-db-sourcing"
     },
     {
       "id": "polymorphic-payload",
