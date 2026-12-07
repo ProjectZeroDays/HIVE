@@ -1,0 +1,28 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "sandbox-agent",
+    "name": "Sandbox Agent",
+    "version": "1.0.0",
+    "description": "Provides isolated sandbox environment for file testing and malicious file analysis. Enables AI to safely test files, study malicious payloads, and analyze behavior without risking production systems.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["sandbox", "malware-analysis", "file-testing", "isolation"],
+    "compatibility": {
+        "hive": ">=1.0.0",
+        "os": ["linux", "macos", "windows"]
+    },
+    "entry": "agent/sandbox-agent.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "Write", "Bash"],
+    "hiveRole": "sandbox",
+    "hiveType": "sandbox-agent",
+    "autoShip": true,
+    "capabilities": [
+        "isolated-file-testing",
+        "malware-behavior-analysis",
+        "ioc-extraction",
+        "risk-assessment",
+        "sandbox-deployment"
+    ]
+}

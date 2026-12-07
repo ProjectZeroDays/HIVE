@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1",
+  "type": "plugin",
+  "id": "password-cracking",
+  "name": "Password Cracking Extension",
+  "version": "1.0.0",
+  "description": "Perform password hash cracking, dictionary attacks, and credential stuffing",
+  "author": "ProjectZeroDays",
+  "license": "AGPL-3.0",
+  "tags": ["password-cracking", "hash-cracking", "dictionary-attack", "credential-stuffing"],
+  "compatibility": {
+    "hive": ">=1.0.0",
+    "os": ["linux", "macos", "windows"]
+  },
+  "capabilities": [
+    "hash-cracking",
+    "dictionary-attack",
+    "brute-force",
+    "credential-stuffing",
+    "hash-identification",
+    "rainbow-table-lookup"
+  ],
+  "entry": "plugins/Project Zero/plugins/extensions/password-cracking/index.js",
+  "autoShip": true
+}

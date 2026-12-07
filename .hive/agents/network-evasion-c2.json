@@ -1,0 +1,32 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "network-evasion-c2",
+    "name": "C2 Network Evasion Agent",
+    "version": "1.0.0",
+    "description": "Handles network identity change, MAC spoofing, hostname rotation, proxy chaining, and Tor/DNSrypt routing for C2 stealth communications.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["network-evasion", "c2-stealth", "tor", "dnsrypt", "identity-change", "proxy-chain"],
+    "compatibility": {
+        "hive": ">=1.0.0",
+        "os": ["linux", "macos", "windows"]
+    },
+    "entry": "agent/network-evasion-c2.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "WebFetch", "Bash", "Write"],
+    "hiveRole": "evasion-operator",
+    "hiveType": "evasion-agent",
+    "autoShip": true,
+    "capabilities": [
+        "mac-spoofing",
+        "hostname-rotation",
+        "proxy-chaining",
+        "tor-routing",
+        "dns-leak-prevention",
+        "traffic-obfuscation",
+        "identity-isolation"
+    ],
+    "consensusRequired": true,
+    "mcpRequired": []
+}

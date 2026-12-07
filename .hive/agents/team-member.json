@@ -1,0 +1,38 @@
+{
+    "schemaVersion": "1",
+    "type": "agent",
+    "id": "team-member",
+    "name": "Team Member Agent",
+    "version": "1.0.0",
+    "description": "Executes tasks assigned by the Team Orchestrator, reports resource availability, executes evasive maneuvers when triggered, and maintains connection to the HIVE server.",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["team-member", "task-execution", "resource-reporting", "evasive-maneuvers"],
+    "compatibility": {
+        "hive": ">=1.0.0",
+        "os": ["linux", "macos", "windows"]
+    },
+    "entry": "agent/team-member.go",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "Write", "Bash"],
+    "hiveRole": "team-worker",
+    "hiveType": "team-member-agent",
+    "autoShip": true,
+    "capabilities": [
+        "task-execution",
+        "resource-reporting",
+        "stealth-sync-application",
+        "evasive-maneuver-execution",
+        "heartbeat-maintenance",
+        "task-result-reporting",
+        "connection-maintenance"
+    ],
+    "consensusRequired": false,
+    "maxConcurrentTasks": 3,
+    "resources": {
+        "cpuCores": 0,
+        "ramGB": 0,
+        "gpuMemoryGB": 0,
+        "networkMbps": 0
+    }
+}

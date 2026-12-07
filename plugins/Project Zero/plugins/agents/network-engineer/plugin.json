@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1",
+  "type": "agent",
+  "id": "network-engineer",
+  "name": "Network Engineer Agent",
+    "version": "1.0.0",
+    "description": "Performs network reconnaissance, architecture analysis, traffic analysis, and network security assessments",
+    "author": "ProjectZeroDays",
+    "license": "AGPL-3.0",
+    "tags": ["network-engineering", "network-recon", "traffic-analysis", "network-security"],
+    "compatibility": {
+        "hive": ">=1.0.0",
+        "os": ["linux", "macos", "windows"]
+    },
+    "entry": "plugins/Project Zero/plugins/agents/network-engineer/index.js",
+    "model": "claude-opus-4-8",
+    "tools": ["Read", "WebFetch", "Bash"],
+    "hiveRole": "network-engineer",
+    "hiveType": "network-agent",
+    "autoShip": true,
+    "capabilities": [
+        "network-reconnaissance",
+        "traffic-analysis",
+        "topology-mapping",
+        "vulnerability-scanning",
+        "configuration-review"
+    ],
+    "consensusRequired": true
+}
