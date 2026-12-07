@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1",
   "type": "hive-skill-registry",
-  "total": 35,
+  "total": 39,
   "skills": [
     {
       "id": "api-recon",
@@ -399,6 +399,50 @@
       "hiveIntegration": false,
       "consensusRequired": false,
       "source": "skills/wapiti"
+    },
+    {
+      "id": "c2-implant",
+      "name": "c2-implant",
+      "description": "Invoke this skill for managing covert C2 communications with field implants through polymorphic encrypted channels, beacon management, and task distribution. Requires consensus approval for implant operations.",
+      "mcps": [
+        "[]"
+      ],
+      "hiveIntegration": true,
+      "consensusRequired": true,
+      "source": ".hive/skills/c2-implant"
+    },
+    {
+      "id": "ducky-script",
+      "name": "ducky-script",
+      "description": "Invoke this skill for encoding Ducky Script for Hak5 Rubber Ducky and O.MG cable implants. Converts human-readable keystroke scripts into binary inject.bin format for HID injection attacks.",
+      "mcps": [
+        "[]"
+      ],
+      "hiveIntegration": true,
+      "consensusRequired": true,
+      "source": ".hive/skills/ducky-script"
+    },
+    {
+      "id": "exploit-builder",
+      "name": "exploit-builder",
+      "description": "Invoke this skill for creating custom exploit modules for buffer overflow, command injection, SQL injection, XSS, RCE, privilege escalation, and client-side attacks with target-specific payload packaging.",
+      "mcps": [
+        "[]"
+      ],
+      "hiveIntegration": true,
+      "consensusRequired": true,
+      "source": ".hive/skills/exploit-builder"
+    },
+    {
+      "id": "polymorphic-payload",
+      "name": "polymorphic-payload",
+      "description": "Invoke this skill for polymorphic encryption of payloads. Uses rotating keys, metamorphic code transformation, and environmental keying to evade signature-based detection.",
+      "mcps": [
+        "[]"
+      ],
+      "hiveIntegration": true,
+      "consensusRequired": true,
+      "source": ".hive/skills/polymorphic-payload"
     }
   ]
 }
