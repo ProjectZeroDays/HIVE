@@ -1,7 +1,7 @@
 ---
 name: cyber-exfil
 description: Invoke this skill for data exfiltration under authorized engagement. Coordinates stealth data extraction through consensus-approved channels with integrity verification.
-mcps: ScopeSentry
+mcps: ScopeSentry, browser
 ---
 
 # Cyber Exfil (data exfiltration)

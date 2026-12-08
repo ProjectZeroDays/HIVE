@@ -1,0 +1,106 @@
+{
+  "env_file": "/home/node/HIVE/.env",
+  "state_file": "/home/node/HIVE/skills/key-rotation/state/rotation.state.json",
+  "base_url_env_hint": "Read *_BASE_URL vars from env_file when not set below.",
+  "fail_status_codes": [401, 403, 429],
+  "order": [
+    {
+      "provider": "hinoki",
+      "label": "Hinoki",
+      "base_url_env": "HINOKI_BASE_URL",
+      "model": "hinoki-offensive",
+      "keys": ["HINOKI_API_KEY", "HINOKI_2_API_KEY"]
+    },
+    {
+      "provider": "gateway",
+      "label": "Vercel Gateway",
+      "base_url_env": "GATEWAY_1_BASE_URL",
+      "model": "openai/gpt-5.4",
+      "keys": [
+        { "env": "GATEWAY_1_API_KEY", "model": "openai/gpt-5.4" },
+        { "env": "GATEWAY_2_API_KEY", "model": "openai/gpt-5.4" },
+        { "env": "GATEWAY_3_API_KEY", "model": "nvidia/nemotron-3.5-lightning-free" },
+        { "env": "GATEWAY_4_API_KEY", "model": "nvidia/nemotron-3.5-lightning-free" },
+        { "env": "GATEWAY_5_API_KEY", "model": "nvidia/nemotron-3.5-lightning-free" },
+        { "env": "GATEWAY_6_API_KEY", "model": "nvidia/nemotron-3.5-lightning-free" }
+      ]
+    },
+    {
+      "provider": "nvidia",
+      "label": "NVIDIA NIM",
+      "base_url_env": "NVIDIA_BASE_URL",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "keys": ["NVIDIA_API_KEY", "NVIDIA_2_API_KEY", "NVIDIA_3_API_KEY", "NVIDIA_4_API_KEY", "NVIDIA_5_API_KEY"]
+    },
+    {
+      "provider": "zen",
+      "label": "OpenCode Zen",
+      "base_url_env": "OPENCODE_BASE_URL",
+      "model": "nemotron-3.5-super-vl-free",
+      "keys": ["OPENCODE_API_KEY", "OPENCODE_2_API_KEY", "OPENCODE_3_API_KEY", "OPENCODE_4_API_KEY", "OPENCODE_5_API_KEY", "OPENCODE_6_API_KEY"]
+    },
+    {
+      "provider": "openrouter",
+      "label": "OpenRouter",
+      "base_url_env": "OPENROUTER_BASE_URL",
+      "model": "openrouter/free",
+      "keys": ["OPENROUTER_API_KEY"]
+    },
+    {
+      "provider": "numes",
+      "label": "Numes",
+      "base_url_env": "NUMES_BASE_URL",
+      "model": "deepseek/deepseek-v4.1-flash:free",
+      "keys": ["NUMES_API_KEY", "NUMES_2_API_KEY", "NUMES_3_API_KEY", "NUMES_4_API_KEY", "NUMES_5_API_KEY"]
+    },
+    {
+      "provider": "agnes",
+      "label": "Agnes",
+      "base_url_env": "AGNES_BASE_URL",
+      "model": "agnes-2.6-flash",
+      "keys": ["AGNES_API_KEY", "AGNES_2_API_KEY", "AGNES_3_API_KEY", "AGNES_4_API_KEY", "AGNES_5_API_KEY", "AGNES_6_API_KEY", "AGNES_7_API_KEY"]
+    },
+    {
+      "provider": "xiaomi",
+      "label": "Xiaomi MIMO",
+      "base_url_env": "XIAOMI_BASE_URL",
+      "model": "mi-mimo",
+      "keys": ["XIAOMI_API_KEY"]
+    },
+    {
+      "provider": "freemodel",
+      "label": "FreeModel",
+      "base_url_env": "FREEMODEL_BASE_URL",
+      "model": "default",
+      "keys": ["FREEMODEL_API_KEY"]
+    },
+    {
+      "provider": "venice",
+      "label": "Venice",
+      "base_url_env": "VENICE_BASE_URL",
+      "model": "abliteration-abliterated-model-large-v2",
+      "keys": ["VENICE_AI_API_KEY", "VENICE_INFERENCE_KEY", "VENICE_ADMIN_KEY"]
+    },
+    {
+      "provider": "abliteration",
+      "label": "Abliteration",
+      "base_url_env": "ABLITERATION_BASE_URL",
+      "model": "abliterated-model-large-v2",
+      "keys": ["ABLITERATION_API_KEY"]
+    },
+    {
+      "provider": "moonshot",
+      "label": "Moonshot Kimi",
+      "base_url_env": "MOONSHOT_BASE_URL",
+      "model": "kimi-k3.1-pro",
+      "keys": ["MOONSHOT_API_KEY"]
+    },
+    {
+      "provider": "deepseek",
+      "label": "DeepSeek",
+      "base_url_env": "DEEPSEEK_BASE_URL",
+      "model": "deepseek-chat",
+      "keys": ["DEEPSEEK_API_KEY"]
+    }
+  ]
+}

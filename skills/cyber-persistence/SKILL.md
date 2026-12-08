@@ -1,7 +1,7 @@
 ---
 name: cyber-persistence
 description: Invoke this skill for post-exploitation persistence under authorized engagement. Establishes and maintains access through consensus-approved persistence mechanisms.
-mcps: ScopeSentry
+mcps: ScopeSentry, browser
 ---
 
 # Cyber Persistence (post-exploitation persistence)

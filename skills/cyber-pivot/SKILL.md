@@ -1,7 +1,7 @@
 ---
 name: cyber-pivot
 description: Invoke this skill for lateral movement under authorized engagement. Coordinates pivot to internal targets through consensus-approved compromise chains.
-mcps: ScopeSentry
+mcps: ScopeSentry, browser
 ---
 
 # Cyber Pivot (lateral movement)

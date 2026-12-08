@@ -1,7 +1,7 @@
 ---
 name: cyber-c2
 description: Invoke this skill for Command and Control infrastructure management under authorized engagement. Manages C2 infrastructure through consensus-approved channels with stealth synchronization.
-mcps: ScopeSentry
+mcps: ScopeSentry, browser
 ---
 
 # Cyber C2 (command and control)
