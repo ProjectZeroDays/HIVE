@@ -54,6 +54,12 @@ type NetworkConflict = {
   reason: string;
 };
 
+const safeHttpUrl = (value?: string): string | undefined => {
+  if (!value) return undefined;
+  const trimmed = value.trim();
+  return /^https?:\/\//i.test(trimmed) ? trimmed : undefined;
+};
+
 export default function NetworkSettingsPage() {
   const [loaded, setLoaded] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
@@ -72,6 +78,17 @@ export default function NetworkSettingsPage() {
   React.useEffect(() => {
     void refresh().finally(() => setLoaded(true));
   }, [refresh]);
+
+  // A quick tunnel URL appears only after cloudflared prints it, so poll while
+  // the tunnel is enabled but no URL is known yet instead of showing a stale one.
+  const tunnelUrl = settings?.cloudflare_tunnel_url || status?.cloudflare.auth_url || "";
+  React.useEffect(() => {
+    if (!settings?.cloudflare_tunnel_enabled || tunnelUrl) return;
+    const id = window.setInterval(() => {
+      void refresh();
+    }, 2000);
+    return () => window.clearInterval(id);
+  }, [settings?.cloudflare_tunnel_enabled, tunnelUrl, refresh]);
 
   const save = async (patch: Partial<Settings>, success: string) => {
     setSaving(true);
@@ -346,36 +363,30 @@ export default function NetworkSettingsPage() {
               {status?.cloudflare?.installed ? "Installed" : "Not installed"} ·{" "}
               {status?.cloudflare?.running ? "Running" : "Stopped"}
             </p>
-            {(settings?.cloudflare_tunnel_url || status?.cloudflare.auth_url) && (
-              <div className="flex items-center gap-2 rounded-md border p-2">
-                <span className="min-w-0 flex-1 truncate font-mono text-xs">
-                  {settings?.cloudflare_tunnel_url || status?.cloudflare.auth_url}
-                </span>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() =>
-                    void navigator.clipboard.writeText(
-                      settings?.cloudflare_tunnel_url || status?.cloudflare.auth_url || "",
-                    )
-                  }
-                >
-                  <CopyIcon className="size-3.5" />
-                  <span className="sr-only">Copy tunnel URL</span>
-                </Button>
-                <Button type="button" variant="ghost" size="icon-sm" asChild>
-                  <a
-                    href={settings?.cloudflare_tunnel_url || status?.cloudflare.auth_url}
-                    target="_blank"
-                    rel="noreferrer"
+            {(() => {
+              const tunnelUrl = safeHttpUrl(settings?.cloudflare_tunnel_url || status?.cloudflare.auth_url);
+              if (!tunnelUrl) return null;
+              return (
+                <div className="flex items-center gap-2 rounded-md border p-2">
+                  <span className="min-w-0 flex-1 truncate font-mono text-xs">{tunnelUrl}</span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={() => void navigator.clipboard.writeText(tunnelUrl)}
                   >
-                    <ExternalLinkIcon className="size-3.5" />
-                    <span className="sr-only">Open tunnel URL</span>
-                  </a>
-                </Button>
-              </div>
-            )}
+                    <CopyIcon className="size-3.5" />
+                    <span className="sr-only">Copy tunnel URL</span>
+                  </Button>
+                  <Button type="button" variant="ghost" size="icon-sm" asChild>
+                    <a href={tunnelUrl} target="_blank" rel="noreferrer">
+                      <ExternalLinkIcon className="size-3.5" />
+                      <span className="sr-only">Open tunnel URL</span>
+                    </a>
+                  </Button>
+                </div>
+              );
+            })()}
           </CardContent>
         </Card>
 
@@ -431,9 +442,9 @@ export default function NetworkSettingsPage() {
               >
                 {loggingIn ? "Starting login…" : "Login with Tailscale"}
               </Button>
-              {(authUrl || tailscaleStatus?.auth_url) && (
+              {safeHttpUrl(authUrl || tailscaleStatus?.auth_url) && (
                 <Button type="button" variant="link" asChild>
-                  <a href={authUrl || tailscaleStatus?.auth_url} target="_blank" rel="noreferrer">
+                  <a href={safeHttpUrl(authUrl || tailscaleStatus?.auth_url)} target="_blank" rel="noreferrer">
                     Open web authorization <ExternalLinkIcon className="ml-1 size-3" />
                   </a>
                 </Button>

@@ -58,3 +58,32 @@ func hasNetworkConflict(conflicts []NetworkConflict, code string) bool {
 	}
 	return false
 }
+
+func TestValidateTransportSettingsRejectsOnionTailscale(t *testing.T) {
+	conflicts := ValidateTransportSettings(TransportSettings{
+		TorOnionEnabled:  true,
+		TailscaleEnabled: true,
+	})
+	if !hasNetworkConflict(conflicts, "TOR_TAILSCALE_CONFLICT") {
+		t.Fatalf("expected TOR_TAILSCALE_CONFLICT for onion+tailscale, got %#v", conflicts)
+	}
+}
+
+func TestValidateTransportSettingsRejectsOnionGlobalProxy(t *testing.T) {
+	conflicts := ValidateTransportSettings(TransportSettings{
+		TorOnionEnabled: true,
+		GlobalProxy:     "http://127.0.0.1:8080",
+	})
+	if !hasNetworkConflict(conflicts, "TOR_PROXY_CONFLICT") {
+		t.Fatalf("expected TOR_PROXY_CONFLICT for onion+proxy, got %#v", conflicts)
+	}
+}
+
+func TestValidateTransportSettingsOnionAloneIsAllowed(t *testing.T) {
+	conflicts := ValidateTransportSettings(TransportSettings{
+		TorOnionEnabled: true,
+	})
+	if len(conflicts) != 0 {
+		t.Fatalf("expected no conflicts for onion alone, got %#v", conflicts)
+	}
+}

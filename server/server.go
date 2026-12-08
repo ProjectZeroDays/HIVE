@@ -49,6 +49,10 @@ type Server struct {
 	dnscryptCancel     context.CancelFunc
 	cloudflaredRunning bool
 	dnscryptRunning    bool
+	tunnelGen          uint64
+	dnscryptGen        uint64
+	settingsMu         sync.Mutex // serializes the network-settings validate/persist/reconcile critical section
+	listenerAddr       string     // HTTP listen address for tunnel target
 
 	skillDir string // root directory for skill subdirectories
 	jwtKey   []byte // HS256 signing key loaded from / generated into keyDir/jwt.key
@@ -3704,6 +3708,11 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) {
 	// A masked placeholder echoed back keeps the stored secret, like null.
 	req.BraveKey, req.TavilyKey = keepIfMasked(req.BraveKey), keepIfMasked(req.TavilyKey)
 	req.WebSearchProxy, req.GlobalProxy = keepIfMasked(req.WebSearchProxy), keepIfMasked(req.GlobalProxy)
+	// Serialize the network validate/persist/reconcile critical section so two
+	// concurrent PUTs can't both validate an all-disabled snapshot and then each
+	// persist half of a conflicting pair.
+	s.settingsMu.Lock()
+	defer s.settingsMu.Unlock()
 	// Network compatibility is validated server-side as well as in the UI.
 	// Build the proposed state first; no setting or child process is changed until
 	// every conflict and resolver requirement is satisfied.

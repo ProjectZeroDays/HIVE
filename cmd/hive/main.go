@@ -100,7 +100,7 @@ func run() int {
 	if len(trusted) > 0 {
 		log.Printf("[config] trusted proxies: %v", trusted)
 	}
-	srv := server.New(ctx, mgr, skillDir, *dataDir, keyDir, server.WithSecretScrub(), server.WithTrustedProxies(trusted))
+	srv := server.New(ctx, mgr, skillDir, *dataDir, keyDir, server.WithSecretScrub(), server.WithTrustedProxies(trusted), server.WithListenerAddr(*addr))
 	// Part 01: repair stale model ids against live catalogs, then validate the
 	// non-local profiles, so a broken pool is loud at boot instead of 404ing in
 	// the planner loop. Runs async — catalog fetches must not block startup.

@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -63,7 +64,7 @@ var dnsCryptResolverProfiles = map[string]DNSCryptResolverProfile{
 		ReverseDNS: false, NoLogging: true, DNSSEC: true, RelaySupport: true,
 	},
 	"quad9": {
-		Name: "Quad9", ServerName: "quad9-dnscrypt-ip4-filter-prc", Transport: "DNSCrypt",
+		Name: "Quad9", ServerName: "quad9-dnscrypt-ip4-filter-pri", Transport: "DNSCrypt",
 		ReverseDNS: false, NoLogging: true, DNSSEC: true, RelaySupport: true,
 	},
 }
@@ -71,17 +72,18 @@ var dnsCryptResolverProfiles = map[string]DNSCryptResolverProfile{
 func ValidateTransportSettings(s TransportSettings) []NetworkConflict {
 	var conflicts []NetworkConflict
 
-	if s.TorEnabled && s.TailscaleEnabled {
+	torRoute := s.TorEnabled || s.TorOnionEnabled
+	if torRoute && s.TailscaleEnabled {
 		conflicts = append(conflicts, NetworkConflict{
-			Code: "TOR_TAILSCALE_CONFLICT", Fields: []string{"tor_enabled", "tailscale_enabled"},
-			Title:  "Tor and Tailscale cannot both be route providers",
+			Code: "TOR_TAILSCALE_CONFLICT", Fields: []string{"tor_enabled", "tor_onion_enabled", "tailscale_enabled"},
+			Title:  "Tor/Onion and Tailscale cannot both be route providers",
 			Reason: "Both tools replace the outbound route. Combining them makes route ownership ambiguous and can bypass or contradict the selected isolation mode.",
 		})
 	}
-	if s.TorEnabled && strings.TrimSpace(s.GlobalProxy) != "" {
+	if torRoute && strings.TrimSpace(s.GlobalProxy) != "" {
 		conflicts = append(conflicts, NetworkConflict{
-			Code: "TOR_PROXY_CONFLICT", Fields: []string{"tor_enabled", "global_proxy"},
-			Title:  "Tor and a global proxy cannot be combined",
+			Code: "TOR_PROXY_CONFLICT", Fields: []string{"tor_enabled", "tor_onion_enabled", "global_proxy"},
+			Title:  "Tor/Onion and a global proxy cannot be combined",
 			Reason: "Tor and an upstream proxy are competing route providers. HIVE requires one explicit outbound route to avoid split or accidental bypass behavior.",
 		})
 	}
@@ -216,6 +218,30 @@ func (s *Server) networkStatus(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// tailBuffer is a small capped writer that keeps only the most recent bytes,
+// used to surface a child's last words when it dies at startup.
+type tailBuffer struct {
+	mu  sync.Mutex
+	buf []byte
+}
+
+func (t *tailBuffer) Write(p []byte) (int, error) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	const max = 4096
+	t.buf = append(t.buf, p...)
+	if len(t.buf) > max {
+		t.buf = t.buf[len(t.buf)-max:]
+	}
+	return len(p), nil
+}
+
+func (t *tailBuffer) String() string {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return string(t.buf)
+}
+
 func execLookPath(name string) bool {
 	_, err := exec.LookPath(name)
 	return err == nil
@@ -241,6 +267,7 @@ func (s *Server) reconcileNetworkComponents() error {
 	}
 
 	if tunnelEnabled {
+		s.stopCloudflareTunnel()
 		if err := s.startCloudflareTunnel(); err != nil {
 			return err
 		}
@@ -248,6 +275,7 @@ func (s *Server) reconcileNetworkComponents() error {
 		s.stopCloudflareTunnel()
 	}
 	if dnsEnabled {
+		s.stopDNSCrypt()
 		if err := s.startDNSCrypt(); err != nil {
 			s.stopCloudflareTunnel()
 			return err
@@ -260,6 +288,7 @@ func (s *Server) reconcileNetworkComponents() error {
 
 func (s *Server) stopCloudflareTunnel() {
 	s.networkMu.Lock()
+	s.tunnelGen++
 	cancel := s.cloudflaredCancel
 	s.cloudflaredCancel = nil
 	s.cloudflaredRunning = false
@@ -282,8 +311,12 @@ func (s *Server) startCloudflareTunnel() error {
 	if err != nil {
 		return fmt.Errorf("Cloudflare Tunnel is not installed")
 	}
+	tunnelTarget := s.listenerAddr
+	if tunnelTarget == "" {
+		tunnelTarget = "127.0.0.1:8787"
+	}
 	ctx, cancel := context.WithCancel(s.ctx)
-	cmd := exec.CommandContext(ctx, binary, "tunnel", "--no-autoupdate", "--url", "http://127.0.0.1:8787")
+	cmd := exec.CommandContext(ctx, binary, "tunnel", "--no-autoupdate", "--url", "http://"+tunnelTarget)
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		cancel()
@@ -299,6 +332,8 @@ func (s *Server) startCloudflareTunnel() error {
 		return err
 	}
 	s.networkMu.Lock()
+	s.tunnelGen++
+	tunnelGen := s.tunnelGen
 	s.cloudflaredCancel = cancel
 	s.cloudflaredRunning = true
 	s.networkMu.Unlock()
@@ -317,8 +352,10 @@ func (s *Server) startCloudflareTunnel() error {
 	go func() {
 		_ = cmd.Wait()
 		s.networkMu.Lock()
-		s.cloudflaredRunning = false
-		s.cloudflaredCancel = nil
+		if s.tunnelGen == tunnelGen {
+			s.cloudflaredRunning = false
+			s.cloudflaredCancel = nil
+		}
 		s.networkMu.Unlock()
 	}()
 	return nil
@@ -326,6 +363,7 @@ func (s *Server) startCloudflareTunnel() error {
 
 func (s *Server) stopDNSCrypt() {
 	s.networkMu.Lock()
+	s.dnscryptGen++
 	cancel := s.dnscryptCancel
 	s.dnscryptCancel = nil
 	s.dnscryptRunning = false
@@ -354,6 +392,9 @@ func (s *Server) startDNSCrypt() error {
 	host, port, err := net.SplitHostPort(address)
 	if err != nil || host == "" || port == "" {
 		return fmt.Errorf("DNSCrypt listen address must use host:port format")
+	}
+	if strings.HasPrefix(address, "[") {
+		host = "[" + host + "]"
 	}
 	resolver := settingString(s.m.pg, "network_dnscrypt_resolver", "cloudflare")
 	profile, ok := dnsCryptResolverProfiles[resolver]
@@ -393,19 +434,43 @@ cache = true
 
 	ctx, cancel := context.WithCancel(s.ctx)
 	cmd := exec.CommandContext(ctx, binary, "-config", configPath)
+	var stderr tailBuffer
+	cmd.Stderr = &stderr
 	if err := cmd.Start(); err != nil {
 		cancel()
 		return err
 	}
+	waitCh := make(chan error, 1)
+	go func() { waitCh <- cmd.Wait() }()
+	// dnscrypt-proxy exits immediately on a bad config; give it a brief window
+	// so callers get the failure instead of a silently dead child.
+	select {
+	case waitErr := <-waitCh:
+		cancel()
+		s.networkMu.Lock()
+		s.dnscryptRunning = false
+		s.dnscryptCancel = nil
+		s.networkMu.Unlock()
+		detail := strings.TrimSpace(stderr.String())
+		if detail == "" {
+			detail = waitErr.Error()
+		}
+		return fmt.Errorf("dnscrypt-proxy exited immediately: %s", detail)
+	case <-time.After(750 * time.Millisecond):
+	}
 	s.networkMu.Lock()
+	s.dnscryptGen++
+	dnsGen := s.dnscryptGen
 	s.dnscryptCancel = cancel
 	s.dnscryptRunning = true
 	s.networkMu.Unlock()
 	go func() {
-		_ = cmd.Wait()
+		<-waitCh
 		s.networkMu.Lock()
-		s.dnscryptRunning = false
-		s.dnscryptCancel = nil
+		if s.dnscryptGen == dnsGen {
+			s.dnscryptRunning = false
+			s.dnscryptCancel = nil
+		}
 		s.networkMu.Unlock()
 	}()
 	return nil
@@ -454,4 +519,8 @@ func (s *Server) tailscaleLogin(w http.ResponseWriter, r *http.Request) {
 		"backend_state": "NeedsLogin",
 		"message":       message,
 	})
+}
+
+func WithListenerAddr(addr string) Option {
+	return func(s *Server) { s.listenerAddr = addr }
 }
