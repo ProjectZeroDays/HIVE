@@ -316,9 +316,12 @@ sudo systemctl status hive
 
 **Supabase connection details:**
 
-- Use the pooler endpoint (`db.<ref>.supabase.co:6543` or the AWS pooler URL) with `sslmode=require`
+- Use the pooler endpoint with `sslmode=require`. Options:
+  - **AWS pooler** (recommended): `aws-0-us-east-2.pooler.supabase.com:6543`
+  - **Direct**: `db.<ref>.supabase.co:5432`
 - The password is your database password (not the service role key)
 - Create a user in the Supabase dashboard or via SQL: `CREATE USER hive WITH PASSWORD '...';`
+- **Important**: Replace `YOUR_REF` in the DSN with your Supabase project reference
 
 </details>
 
