@@ -1,6 +1,10 @@
 "use client";
 
 import * as React from "react";
+import { Shield, Lock, RefreshCw, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function QuantumCryptoDashboard() {
   return (
@@ -194,7 +198,7 @@ const verified = HybridEncryption.verifySignature(
                     <div className="text-xs text-muted-foreground">Key Generator</div>
                   </div>
                 </div>
-              </div>
+              </Card>
               <div className="flex items-center justify-center py-4">
                 <div className="flex flex-col items-center">
                   <span className="text-xs text-muted-foreground">Key Exchange</span>
@@ -206,7 +210,7 @@ const verified = HybridEncryption.verifySignature(
                   <ArrowRight className="h-4 w-4 text-muted-foreground" />
                 </div>
                 <div className="flex flex-col items-center">
-                  <span className="text-xs text-muted-foreground">Responder</div>
+                  <span className="text-xs text-muted-foreground">Responder</span>
                   <div className="mt-2 w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-600">
                     <Shield className="h-4 w-4" />
                   </div>

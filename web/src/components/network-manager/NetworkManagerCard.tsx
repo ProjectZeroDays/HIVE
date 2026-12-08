@@ -1,10 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { 
-  Wifi, Shield, Cloud, Zap, Activity, AlertCircle, CheckCircle, Loader2, 
-  Info, Settings, Layout, Monitor, Network 
+import {
+  Wifi, Shield, Cloud, Zap, Activity, AlertCircle, CheckCircle, Loader2,
+  Info, Settings, Layout, Monitor, Network, RefreshCw
 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -38,7 +39,7 @@ interface NetworkConfig {
 const TUNNEL_OPTIONS: { value: TunnelType; label: string; description: string }[] = [
   { value: "tailscale", label: "Tailscale", description: "Mesh VPN for private network access" },
   { value: "cloudflare", label: "Cloudflare Tunnel", description: "Secure tunnel without public IP" },
-  { value: "opentunnel", label: "OpenTunnel.xyz", description": "Reverse tunnel for bypassing firewalls" },
+  { value: "opentunnel", label: "OpenTunnel.xyz", description: "Reverse tunnel for bypassing firewalls" },
   { value: "ngrok", label: "ngrok", description: "Quick public exposure via tunnel" },
 ];
 
@@ -166,7 +167,7 @@ export function NetworkManagerCard() {
               <div className="bg-muted/50 p-3 rounded-lg">
                 <h3 className="text-sm font-medium">Recommended Configuration</h3>
                 <p className="text-xs text-muted-foreground">
-                  OS: {autoConfigResult.os} | Arch: {autoConfigResult.arch} | RAM: {autoConfigResult.ramGB} GB
+                  OS: {autoConfigResult.os} | Arch: {autoConfigResult.arch} | RAM: {autoConfigResult.ram} GB
                 </p>
                 <div className="flex items-center gap-2 text-sm">
                   <span className="font-medium">Primary: </span>
@@ -214,7 +215,7 @@ export function NetworkManagerCard() {
               <SelectContent>
                 {TUNNEL_OPTIONS.map((t) => (
                   <SelectItem key={t.value} value={t.value}>
-                    {t.name}
+                    {t.label}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -237,7 +238,7 @@ export function NetworkManagerCard() {
           </CardHeader>
           <CardContent>
             <Select
-              value={config.secondary}
+              value={config.secondary ?? undefined}
               onValueChange={(val) => handleTunnelChange("secondary", val as TunnelType)}
             >
               <SelectTrigger>
@@ -247,7 +248,7 @@ export function NetworkManagerCard() {
                 <SelectItem value="none">None</SelectItem>
                 {TUNNEL_OPTIONS.map((t) => (
                   <SelectItem key={t.value} value={t.value}>
-                    {t.name}
+                    {t.label}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -291,7 +292,6 @@ export function NetworkManagerCard() {
                 <p className="text-xs text-muted-foreground">
                   Get your auth key from https://login.tailscale.com/admin/settings/keys
                 </p>
-              </div>
             </CardContent>
           </Card>
           </TabsContent>
@@ -320,7 +320,6 @@ export function NetworkManagerCard() {
                 <p className="text-xs text-muted-foreground">
                   Get your tunnel token from https://one.dash.cloudflare.com/
                 </p>
-              </div>
             </CardContent>
           </Card>
           </TabsContent>
@@ -342,7 +341,6 @@ export function NetworkManagerCard() {
                   <Label htmlFor="opentunnel-authkey">Auth Key</Label>
                   <Input id="opentunnel-authkey" type="password" placeholder="ot_tunnel_..." value={config.opentunnel.authKey} onChange={(e) => setConfig(prev => ({ ...prev, opentunnel: { ...prev.opentunnel, authKey: e.target.value } }))} />
                 </div>
-              </div>
             </CardContent>
           </Card>
           </TabsContent>
@@ -365,7 +363,6 @@ export function NetworkManagerCard() {
                 <p className="text-xs text-muted-foreground">
                   Get your authtoken from https://dashboard.ngrok.com/get-started/setup
                 </p>
-              </div>
             </CardContent>
           </Card>
           </TabsContent>
@@ -402,6 +399,5 @@ export function NetworkManagerCard() {
         </div>
       </CardContent>
       </Card>
-    </div>
   );
 }

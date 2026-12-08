@@ -254,6 +254,16 @@ function interceptPageQuery(page: number, size: number, filter: InterceptApprova
 }
 
 export const api = {
+  // Generic escape hatch for endpoints without a typed wrapper yet.
+  // Accepts paths with or without a leading /api (the prefix is added for you).
+  get: <T = any>(path: string): Promise<{ data: T }> =>
+    http<T>(path.replace(/^\/api(?=\/|$)/, "")).then((d) => ({ data: d })),
+  post: <T = any>(path: string, body?: unknown): Promise<{ data: T }> =>
+    http<T>(path.replace(/^\/api(?=\/|$)/, ""), {
+      method: "POST",
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    }).then((d) => ({ data: d })),
+
   // Backend application version (injected via ldflags at release, default "dev").
   health: () => get<{ ok: boolean; service: string; version: string; latest_version?: string }>("/health"),
 

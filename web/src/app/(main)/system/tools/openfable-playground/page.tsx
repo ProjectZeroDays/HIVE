@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import { api } from "@/lib/api";
 
 export default function OpenFablePage() {
@@ -113,7 +115,7 @@ export default function OpenFablePage() {
               <CardContent className="space-y-4">
                 <div className="flex items-center gap-2">
                   <Label htmlFor="model">Model</Label>
-                  <select className="border border-input bg-background rounded-md px-3 py-2 text-sm" value={mode}>
+                  <select className="border border-input bg-background rounded-md px-3 py-2 text-sm" defaultValue="openrouter">
                     <option value="openrouter">OpenRouter (Moimo Auto)</option>
                     <option value="moonshot">Moonshot</option>
                     <option value="anthropic">Anthropic Claude</option>

@@ -51,7 +51,7 @@ export default function DoHDashboardPage() {
     setLoading(true);
     try {
       const resp = await api.post("/api/skills/stealth/toggle-tunnel", { enabled: !tunnelStatus.connected });
-      setConfig(prev => ({ ...prev, enableTunneling: resp.data.enabled }));
+      setConfig((prev: any) => ({ ...prev, enableTunneling: resp.data.enabled }));
       setTunnelStatus(prev => ({ ...prev, connected: resp.data.enabled }));
     } catch (err) {
       console.error("Failed to toggle tunnel", err);
@@ -105,13 +105,13 @@ export default function DoHDashboardPage() {
                   type="url"
                   placeholder="https://dns.google/resolve"
                   value={config.endpoint}
-                  onChange={(e) => setConfig(prev => ({ ...prev, endpoint: e.target.value }))}
+                  onChange={(e) => setConfig((prev: any) => ({ ...prev, endpoint: e.target.value }))}
                 />
               </div>
               <div className="flex items-center gap-2">
                 <Switch
                   checked={config.enableTunneling}
-                  onCheckedChange={(checked) => setConfig(prev => ({ ...prev, enableTunneling: checked }))}
+                  onCheckedChange={(checked) => setConfig((prev: any) => ({ ...prev, enableTunneling: checked }))}
                 />
                 <Label>Enable DNS over HTTPS Tunneling</Label>
               </div>
@@ -120,7 +120,7 @@ export default function DoHDashboardPage() {
                 <input
                   type="number"
                   value={config.maxPacketSize}
-                  onChange={(e) => setConfig(prev => ({ ...prev, maxPacketSize: parseInt(e.target.value) || 1024 }))}
+                  onChange={(e) => setConfig((prev: any) => ({ ...prev, maxPacketSize: parseInt(e.target.value) || 1024 }))}
                   className="border border-input bg-background rounded-md px-3 py-2 text-sm"
                 />
               </div>
@@ -129,7 +129,7 @@ export default function DoHDashboardPage() {
                 <input
                   type="number"
                   value={config.requestTimeout}
-                  onChange={(e) => setConfig(prev => ({ ...prev, requestTimeout: parseInt(e.target.value) || 5000 }))}
+                  onChange={(e) => setConfig((prev: any) => ({ ...prev, requestTimeout: parseInt(e.target.value) || 5000 }))}
                   className="border border-input bg-background rounded-md px-3 py-2 text-sm"
                 />
               </div>
@@ -148,14 +148,14 @@ export default function DoHDashboardPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHeaderCell>Name</TableHeaderCell>
-                      <TableHeaderCell>Endpoint</TableHeaderCell>
-                      <TableHeaderCell>IP Address</TableHeaderCell>
-                      <TableHeaderCell>Country</TableHeaderCell>
-                      <TableHeaderCell>DNSSEC</TableHeaderCell>
-                      <TableHeaderCell>No Logging</TableHeaderCell>
-                      <TableHeaderCell>Latency</TableHeaderCell>
-                      <TableHeaderCell>Active</TableHeaderCell>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Endpoint</TableHead>
+                      <TableHead>IP Address</TableHead>
+                      <TableHead>Country</TableHead>
+                      <TableHead>DNSSEC</TableHead>
+                      <TableHead>No Logging</TableHead>
+                      <TableHead>Latency</TableHead>
+                      <TableHead>Active</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Users, Shield, Monitor, RefreshCw, AlertTriangle, Settings } from "lucide-react";
+import { Users, Shield, Monitor, RefreshCw, AlertTriangle, Settings, Check, Circle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -14,6 +14,8 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { api } from "@/lib/api";
+
+const MODES = ["slow", "medium", "fast", "aggressive"] as const;
 
 export default function TeamManagementPage() {
   const [members, setMembers] = React.useState<any[]>([]);
@@ -60,7 +62,7 @@ export default function TeamManagementPage() {
   };
 
   const severityColor = (severity: string) => {
-    switch (severity?.toLowerCase()) {
+    switch (status?.toLowerCase()) {
       case "critical":
         return "destructive";
       case "high":
@@ -183,14 +185,14 @@ export default function TeamManagementPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHeaderCell>Member</TableHeaderCell>
-                      <TableHeaderCell>Role</TableHeaderCell>
-                      <TableHeaderCell>CPU</TableHeaderCell>
-                      <TableHeaderCell>RAM</TableHeaderCell>
-                      <TableHeaderCell>GPU</TableHeaderCell>
-                      <TableHeaderCell>Network</TableHeaderCell>
-                      <TableHeaderCell>Tasks</TableHeaderCell>
-                      <TableHeaderCell>Status</TableHeaderCell>
+                      <TableHead>Member</TableHead>
+                      <TableHead>Role</TableHead>
+                      <TableHead>CPU</TableHead>
+                      <TableHead>RAM</TableHead>
+                      <TableHead>GPU</TableHead>
+                      <TableHead>Network</TableHead>
+                      <TableHead>Tasks</TableHead>
+                      <TableHead>Status</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -239,14 +241,15 @@ export default function TeamManagementPage() {
                         </div>
                       </div>
                     </Card>
-                  )}
+                  );
+                })}
                 </div>
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center gap-2">
                     <Label>Beacon Interval</Label>
                     <span className="font-mono text-xs">{mode === "slow" ? "3600s" : mode === "fast" ? "120s" : mode === "aggressive" ? "30s" : "600s"}</span>
                   </div>
-                  <Slider value={mode === "slow" ? 3600 : mode === "fast" ? 120 : mode === "aggressive" ? 30 : 600} min={30} max={3600} step={30} />
+                  <Slider value={[mode === "slow" ? 3600 : mode === "fast" ? 120 : mode === "aggressive" ? 30 : 600]} min={30} max={3600} step={30} />
                 </div>
               </CardContent>
             </Card>
@@ -294,7 +297,6 @@ export default function TeamManagementPage() {
             </Card>
           </TabsContent>
         </Tabs>
-      </div>
     </div>
   );
 }

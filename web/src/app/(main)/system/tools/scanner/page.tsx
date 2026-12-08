@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { Search, Target, Wifi, Laptop, Phone, Desktop, Server, RefreshCw } from "lucide-react";
+import { Search, Target, Wifi, Laptop, Phone, Server, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -94,7 +94,7 @@ export default function NetworkScannerPage() {
       });
 
       const data = await response.json();
-      setResults(data.results || []);
+      setScanResults(data.results || []);
     } catch (error) {
       console.error("Scan failed:", error);
     } finally {
@@ -144,7 +144,7 @@ export default function NetworkScannerPage() {
                       onChange={(e) => setTarget(e.target.value)}
                       disabled={scanning}
                     />
-                    <Button type="submit" disabled={loading || !target} className="w-full">
+                    <Button type="submit" disabled={scanning || !target} className="w-full">
                       {scanning ? "Scanning..." : "Start Scan"}
                     </Button>
                   </div>
@@ -186,7 +186,7 @@ export default function NetworkScannerPage() {
                     </div>
                   </div>
                 </div>
-                <Button type="submit" disabled={loading || !target} className="w-full">
+                <Button type="submit" disabled={scanning || !target} className="w-full">
                   {scanning ? "Scanning..." : "Start Network Scan"}
                 </Button>
               </form>
@@ -197,7 +197,7 @@ export default function NetworkScannerPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <ScanIcon className="h-4 w-4" /> Scan Results
+                  <Search className="h-4 w-4" /> Scan Results
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -205,11 +205,11 @@ export default function NetworkScannerPage() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHeaderCell>Target</TableHeaderCell>
-                        <TableHeaderCell>Type</TableHeaderCell>
-                        <TableHeaderCell>Open Ports</TableHeaderCell>
-                        <TableHeaderCell>Services</TableHeaderCell>
-                        <TableHeaderCell>Vulnerabilities</TableHeaderCell>
+                        <TableHead>Target</TableHead>
+                        <TableHead>Type</TableHead>
+                        <TableHead>Open Ports</TableHead>
+                        <TableHead>Services</TableHead>
+                        <TableHead>Vulnerabilities</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -250,11 +250,12 @@ export default function NetworkScannerPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHeaderCell>Target</TableHeaderCell>
-                      <TableHeaderCell>Type</TableHeaderCell>
-                      <TableHeaderCell>Categories</TableHeaderCell>
-                      <TableHeaderCell>Actions</TableHeaderCell>
+                      <TableHead>Target</TableHead>
+                      <TableHead>Type</TableHead>
+                      <TableHead>Categories</TableHead>
+                      <TableHead>Actions</TableHead>
                     </TableRow>
+                  </TableHeader>
                   <TableBody>
                     {/* Target list would go here */}
                   </TableBody>
@@ -275,7 +276,6 @@ export default function NetworkScannerPage() {
             </Card>
           </TabsContent>
         </Tabs>
-      </div>
     </div>
   );
 }

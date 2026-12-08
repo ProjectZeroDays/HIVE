@@ -33,7 +33,7 @@ export default function RelayServerPage() {
   };
 
   const severityColor = (status: string) => {
-    switch (severity?.toLowerCase()) {
+    switch (status?.toLowerCase()) {
       case "critical":
         return "destructive";
       case "high":
@@ -69,17 +69,17 @@ export default function RelayServerPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHeaderCell>Name</TableHeaderCell>
-                  <TableHeaderCell>IP Address</TableHeaderCell>
-                  <TableHeaderCell>Port</TableHeaderCell>
-                  <TableHeaderCell>Country</TableHeaderCell>
-                  <TableHeaderCell>DoH</TableHeaderCell>
-                  <TableHeaderCell>DNSSEC</TableHeaderCell>
-                  <TableHeaderCell>No Logging</TableHeaderCell>
-                  <TableHeaderCell>Latency</TableHeaderCell>
-                  <TableHeaderCell>Uptime</TableHeaderCell>
-                  <TableHeaderCell>Status</TableHeaderCell>
-                  <TableHeaderCell>Actions</TableHeaderCell>
+                  <TableHead>Name</TableHead>
+                  <TableHead>IP Address</TableHead>
+                  <TableHead>Port</TableHead>
+                  <TableHead>Country</TableHead>
+                  <TableHead>DoH</TableHead>
+                  <TableHead>DNSSEC</TableHead>
+                  <TableHead>No Logging</TableHead>
+                  <TableHead>Latency</TableHead>
+                  <TableHead>Uptime</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -159,6 +159,7 @@ export default function RelayServerPage() {
                   <Label>Max Latency (ms)</Label>
                   <input type="number" defaultValue="100" className="border border-input bg-background rounded-md px-3 py-2 text-sm" />
                 </div>
+                </div>
                 <div className="flex items-center justify-between p-3 border rounded-lg">
                   <div>
                     <Label>Minimum Uptime (%)</Label>
@@ -186,12 +187,12 @@ export default function RelayServerPage() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHeaderCell>Server</TableHeaderCell>
-                        <TableHeaderCell>Status</TableHeaderCell>
-                        <TableHeaderCell>Latency</TableHeaderCell>
-                        <TableHeaderCell>Uptime</TableHeaderCell>
-                        <TableHeaderCell>Last Check</TableHeaderCell>
-                        <TableHeaderCell>Actions</TableHeaderCell>
+                        <TableHead>Server</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>Latency</TableHead>
+                        <TableHead>Uptime</TableHead>
+                        <TableHead>Last Check</TableHead>
+                        <TableHead>Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -218,7 +219,6 @@ export default function RelayServerPage() {
             </Card>
           </TabsContent>
         </Tabs>
-      </div>
     </div>
   );
 }
