@@ -360,13 +360,37 @@ func (o *Orchestrator) GetTeamStatus() map[string]*TeamMember {
 	return result
 }
 
-// GetResourcePool returns the current resource pool status
-func (o *Orchestrator) GetResourcePool() *ResourcePool {
+// ResourcePoolSnapshot is a copy of ResourcePool without the mutex for safe return
+type ResourcePoolSnapshot struct {
+	TotalCPU       int       `json:"totalCpuCores"`
+	TotalRAM       int       `json:"totalRamGB"`
+	TotalGPU       int       `json:"totalGpuMemoryGB"`
+	TotalNetwork   int       `json:"totalNetworkMbps"`
+	AvailableCPU   int       `json:"availableCpuCores"`
+	AvailableRAM   int       `json:"availableRamGB"`
+	AvailableGPU   int       `json:"availableGpuMemoryGB"`
+	AvailableNetwork   int     `json:"availableNetworkMbps"`
+	LastUpdated    time.Time `json:"lastUpdated"`
+	MemberCount    int       `json:"memberCount"`
+}
+
+// GetResourcePool returns the current resource pool status as a snapshot
+func (o *Orchestrator) GetResourcePool() *ResourcePoolSnapshot {
 	o.resourcePool.mu.RLock()
 	defer o.resourcePool.mu.RUnlock()
 
-	poolCopy := *o.resourcePool
-	return &poolCopy
+	return &ResourcePoolSnapshot{
+		TotalCPU:       o.resourcePool.TotalCPU,
+		TotalRAM:       o.resourcePool.TotalRAM,
+		TotalGPU:       o.resourcePool.TotalGPU,
+		TotalNetwork:   o.resourcePool.TotalNetwork,
+		AvailableCPU:   o.resourcePool.AvailableCPU,
+		AvailableRAM:   o.resourcePool.AvailableRAM,
+		AvailableGPU:   o.resourcePool.AvailableGPU,
+		AvailableNetwork: o.resourcePool.AvailableNetwork,
+		LastUpdated:    o.resourcePool.LastUpdated,
+		MemberCount:    o.resourcePool.MemberCount,
+	}
 }
 
 // updateResourcePool recalculates the resource pool from all team members

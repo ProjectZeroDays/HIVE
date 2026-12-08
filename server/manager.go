@@ -391,6 +391,11 @@ func NewManager(dir, proxyAddr string) (*Manager, error) {
 		return nil, err
 	}
 	log.Printf("[pg] database config source: %s", source)
+	// Initialize the at-rest encryption key from the environment before Open so
+	// that seedBuiltins (which seals custom-tool exec values) can seal.
+	if err := pgdb.InitSecretBoxFromEnv(); err != nil {
+		return nil, err
+	}
 	pg, err := pgdb.Open(dsn)
 	if err != nil {
 		return nil, err

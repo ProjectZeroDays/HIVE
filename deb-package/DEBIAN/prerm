@@ -1,0 +1,29 @@
+#!/bin/sh
+set -e
+
+# Pre-uninstall script for HIVE
+# This runs before package removal
+
+echo "Removing HIVE..."
+
+# Stop the service if running
+if systemctl is-active --quiet hive 2>/dev/null; then
+    systemctl stop hive
+fi
+
+# Disable the service
+if systemctl is-enabled --quiet hive 2>/dev/null; then
+    systemctl disable hive
+fi
+
+# Remove cron job
+rm -f /etc/cron.d/hive-keepalive
+
+# Option to remove database (ask user or use environment variable)
+if [ "${HIVE_REMOVE_DB_ON_UNINSTALL:-false}" = "true" ]; then
+    echo "Removing HIVE database..."
+    sudo -u postgres psql -c "DROP DATABASE IF EXISTS hive;" 2>/dev/null || true
+    sudo -u postgres psql -c "DROP USER IF EXISTS hive;" 2>/dev/null || true
+fi
+
+exit 0

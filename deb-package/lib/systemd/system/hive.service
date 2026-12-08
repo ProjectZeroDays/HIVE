@@ -1,0 +1,34 @@
+[Unit]
+Description=HIVE - AI Autonomous Penetration Testing System
+Documentation=https://github.com/ProjectZeroDays/HIVE
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=hive
+Group=hive
+WorkingDirectory=/var/lib/hive
+ExecStart=/usr/local/bin/hive start
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=10
+
+# Environment
+Environment=HIVE_PG_DSN=postgres://hive:hive@localhost:5432/hive?sslmode=disable
+Environment=HIVE_LOG_LEVEL=info
+
+# Security
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/hive /var/log/hive
+PrivateTmp=true
+
+# Limits
+LimitNOFILE=65536
+TimeoutStartSec=300
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

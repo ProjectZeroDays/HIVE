@@ -272,46 +272,75 @@ A PowerShell equivalent is provided as `init_install.ps1`.
 Download and install the pre-built package for VPS deployment:
 
 ```bash
-wget https://github.com/ProjectZeroDays/HIVE/releases/download/v1.1.0/hive_1.1.0_amd64.deb
-sudo apt install ./hive_1.1.0_amd64.deb
+wget https://github.com/ProjectZeroDays/HIVE/releases/download/v1.1.1/hive_1.1.1_amd64.deb
+sudo apt install ./hive_1.1.1_amd64.deb
 ```
 
-The package:
+The package includes:
 
-- Installs `/usr/bin/hive` (version-stamped, embedded frontend)
-- Creates `hive` system user (no login shell)
-- Deploys systemd unit `hive.service` (enable/startable)
-- Installs config template at `/etc/hive/config.example.json`
+- Binary at `/usr/lib/hive/hive` (version-stamped, embedded frontend)
+- Wrapper at `/usr/bin/hive`
+- System user `hive` (no login shell)
+- Systemd unit `hive.service` (enable/startable)
+- Config templates at `/etc/hive/config.example.json`
+- Tunnel automation scripts for Cloudflare Tunnel, Tailscale Funnel, and tunnel.xyz
+- Keepalive cron job to maintain inference sessions
+- Self-repair API endpoints for monitoring and auto-healing
 
-**First steps after install:**
+**Post-install setup:**
+
+1. **Database setup** (PostgreSQL required):
+   ```bash
+   sudo -u postgres psql -c "CREATE USER hive WITH PASSWORD 'your-secure-password';"
+   sudo -u postgres psql -c "CREATE DATABASE hive OWNER hive;"
+   sudo -u postgres psql -c "GRANT ALL PRIVILEGES ON DATABASE hive TO hive;"
+   ```
+
+2. **Check initial setup token**:
+   ```bash
+   sudo journalctl -u hive -f | grep "Setup token"
+   ```
+
+3. **Start the service**:
+   ```bash
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now hive
+   ```
+
+**Automatic Tunnel Setup (optional):**
+
+The DEB package includes tunnel automation for remote access:
 
 ```bash
-# View the setup token from the service
-sudo journalctl -u hive -f
+# For Cloudflare Tunnel
+export CLOUDFLARE_TUNNEL_TOKEN="your-token"
+export HIVE_TUNNEL_TYPE="cloudflared"
+sudo /usr/lib/hive/tunnel-setup.sh
 
-# Or check if PostgreSQL is configured
-sudo systemctl status hive
+# For Tailscale Funnel
+export HIVE_TUNNEL_TYPE="tailscale"
+sudo tailscale up --ssh --accept-routes
+sudo tailscale funnel enable
 ```
+
+**Self-Repair API:**
+
+The service exposes diagnosis and repair endpoints:
+- `GET /api/self-repair/diagnose` - Check service health
+- `POST /api/self-repair/repair` - Attempt automatic repairs
+- `POST /api/self-repair/fix` - Apply specific fixes
+
+**Scheduled Jobs:**
+
+- **Keepalive**: Runs every 5 minutes to keep inference containers awake
+- **Tunnel renewal**: Daily cron job for tunnel credential refresh
 
 **Database options:**
 
-- **Local PostgreSQL**: The package expects PostgreSQL installed locally or in a Docker container with network access. Create the database:
-  ```bash
-  sudo -u postgres psql -c "CREATE USER hive WITH PASSWORD 'generate-a-strong-password';"
-  sudo -u postgres psql -c "CREATE DATABASE hive OWNER hive;"
-  sudo -u postgres psql -c "GRANT ALL PRIVILEGES ON DATABASE hive TO hive;"
-  ```
-
+- **Local PostgreSQL**: The package expects PostgreSQL installed locally or in a Docker container with network access
 - **Supabase**: Set the full DSN via environment variable:
   ```bash
-  sudo mkdir -p /etc/hive
-  echo 'HIVE_PG_DSN="postgresql://postgres.YOUR_REF:password@aws-0-us-east-2.pooler.supabase.com:6543/postgres?sslmode=require"' | sudo tee /etc/hive/config.env
-  sudo systemctl edit hive.service
-  # In the editor, add:
-  # [Service]
-  # EnvironmentFile=/etc/hive/config.env
-  sudo systemctl daemon-reload
-  sudo systemctl restart hive
+  export HIVE_PG_DSN="postgresql://postgres.YOUR_REF:password@aws-0-us-east-2.pooler.supabase.com:6543/postgres?sslmode=require"
   ```
 
 **Supabase connection details:**

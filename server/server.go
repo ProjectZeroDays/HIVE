@@ -141,7 +141,8 @@ type Server struct {
 	// channel coalesces enqueue bursts; the database remains the source of truth.
 	archiveWake chan struct{}
 	archiveWG   sync.WaitGroup
-	side        *sideQuestionState
+	side             *sideQuestionState
+	selfRepair       *SelfRepairService
 }
 
 // provEntry is a cached provider + its config for one LLM profile id.
@@ -713,6 +714,10 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/auth/change-password", s.authChangePassword)
 
 	mux.HandleFunc("GET /api/health", s.health)
+	// Self-repair endpoints - exempt from JWT (manual admin operations)
+	mux.HandleFunc("GET /api/self-repair/diagnose", s.selfRepairDiagnose)
+	mux.HandleFunc("POST /api/self-repair/repair", s.selfRepairRepair)
+	mux.HandleFunc("POST /api/self-repair/fix", s.selfRepairFix)
 	mux.HandleFunc("GET /api/stats", s.stats)
 	mux.HandleFunc("GET /api/logs", s.getLogs)
 	mux.HandleFunc("GET /api/logs/history", s.getLogsHistory)
@@ -1057,6 +1062,33 @@ func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 		out["latest_version"] = latest
 	}
 	writeJSON(w, 200, out)
+}
+
+func (s *Server) selfRepairDiagnose(w http.ResponseWriter, r *http.Request) {
+	if s.selfRepair == nil {
+		writeErr(w, 503, "self-repair service not initialized")
+		return
+	}
+	h := NewSelfRepairHandler(s.selfRepair)
+	h.Diagnose(w, r)
+}
+
+func (s *Server) selfRepairRepair(w http.ResponseWriter, r *http.Request) {
+	if s.selfRepair == nil {
+		writeErr(w, 503, "self-repair service not initialized")
+		return
+	}
+	h := NewSelfRepairHandler(s.selfRepair)
+	h.Repair(w, r)
+}
+
+func (s *Server) selfRepairFix(w http.ResponseWriter, r *http.Request) {
+	if s.selfRepair == nil {
+		writeErr(w, 503, "self-repair service not initialized")
+		return
+	}
+	h := NewSelfRepairHandler(s.selfRepair)
+	h.RunAllFixes(w, r)
 }
 
 func (s *Server) stats(w http.ResponseWriter, r *http.Request) {

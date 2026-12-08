@@ -210,6 +210,31 @@ func (b *secretBox) open(c secretColumn, v string) (string, error) {
 
 var errNoSecretKey = errors.New("secrets at rest: key not initialized")
 
+// InitSecretBoxFromEnv initializes the at-rest encryption box from HIVE_SECRET_KEY
+// without a database connection. Used before pgdb.Open so that seedBuiltins can
+// seal values (e.g. custom tool exec) before InitSecrets runs. No-op when the env
+// var is unset or already initialized.
+func InitSecretBoxFromEnv() error {
+	if activeSecretBox.Load() != nil {
+		return nil
+	}
+	v := strings.TrimSpace(os.Getenv(secretKeyEnv))
+	if v == "" {
+		return nil
+	}
+	k, err := parseSecretKey(v)
+	if err != nil {
+		return fmt.Errorf("%s %w", secretKeyEnv, err)
+	}
+	box, err := newSecretBox(k)
+	if err != nil {
+		return err
+	}
+	activeSecretBox.Store(box)
+	log.Printf("[secrets] at-rest encryption key loaded from environment")
+	return nil
+}
+
 // sealSecret encrypts a value before it is written to column c.
 func sealSecret(c secretColumn, v string) (string, error) {
 	if b := activeSecretBox.Load(); b != nil {

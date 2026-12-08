@@ -1,799 +1,101 @@
 #!/bin/bash
-set -euo pipefail
+set -e
 
-# HIVE Post-Install Setup Script
-# Handles first-time configuration, dependency installation, AI provider setup,
-# network configuration, Supabase integration, database setup, cron jobs,
-# and internet exposure.
+# Post-install script for HIVE
+# This script handles all setup after package installation
 
-HIVE_HOME="/opt/hive"
-HIVE_CONFIG="/etc/hive/config.json"
-HIVE_DATA="/var/lib/hive"
-HIVE_LOG="/var/log/hive"
-HIVE_BIN="/usr/bin/hive"
+echo "Installing HIVE - AI Penetration Testing System..."
 
-log() {
-    echo "[HIVE-SETUP] $1"
-}
-
-error() {
-    echo "[HIVE-SETUP ERROR] $1" >&2
-    exit 1
-}
-
-# Detect hardware and OS
-detect_system() {
-    log "Detecting system hardware and OS..."
-    
-    # OS detection
-    if [[ -f /etc/os-release ]]; then
-        . /etc/os-release
-        OS_NAME="$NAME"
-        OS_VERSION="$VERSION_ID"
-        OS_ID="$ID"
-    else
-        OS_NAME="Unknown"
-        OS_VERSION="unknown"
-        OS_ID="unknown"
-    fi
-    
-    # CPU detection
-    CPU_CORES=$(nproc 2>/dev/null || echo "1")
-    CPU_ARCH=$(uname -m 2>/dev/null || echo "unknown")
-    
-    # Memory detection
-    if [[ -f /proc/meminfo ]]; then
-        RAM_KB=$(grep MemTotal /proc/meminfo | awk '{print $2}')
-        RAM_GB=$((RAM_KB / 1024 / 1024))
-    else
-        RAM_GB="unknown"
-    fi
-    
-    # Network detection
-    if command -v ip &>/dev/null; then
-        PUBLIC_IP=$(curl -s --max-time 5 https://api.ipify.org 2>/dev/null || echo "unknown")
-        LOCAL_IP=$(ip -4 addr show | grep -oP '(?<=inet\s)\d+(\.\d+){3}' | head -1 || echo "unknown")
-    else
-        PUBLIC_IP="unknown"
-        LOCAL_IP="unknown"
-    fi
-    
-    # GPU detection
-    HAS_NVIDIA=$(command -v nvidia-smi &>/dev/null && echo "true" || echo "false")
-    HAS_AMD=$(command -v rocminfo &>/dev/null && echo "true" || echo "false")
-    HAS_INTEL=$(command -v intel_gpu_top &>/dev/null && echo "true" || echo "false")
-    
-    log "Detected: $OS_NAME $OS_VERSION, $CPU_CORES cores, ${RAM_GB}GB RAM, $CPU_ARCH"
-    log "Network: $LOCAL_IP / $PUBLIC_IP"
-    log "GPU: NVIDIA=$HAS_NVIDIA, AMD=$HAS_AMD, INTEL=$HAS_INTEL"
-}
-
-# Install system dependencies
-install_dependencies() {
-    log "Installing system dependencies..."
-    
-    if command -v apt-get &>/dev/null; then
-        apt-get update -qq
-        apt-get install -y -qq \
-            libc6 libssl3 ca-certificates curl wget git \
-            python3 nodejs npm postgresql sqlite3 \
-            build-essential pkg-config libssl-dev \
-            2>/dev/null || log "Warning: Some dependencies may have failed to install"
-    elif command -v yum &>/dev/null; then
-        yum install -y \
-            openssl ca-certificates curl wget git \
-            python3 nodejs npm postgresql sqlite3 \
-            2>/dev/null || log "Warning: Some dependencies may have failed to install"
-    elif command -v pacman &>/dev/null; then
-        pacman -S --needed --noconfirm \
-            openssl ca-certificates curl wget git \
-            python nodejs npm postgresql sqlite3 \
-            2>/dev/null || log "Warning: Some dependencies may have failed to install"
-    else
-        log "Warning: Unknown package manager, skipping automatic dependency installation"
-    fi
-    
-    # Install bun if not present
-    if ! command -v bun &>/dev/null; then
-        log "Installing Bun runtime..."
-        curl -fsSL https://bun.sh/install | bash 2>/dev/null || \
-        curl -fsSL https://bun.sh/install | sh 2>/dev/null || \
-        log "Warning: Bun installation failed"
-    fi
-    
-    log "Dependencies installation complete"
-}
-
-# Create directory structure
-create_directories() {
-    log "Creating directory structure..."
-    
-    mkdir -p "$HIVE_HOME"
-    mkdir -p "$HIVE_DATA"
-    mkdir -p "$HIVE_LOG"
-    mkdir -p "$(dirname "$HIVE_CONFIG")"
-    mkdir -p /var/lib/hive/data
-    mkdir -p /var/lib/hive/memory
-    mkdir -p /var/lib/hive/skills
-    mkdir -p /var/lib/hive/agents
-    
-    # Set permissions
-    chmod 755 "$HIVE_HOME"
-    chmod 755 "$HIVE_DATA"
-    chmod 755 "$HIVE_LOG"
-    chmod 755 "$(dirname "$HIVE_CONFIG")"
-    
-    log "Directory structure created"
-}
-
-# Create HIVE configuration file
-create_config() {
-    log "Creating HIVE configuration..."
-    
-    cat > "$HIVE_CONFIG" << EOF
-{
-  "schemaVersion": "1",
-  "type": "hive-config",
-  "version": "1.0.0",
-  "installed": true,
-  "install_date": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-  "system": {
-    "os": "$OS_NAME",
-    "os_version": "$OS_VERSION",
-    "os_id": "$OS_ID",
-    "cpu_cores": $CPU_CORES,
-    "cpu_arch": "$CPU_ARCH",
-    "ram_gb": $RAM_GB,
-    "has_nvidia": $HAS_NVIDIA,
-    "has_amd": $HAS_AMD,
-    "has_intel": $HAS_INTEL,
-    "local_ip": "$LOCAL_IP",
-    "public_ip": "$PUBLIC_IP"
-  },
-  "database": {
-    "type": "local",
-    "provider": "supabase",
-    "url": "",
-    "key": "",
-    "local_path": "/var/lib/hive/data/hive.db",
-    "auto_create": true
-  },
-  "providers": {
-    "openrouter": { "api_key": "", "base_url": "https://openrouter.ai/api/v1" },
-    "anthropic": { "api_key": "", "base_url": "https://api.anthropic.com" },
-    "openai": { "api_key": "", "base_url": "https://api.openai.com/v1" },
-    "ollama": { "api_key": "", "base_url": "http://localhost:11434/v1" },
-    "google": { "api_key": "", "base_url": "https://generativelanguage.googleapis.com/v1beta" },
-    "deepseek": { "api_key": "", "base_url": "https://api.deepseek.com" },
-    "groq": { "api_key": "", "base_url": "https://api.groq.com/openai/v1" },
-    "mistral": { "api_key": "", "base_url": "https://api.mistral.ai/v1" },
-    "cohere": { "api_key": "", "base_url": "https://api.cohere.ai/v1" },
-    "xai": { "api_key": "", "base_url": "https://api.x.ai/v1" },
-    "numes": { "api_key": "", "base_url": "https://api.numes.ai/api/v1" },
-    "venice": { "api_key": "", "base_url": "https://api.venice.ai/api/v1" },
-    "speko": { "api_key": "", "base_url": "https://router.speko.dev/v1" },
-    "abliteration": { "api_key": "", "base_url": "https://api.abliteration.ai/v1" },
-    "agency": { "api_key": "", "base_url": "https://apihub.agnes-ai.com/v1" }
-  },
-  "network": {
-    "tailscale": { "enabled": false, "auth_key": "" },
-    "opentunnel": { "enabled": false, "auth_key": "" },
-    "cloudflare_tunnel": { "enabled": false, "token": "" },
-    "ngrok": { "enabled": false, "authtoken": "" },
-    "tor": { "enabled": false, "socks_port": 9050 },
-    "dnsrypt": { "enabled": false, "listen_port": 5300 },
-    "onionshare": { "enabled": false }
-  },
-  "swarm": {
-    "topology": "hierarchical-mesh",
-    "consensus": "byzantine",
-    "max_workers": $CPU_CORES,
-    "auto_ship": true,
-    "queen_weight": 3
-  },
-  "cron": {
-    "keep_awake": false,
-    "schedule": "*/5 * * * *"
-  },
-  "setup_complete": false
-}
-EOF
-
-    chmod 644 "$HIVE_CONFIG"
-    log "Configuration file created at $HIVE_CONFIG"
-}
-
-# Create database setup script
-create_database() {
-    log "Setting up database..."
-    
-    # Try to use local SQLite first (always works)
-    log "Initializing local SQLite database..."
-    sqlite3 /var/lib/hive/data/hive.db "CREATE TABLE IF NOT EXISTS config (key TEXT PRIMARY KEY, value TEXT);" 2>/dev/null || \
-    log "Warning: SQLite initialization may have issues"
-    
-    # Try PostgreSQL if available
-    if command -v psql &>/dev/null && command -v pg_ctlcluster &>/dev/null; then
-        log "PostgreSQL available, attempting setup..."
-        pg_ctlcluster 15 main start 2>/dev/null || \
-        pg_ctlcluster 14 main start 2>/dev/null || \
-        pg_ctlcluster 13 main start 2>/dev/null || \
-        log "Warning: Could not start PostgreSQL cluster"
-        
-        # Create hive database
-        sudo -u postgres psql -c "CREATE DATABASE hive;" 2>/dev/null || \
-        log "Warning: Could not create hive database (may already exist)"
-        
-        sudo -u postgres psql -d hive -c "
-            CREATE TABLE IF NOT EXISTS hive_config (
-                id SERIAL PRIMARY KEY,
-                key TEXT UNIQUE NOT NULL,
-                value TEXT NOT NULL,
-                created_at TIMESTAMP DEFAULT NOW()
-            );
-        " 2>/dev/null || \
-        log "Warning: Could not create hive_config table"
-        
-        log "PostgreSQL setup complete"
-    fi
-    
-    log "Database setup complete"
-}
-
-# Create systemd service
-create_service() {
-    log "Creating systemd service..."
-    
-    cat > /etc/systemd/system/hive.service << EOF
-[Unit]
-Description=HIVE - Queen-Led Swarm Coordination
-After=network.target postgresql.service
-Wants=network.target
-
-[Service]
-Type=simple
-ExecStart=/usr/bin/hive server --config /etc/hive/config.json
-Restart=always
-RestartSec=5
-Environment=HOME=/root
-Environment=HIVE_CONFIG=/etc/hive/config.json
-Environment=HIVE_DATA=/var/lib/hive
-WorkingDirectory=/opt/hive
-
-[Install]
-WantedBy=multi-user.target
-EOF
-
-    systemctl daemon-reload 2>/dev/null || true
-    systemctl enable hive.service 2>/dev/null || true
-    
-    log "Systemd service created and enabled"
-}
-
-# Create cron job for keeping instance awake
-create_cron() {
-    log "Creating cron job configuration..."
-    
-    cat > /etc/cron.d/hive-keepalive << 'EOF'
-# HIVE - Keep instance awake and accessible
-# Run every 5 minutes to prevent idle timeout
-*/5 * * * * root /usr/bin/hive keepalive --config /etc/hive/config.json >> /var/log/hive/keepalive.log 2>&1
-EOF
-
-    chmod 644 /etc/cron.d/hive-keepalive
-    log "Cron job created at /etc/cron.d/hive-keepalive"
-}
-
-# Create network tunnel setup script
-create_network_config() {
-    log "Creating network configuration script..."
-    
-    cat > /usr/bin/hive-network << 'SCRIPT'
-#!/bin/bash
-# HIVE Network Configuration Tool
-# Manages Tailscale, Opentunnel, Cloudflare Tunnel, ngrok, Tor
-
-case "${1:-}" in
-    tailscale)
-        if [ "${2:-}" = "install" ]; then
-            curl -fsSL https://tailscale.com/install.sh | sh
-            echo "Tailscale installed. Run 'tailscale up' to authenticate."
-        elif [ "${2:-}" = "up" ]; then
-            tailscale up "${3:-}"
-        elif [ "${2:-}" = "status" ]; then
-            tailscale status
-        fi
-        ;;
-    opentunnel)
-        echo "Opentunnel.xyz configuration"
-        echo "Visit https://opentunnel.xyz to get your auth token"
-        ;;
-    cloudflare)
-        if [ "${2:-}" = "install" ]; then
-            curl -L --output cloudflared.deb https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb
-            dpkg -i cloudflared.deb
-        fi
-        ;;
-    ngrok)
-        echo "ngrok configuration"
-        echo "Visit https://ngrok.com to get your authtoken"
-        ;;
-    tor)
-        if [ "${2:-}" = "install" ]; then
-            apt-get install -y tor torsocks 2>/dev/null || yum install -y tor torsocks 2>/dev/null || true
-        fi
-        ;;
-    *)
-        echo "Usage: hive-network {tailscale|opentunnel|cloudflare|ngrok|tor} {install|up|status} [args]"
-        ;;
-esac
-SCRIPT
-
-    chmod +x /usr/bin/hive-network
-    log "Network configuration tool created at /usr/bin/hive-network"
-}
-
-# Create keepalive script
-create_keepalive() {
-    log "Creating keepalive script..."
-    
-    cat > /usr/bin/hive-keepalive << 'SCRIPT'
-#!/bin/bash
-# HIVE Keepalive - Keeps instance awake and accessible
-CONFIG="${1:-/etc/hive/config.json}"
-
-# Check if HIVE is running
-if ! pgrep -f "hive server" > /dev/null 2>&1; then
-    echo "$(date): HIVE not running, attempting to start..." >> /var/log/hive/keepalive.log
-    systemctl start hive 2>/dev/null || /usr/bin/hive server --config "$CONFIG" &
+# Create hive user and group if they don't exist
+if ! getent group hive > /dev/null 2>&1; then
+    groupadd --system hive
 fi
 
-# Check network connectivity
-if ! curl -s --max-time 5 https://api.ipify.org > /dev/null 2>&1; then
-    echo "$(date): Network connectivity issue detected" >> /var/log/hive/keepalive.log
+if ! getent passwd hive > /dev/null 2>&1; then
+    useradd --system --gid hive --home-dir /var/lib/hive --shell /bin/false hive
 fi
 
-# Check Tailscale status if enabled
-if command -v tailscale &>/dev/null; then
-    tailscale status > /dev/null 2>&1 || echo "$(date): Tailscale not connected" >> /var/log/hive/keepalive.log
+# Create necessary directories with proper permissions
+mkdir -p /var/lib/hive/{data,logs,transcripts,evidence}
+mkdir -p /etc/hive
+mkdir -p /usr/local/bin
+
+# Set ownership
+chown -R hive:hive /var/lib/hive
+chown -R hive:hive /etc/hive
+
+# Copy configuration if it doesn't exist
+if [ ! -f /etc/hive/config.json ]; then
+    if [ -f /usr/lib/hive/config.json ]; then
+        cp /usr/lib/hive/config.json /etc/hive/config.json
+        chown hive:hive /etc/hive/config.json
+    fi
 fi
 
-echo "$(date): Keepalive check complete" >> /var/log/hive/keepalive.log
-SCRIPT
+# Initialize PostgreSQL database for HIVE
+echo "Initializing HIVE PostgreSQL database..."
+export HIVE_PG_DSN="postgres://hive:hive@localhost:5432/hive?sslmode=disable"
 
-    chmod +x /usr/bin/hive-keepalive
-    log "Keepalive script created at /usr/bin/hive-keepalive"
-}
-
-# Create main HIVE CLI wrapper
-create_cli() {
-    log "Creating HIVE CLI..."
-    
-    cat > "$HIVE_BIN" << 'SCRIPT'
-#!/bin/bash
-# HIVE - Main CLI Entry Point
-# Manages server, configuration, and operations
-
-set -euo pipefail
-
-HIVE_CONFIG="${HIVE_CONFIG:-/etc/hive/config.json}"
-HIVE_DATA="${HIVE_DATA:-/var/lib/hive}"
-HIVE_HOME="${HIVE_HOME:-/opt/hive}"
-
-show_help() {
-    echo "HIVE - Queen-Led Swarm Coordination"
-    echo ""
-    echo "Usage: hive <command> [options]"
-    echo ""
-    echo "Commands:"
-    echo "  server              Start HIVE server"
-    echo "  setup               Run first-time setup (TUI)"
-    echo "  config              Configure HIVE settings"
-    echo "  providers           Manage AI provider API keys"
-    echo "  network             Manage network tunnels (Tailscale, Cloudflare, ngrok, etc.)"
-    echo "  database            Configure database (Supabase or local)"
-    echo "  cron                Manage cron jobs (keepalive, schedules)"
-    echo "  keepalive           Run keepalive check"
-    echo "  status              Show HIVE status"
-    echo "  version             Show version information"
-    echo "  help                Show this help message"
-    echo ""
-    echo "Environment Variables:"
-    echo "  HIVE_CONFIG   Path to configuration file (default: /etc/hive/config.json)"
-    echo "  HIVE_DATA     Path to data directory (default: /var/lib/hive)"
-    echo "  HIVE_HOME     Path to home directory (default: /opt/hive)"
-}
-
-run_server() {
-    echo "Starting HIVE server..."
-    echo "Configuration: $HIVE_CONFIG"
-    echo "Data: $HIVE_DATA"
-    
-    # Check if binary exists
-    if [ -f "$HIVE_HOME/hive" ]; then
-        exec "$HIVE_HOME/hive" server --config "$HIVE_CONFIG"
-    elif [ -f "/opt/hive/hive" ]; then
-        exec /opt/hive/hive server --config "$HIVE_CONFIG"
-    elif command -v hive-server &>/dev/null; then
-        exec hive-server --config "$HIVE_CONFIG"
-    else
-        echo "HIVE binary not found. Please install the HIVE server binary."
-        exit 1
+# Wait for PostgreSQL to be ready
+for i in {1..30}; do
+    if pg_isready -q -h localhost -p 5432; then
+        break
     fi
-}
+    echo "Waiting for PostgreSQL to be ready..."
+    sleep 1
+done
 
-run_setup() {
-    echo "========================================"
-    echo "  HIVE First-Time Setup"
-    echo "========================================"
-    echo ""
-    echo "This setup will configure HIVE for your system."
-    echo ""
+# Create database and user if needed
+sudo -u postgres psql -c "CREATE USER hive WITH PASSWORD 'hive';" 2>/dev/null || true
+sudo -u postgres psql -c "CREATE DATABASE hive OWNER hive;" 2>/dev/null || true
+sudo -u postgres psql -c "GRANT ALL PRIVILEGES ON DATABASE hive TO hive;" 2>/dev/null || true
+
+# Install systemd service
+if [ -f /lib/systemd/system/hive.service ]; then
+    systemctl daemon-reload
+    systemctl enable hive
+fi
+
+# Create global alias for hive command
+if [ -f /usr/local/bin/hive ]; then
+    chmod +x /usr/local/bin/hive
+    hash -r 2>/dev/null || true
+fi
+
+# Detect and install tunnel client if requested
+# Check for automatic tunnel setup via environment variable
+if [ "${HIVE_AUTOMATIC_TUNNEL:-false}" = "true" ]; then
+    TUNNEL_TYPE="${HIVE_TUNNEL_TYPE:-cloudflared}"
     
-    # Detect system
-    echo "[1/8] Detecting system hardware..."
-    CPU=$(nproc 2>/dev/null || echo "1")
-    RAM=$(grep MemTotal /proc/meminfo 2>/dev/null | awk '{print $2}' || echo "0")
-    RAM_GB=$((RAM / 1024 / 1024))
-    ARCH=$(uname -m 2>/dev/null || echo "unknown")
-    OS=$(cat /etc/os-release 2>/dev/null | grep PRETTY_NAME | cut -d'"' -f2 || echo "Unknown")
-    
-    echo "  OS: $OS"
-    echo "  CPU: $CPU cores"
-    echo "  RAM: ${RAM_GB}GB"
-    echo "  Arch: $ARCH"
-    echo ""
-    
-    # Recommended settings based on hardware
-    echo "[2/8] Recommended settings based on hardware..."
-    if [ "$RAM_GB" -lt 8 ]; then
-        echo "  Low memory detected. Recommended: Small models (3B-7B), CPU-only"
-        MODEL_SIZE="3B-7B"
-        GPU_ENABLED="false"
-    elif [ "$RAM_GB" -lt 16 ]; then
-        echo "  Medium memory detected. Recommended: Medium models (7B-14B)"
-        MODEL_SIZE="7B-14B"
-        GPU_ENABLED="false"
-    else
-        echo "  High memory detected. Recommended: Large models (14B-70B)"
-        MODEL_SIZE="14B-70B"
-        GPU_ENABLED="true"
-    fi
-    
-    if command -v nvidia-smi &>/dev/null; then
-        echo "  NVIDIA GPU detected. GPU acceleration enabled."
-        GPU_ENABLED="true"
-    fi
-    
-    echo ""
-    
-    # Database setup
-    echo "[3/8] Database Configuration"
-    echo "  1) Local SQLite database (recommended for single-user)"
-    echo "  2) Supabase cloud database (requires API key)"
-    echo -n "  Select option (1-2): "
-    read -r DB_CHOICE
-    
-    DB_TYPE="local"
-    SUPABASE_URL=""
-    SUPABASE_KEY=""
-    
-    if [ "$DB_CHOICE" = "2" ]; then
-        DB_TYPE="supabase"
-        echo -n "  Enter Supabase URL: "
-        read -r SUPABASE_URL
-        echo -n "   Enter Supabase API Key (hidden): "
-        read -rs SUPABASE_KEY
-        echo ""
-    fi
-    
-    # AI Providers
-    echo ""
-    echo "[4/8] AI Provider Configuration"
-    echo "  Configure API keys for AI providers (press Enter to skip)"
-    echo ""
-    
-    PROVIDERS="openrouter anthropic openai ollama google deepseek groq mistral cohere xai numes venice speko abliteration agnes"
-    DECLARE -A PROVIDER_KEYS
-    
-    for provider in $PROVIDERS; do
-        echo -n "  $provider API key (or Enter to skip): "
-        read -rs KEY
-        echo ""
-        if [ -n "$KEY" ]; then
-            PROVIDER_KEYS["$provider"]="$KEY"
-        fi
-    done
-    
-    # Network configuration
-    echo ""
-    echo "[5/8] Network Configuration"
-    echo "  1) No tunneling (local only)"
-    echo "  2) Tailscale (mesh VPN)"
-    echo "  3) Cloudflare Tunnel (reverse proxy)"
-    echo "  4) ngrok (HTTP/TCP tunnel)"
-    echo "  5) Opentunnel.xyz"
-    echo -n "  Select option (1-5): "
-    read -r NET_CHOICE
-    
-    NETWORK_TYPE="none"
-    case "$NET_CHOICE" in
-        2) NETWORK_TYPE="tailscale" ;;
-        3) NETWORK_TYPE="cloudflare" ;;
-        4) NETWORK_TYPE="ngrok" ;;
-        5) NETWORK_TYPE="opentunnel" ;;
+    case "$TUNNEL_TYPE" in
+        cloudflared)
+            echo "Setting up Cloudflare Tunnel..."
+            if ! command -v cloudflared &> /dev/null; then
+                # Install cloudflared
+                curl -L https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb -o /tmp/cloudflared.deb
+                dpkg -i /tmp/cloudflared.deb || apt-get install -f -y
+                rm -f /tmp/cloudflared.deb
+            fi
+            ;;
+        tailscale)
+            echo "Setting up Tailscale Funnel..."
+            if ! command -v tailscale &> /dev/null; then
+                curl -fsSL https://tailscale.com/install.sh | sh
+            fi
+            ;;
     esac
-    
-    # Keepalive cron
-    echo ""
-    echo "[6/8] Keepalive Configuration"
-    echo -n "  Enable cron job to keep instance awake? (y/n): "
-    read -r CRON_CHOICE
-    
-    CRON_ENABLED="false"
-    if [ "$CRON_CHOICE" = "y" ] || [ "$CRON_CHOICE" = "Y" ]; then
-        CRON_ENABLED="true"
-    fi
-    
-    # Internet exposure
-    echo ""
-    echo "[7/8] Internet Exposure"
-    echo -n "  Expose HIVE to the internet? (y/n): "
-    read -r EXPOSE_CHOICE
-    
-    EXPOSE_ENABLED="false"
-    TUNNEL_URL=""
-    TOKEN_CODE=""
-    
-    if [ "$EXPOSE_CHOICE" = "y" ] || [ "$EXPOSE_CHOICE" = "Y" ]; then
-        echo -n "  Enter tunnel URL (or leave blank for auto): "
-        read -r TUNNEL_URL
-        echo -n "   Enter token code (for authentication): "
-        read -rs TOKEN_CODE
-        echo ""
-        EXPOSE_ENABLED="true"
-    fi
-    
-    # Write configuration
-    echo ""
-    echo "[8/8] Writing configuration..."
-    
-    cat > "$HIVE_CONFIG" << SETUPEOF
-{
-  "schemaVersion": "1",
-  "type": "hive-config",
-  "version": "1.0.0",
-  "installed": true,
-  "setup_complete": true,
-  "setup_date": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-  "system": {
-    "os": "$OS",
-    "cpu_cores": $CPU,
-    "ram_gb": $RAM_GB,
-    "cpu_arch": "$ARCH",
-    "recommended_model_size": "$MODEL_SIZE",
-    "gpu_enabled": $GPU_ENABLED
-  },
-  "database": {
-    "type": "$DB_TYPE",
-    "provider": "supabase",
-    "url": "$SUPABASE_URL",
-    "key": "$SUPABASE_KEY",
-    "local_path": "/var/lib/hive/data/hive.db",
-    "auto_create": true
-  },
-  "providers": {
-    $(first=true; for p in $(echo "${!PROVIDER_KEYS[@]}"); do
-      if [ "$first" = "true" ]; then first=false; else echo ","; fi
-      printf '"%s": { "api_key": "%s", "base_url": "" }' "$p" "${PROVIDER_KEYS[$p]}"
-    done)
-  },
-  "network": {
-    "type": "$NETWORK_TYPE",
-    "exposed": $EXPOSE_ENABLED,
-    "tunnel_url": "$TUNNEL_URL",
-    "token_code": "$TOKEN_CODE",
-    "tailscale": { "enabled": false },
-    "cloudflare_tunnel": { "enabled": false },
-    "ngrok": { "enabled": false },
-    "opentunnel": { "enabled": false },
-    "tor": { "enabled": false }
-  },
-  "swarm": {
-    "topology": "hierarchical-mesh",
-    "consensus": "byzantine",
-    "max_workers": $CPU,
-    "auto_ship": true
-  },
-  "cron": {
-    "keep_awake": $CRON_ENABLED,
-    "schedule": "*/5 * * * *"
-  }
-}
-SETUPEOF
-    
-    # Set up cron if enabled
-    if [ "$CRON_ENABLED" = "true" ]; then
-        cat > /etc/cron.d/hive-keepalive << CRON
-*/5 * * * * root /usr/bin/hive-keepalive --config $HIVE_CONFIG >> /var/log/hive/keepalive.log 2>&1
-CRON
-        chmod 644 /etc/cron.d/hive-keepalive
-        echo "Cron job enabled for keepalive"
-    fi
-    
-    # Set up internet exposure
-    if [ "$EXPOSE_ENABLED" = "true" ] && [ -n "$TUNNEL_URL" ]; then
-        echo ""
-        echo "========================================"
-        echo "  HIVE Setup Complete!"
-        echo "========================================"
-        echo ""
-        echo "  Tunnel URL: $TUNNEL_URL"
-        echo "  Token Code: $TOKEN_CODE"
-        echo ""
-        echo "  Access HIVE at: $TUNNEL_URL"
-        echo "  Use the token code for authentication on first login."
-        echo ""
-    fi
-    
-    echo ""
-    echo "Setup complete! Run 'hive server' to start HIVE."
-    echo "Run 'hive config' to modify settings later."
-}
+fi
 
-run_config() {
-    echo "HIVE Configuration"
-    echo "=================="
-    echo "Configuration file: $HIVE_CONFIG"
-    echo ""
-    echo "Current settings:"
-    cat "$HIVE_CONFIG" 2>/dev/null || echo "No configuration found"
-    echo ""
-    echo "Run 'hive setup' to reconfigure from scratch."
-}
+# Set up cron job for keeping inference awake
+CRON_JOB="*/5 * * * * root curl -fsS http://localhost:8787/api/health > /dev/null 2>&1"
+CRON_FILE="/etc/cron.d/hive-keepalive"
 
-run_providers() {
-    echo "AI Provider Management"
-    echo "======================"
-    echo "Configure API keys for AI providers."
-    echo "Run 'hive setup' for guided setup."
-    echo ""
-    cat "$HIVE_CONFIG" 2>/dev/null | python3 -c "
-import json, sys
-try:
-    config = json.load(sys.stdin)
-    providers = config.get('providers', {})
-    for name, p in providers.items():
-        key = p.get('api_key', '')
-        masked = key[:4] + '...' + key[-4:] if len(key) > 8 else '****'
-        print(f'  {name}: {masked if key else \"not configured\"}')
-except:
-    print('  No providers configured')
-"
-}
+if [ ! -f "$CRON_FILE" ]; then
+    echo "$CRON_JOB" > "$CRON_FILE"
+    chmod 644 "$CRON_FILE"
+fi
 
-run_database() {
-    echo "Database Configuration"
-    echo "======================"
-    cat "$HIVE_CONFIG" 2>/dev/null | python3 -c "
-import json, sys
-try:
-    config = json.load(sys.stdin)
-    db = config.get('database', {})
-    print(f'  Type: {db.get(\"type\", \"local\")}')
-    print(f'  Provider: {db.get(\"provider\", \"supabase\")}')
-    print(f'  URL: {db.get(\"url\", \"not configured\")}')
-    print(f'  Local path: {db.get(\"local_path\", \"/var/lib/hive/data/hive.db\")}')
-except:
-    print('  No database configured')
-"
-}
-
-run_network() {
-    echo "Network Configuration"
-    echo "====================="
-    cat "$HIVE_CONFIG" 2>/dev/null | python3 -c "
-import json, sys
-try:
-    config = json.load(sys.stdin)
-    net = config.get('network', {})
-    print(f'  Type: {net.get(\"type\", \"none\")}')
-    print(f'  Exposed: {net.get(\"exposed\", False)}')
-    print(f'  Tunnel URL: {net.get(\"tunnel_url\", \"not configured\")}')
-except:
-    print('  No network configured')
-"
-}
-
-run_cron() {
-    echo "Cron Job Configuration"
-    echo "======================"
-    if [ -f /etc/cron.d/hive-keepalive ]; then
-        echo "Keepalive cron job: ENABLED"
-        cat /etc/cron.d/hive-keepalive
-    else
-        echo "Keepalive cron job: DISABLED"
-        echo ""
-        echo "To enable: Run 'hive setup' and select 'yes' for keepalive"
-        echo "Or manually create /etc/cron.d/hive-keepalive"
-    fi
-}
-
-run_status() {
-    echo "HIVE Status"
-    echo "==========="
-    echo ""
-    echo "Configuration: $([ -f "$HIVE_CONFIG" ] && echo "Present" || echo "Missing")"
-    echo "Setup Complete: $(python3 -c "import json; c=json.load(open('$HIVE_CONFIG')); print(c.get('setup_complete', False))" 2>/dev/null || echo "Unknown")"
-    echo ""
-    echo "Service: $(systemctl is-active hive 2>/dev/null || echo "not installed")"
-    echo "Data: $HIVE_DATA"
-    echo "Log: $HIVE_LOG"
-    echo ""
-    echo "Recent log entries:"
-    tail -20 "$HIVE_LOG/hive.log" 2>/dev/null || echo "No log file found"
-}
-
-# Main command handler
-COMMAND="${1:-help}"
-shift || true
-
-case "$COMMAND" in
-    server) run_server ;;
-    setup) run_setup ;;
-    config) run_config ;;
-    providers) run_providers ;;
-    database) run_database ;;
-    network) run_network "$@" ;;
-    cron) run_cron ;;
-    keepalive) exec /usr/bin/hive-keepalive "$HIVE_CONFIG" ;;
-    status) run_status ;;
-    help|--) show_help ;;
-    *) show_help ;;
-esac
-SCRIPT
-
-    chmod +x "$HIVE_BIN"
-    log "CLI created at $HIVE_BIN"
-}
-
-# Main setup flow
-main() {
-    log "Starting HIVE post-install setup..."
-    
-    detect_system
-    install_dependencies
-    create_directories
-    create_config
-    create_database
-    create_service
-    create_network_config
-    create_keepalive
-    create_cli
-    
-    log ""
-    log "========================================"
-    log "  HIVE Installation Complete!"
-    log "========================================"
-    log ""
-    log "Next steps:"
-    log "  1. Run 'hive setup' to configure AI providers, network, and database"
-    log "  2. Run 'hive server' to start HIVE"
-    log "  3. Access HIVE at the configured tunnel URL or localhost"
-    log ""
-    log "Configuration file: $HIVE_CONFIG"
-    log "Data directory: $HIVE_DATA"
-    log "Log directory: $HIVE_LOG"
-    log ""
-    
-    # Ask if user wants to run setup now
-    echo -n "Run first-time setup now? (y/n): "
-    read -r RUN_SETUP
-    if [ "$RUN_SETUP" = "y" ] || [ "$RUN_SETUP" = "Y" ]; then
-        "$HIVE_BIN" setup
-    fi
-    
-    log "Installation complete!"
-}
-
-main "$@"
+echo "HIVE installation complete!"
+echo "To start the service: systemctl start hive"
+echo "To enable automatic start: systemctl enable hive"
+echo "Check status: systemctl status hive"

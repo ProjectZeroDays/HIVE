@@ -2,11 +2,18 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [1.1.0] - 2026-12-08
+# Changelog
+
+All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [1.1.1] - 2026-12-08
 
 ### Added
 
 - **Linux .deb package**: single-architecture DEB for VPS deployment, installs as system service under `hive` user. See README "Installation" for details.
+- **Self-repair system**: API endpoints for automatic diagnosis and repair of common service issues
+- **Scheduled jobs**: Inference keep-alive monitoring (every 5 min) and tunnel renewal (daily)
+- **Multi-tunnel support**: Cloudflare Tunnel, Tailscale Funnel, and tunnel.xyz integration
 
 ### Changed
 
@@ -14,6 +21,7 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Fixed
 
+- **Security: ResourcePool mutex copy**: Fixed `go vet` warning in `c2/team/orchestrator.go` where a struct containing `sync.RWMutex` was being copied, which can cause data races and undefined behavior. The function now returns a proper `ResourcePoolSnapshot` struct.
 - **Tunnel generation guards**: early exit on missing DNSCrypt, onion posture validation before tunnel start (#27).
 - **Settings mutex**: concurrent PUT requests are now properly serialized (#27).
 - **Quad9 resolver**: added `filter-pri` option (#27).
