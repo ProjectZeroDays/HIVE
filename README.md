@@ -257,12 +257,68 @@ The script detects Docker, offers an all-Docker deployment or a local build-and-
 <summary><strong>One-shot bootstrap (Ubuntu/Debian, as root)</strong></summary>
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ProjectZeroDays/  HIVE/main/init_install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ProjectZeroDays/HIVE/main/init_install.sh | bash
 ```
 
 Performs, in order: dependency install → clone/build + systemd unit → PostgreSQL container → optional Cloudflare quick tunnel → admin setup → optional local Ollama with a default model → engagement target creation.
 
 A PowerShell equivalent is provided as `init_install.ps1`.
+
+</details>
+
+<details>
+<summary><strong>Debian/Ubuntu package (.deb)</strong></summary>
+
+Download and install the pre-built package for VPS deployment:
+
+```bash
+wget https://github.com/ProjectZeroDays/HIVE/releases/download/v1.1.0/hive_1.1.0_amd64.deb
+sudo apt install ./hive_1.1.0_amd64.deb
+```
+
+The package:
+
+- Installs `/usr/bin/hive` (version-stamped, embedded frontend)
+- Creates `hive` system user (no login shell)
+- Deploys systemd unit `hive.service` (enable/startable)
+- Installs config template at `/etc/hive/config.example.json`
+
+**First steps after install:**
+
+```bash
+# View the setup token from the service
+sudo journalctl -u hive -f
+
+# Or check if PostgreSQL is configured
+sudo systemctl status hive
+```
+
+**Database options:**
+
+- **Local PostgreSQL**: The package expects PostgreSQL installed locally or in a Docker container with network access. Create the database:
+  ```bash
+  sudo -u postgres psql -c "CREATE USER hive WITH PASSWORD 'generate-a-strong-password';"
+  sudo -u postgres psql -c "CREATE DATABASE hive OWNER hive;"
+  sudo -u postgres psql -c "GRANT ALL PRIVILEGES ON DATABASE hive TO hive;"
+  ```
+
+- **Supabase**: Set the full DSN via environment variable:
+  ```bash
+  sudo mkdir -p /etc/hive
+  echo 'HIVE_PG_DSN="postgresql://postgres.YOUR_REF:password@aws-0-us-east-2.pooler.supabase.com:6543/postgres?sslmode=require"' | sudo tee /etc/hive/config.env
+  sudo systemctl edit hive.service
+  # In the editor, add:
+  # [Service]
+  # EnvironmentFile=/etc/hive/config.env
+  sudo systemctl daemon-reload
+  sudo systemctl restart hive
+  ```
+
+**Supabase connection details:**
+
+- Use the pooler endpoint (`db.<ref>.supabase.co:6543` or the AWS pooler URL) with `sslmode=require`
+- The password is your database password (not the service role key)
+- Create a user in the Supabase dashboard or via SQL: `CREATE USER hive WITH PASSWORD '...';`
 
 </details>
 
@@ -285,12 +341,14 @@ The release binary embeds the exported frontend (`-tags embedui`); the result is
 
 | Component | Requirement | Notes |
 |---|---|---|
-| Go | 1.26+ (toolchain auto-downloads) | backend build |
-| Node.js + npm | 24 LTS recommended | frontend build |
+| Go | 1.26+ (toolchain auto-downloads) | backend build (development) |
+| Node.js + npm | 24 LTS recommended | frontend build (development) |
 | PostgreSQL | 16+ | required at runtime |
 | Docker / Compose | any recent release | optional but recommended |
 | LLM provider | Anthropic, OpenAI-compatible, or Ollama | user-supplied |
 | OS | Linux, Windows, macOS | amd64/arm64 |
+
+**For Debian/Ubuntu .deb deployment**, only `adduser`, `ca-certificates`, and `postgresql` (or external DSN) are required at runtime. The installed binary is self-contained.
 
 ---
 

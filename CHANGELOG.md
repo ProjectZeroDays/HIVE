@@ -2,11 +2,24 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.1.0] - 2026-12-08
+
+### Added
+
+- **Linux .deb package**: single-architecture DEB for VPS deployment, installs as system service under `hive` user. See README "Installation" for details.
 
 ### Changed
 
 - **Untrusted-output boundary is now on by default**: Norma frames tool results for the worker, planner, chat and main agent unless `HIVE_UNTRUSTED_BOUNDARY` is set to `0`, `false`, `off` or `no`. It was opt-in via `HIVE_UNTRUSTED_BOUNDARY=1` in 0.6.0 (#166).
+
+### Fixed
+
+- **Tunnel generation guards**: early exit on missing DNSCrypt, onion posture validation before tunnel start (#27).
+- **Settings mutex**: concurrent PUT requests are now properly serialized (#27).
+- **Quad9 resolver**: added `filter-pri` option (#27).
+- **UI polling for tunnel URL**: the tunnel setup page now polls for the generated URL instead of requiring manual refresh (#27).
+
+## [Unreleased]
 
 ## [0.6.0] - 2026-11-12
 
