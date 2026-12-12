@@ -5,13 +5,13 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/ProjectZeroDays/edg-hive/db"
-	"github.com/ProjectZeroDays/edg-hive/guard"
-	"github.com/ProjectZeroDays/edg-hive/intercept"
 	"github.com/Autumn-27/norma/agentcore"
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/permission"
 	"github.com/Autumn-27/norma/tool"
+	"github.com/ProjectZeroDays/edg-hive/db"
+	"github.com/ProjectZeroDays/edg-hive/guard"
+	"github.com/ProjectZeroDays/edg-hive/intercept"
 )
 
 // Exercise the actual SDK event -> hook -> execution -> result path. No real

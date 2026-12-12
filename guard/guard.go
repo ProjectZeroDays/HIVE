@@ -18,8 +18,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ProjectZeroDays/edg-hive/intercept"
 	"github.com/Autumn-27/norma/hook"
+	"github.com/ProjectZeroDays/edg-hive/intercept"
 )
 
 // AuditEntry records one gated tool call.

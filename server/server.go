@@ -24,6 +24,7 @@ import (
 	actool "github.com/Autumn-27/norma/tool"
 	"github.com/Autumn-27/norma/transcript"
 	"github.com/ProjectZeroDays/edg-hive/agent"
+	"github.com/ProjectZeroDays/edg-hive/config"
 	"github.com/ProjectZeroDays/edg-hive/db"
 	"github.com/ProjectZeroDays/edg-hive/intercept"
 	"github.com/ProjectZeroDays/edg-hive/llmpool"
@@ -58,6 +59,8 @@ type Server struct {
 	jwtKey   []byte // HS256 signing key loaded from / generated into keyDir/jwt.key
 
 	scrubSecrets bool // drop HIVE_PG_DSN and the API keys from the environment once read (binary only)
+
+	supabaseAuth config.Auth // Supabase auth configuration (populated when mode is "supabase")
 
 	setupMu    sync.Mutex
 	setupToken string // one-time token POST /api/auth/init requires; empty when none is active
@@ -141,8 +144,8 @@ type Server struct {
 	// channel coalesces enqueue bursts; the database remains the source of truth.
 	archiveWake chan struct{}
 	archiveWG   sync.WaitGroup
-	side             *sideQuestionState
-	selfRepair       *SelfRepairService
+	side        *sideQuestionState
+	selfRepair  *SelfRepairService
 }
 
 // provEntry is a cached provider + its config for one LLM profile id.
@@ -712,6 +715,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/auth/init", s.authInit)
 	mux.HandleFunc("POST /api/auth/login", s.authLogin)
 	mux.HandleFunc("POST /api/auth/change-password", s.authChangePassword)
+	mux.HandleFunc("POST /api/auth/supabase/login", s.supabaseLogin)
+	mux.HandleFunc("GET /api/auth/supabase/status", s.supabaseStatus)
 
 	mux.HandleFunc("GET /api/health", s.health)
 	// Self-repair endpoints - exempt from JWT (manual admin operations)

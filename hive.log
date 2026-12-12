@@ -1,0 +1,20 @@
+  AI autonomous penetration testing system
+  version dev  ·  linux/amd64  ·  go1.26.10  ·  listening on 127.0.0.1:8787
+
+2026/12/09 19:49:44 [config] config file: /home/node/HIVE/config.json (not found — will only try the environment variable HIVE_PG_DSN)
+2026/12/09 19:49:44 [pg] database config source: environment variable HIVE_PG_DSN
+2026/12/09 19:49:44 [secrets] at-rest encryption key loaded from environment
+2026/12/09 19:49:44 [secrets] at-rest encryption ready; backfill encrypted 0 plaintext value(s)
+2026/12/09 19:49:44 [traffic] recording proxy on 127.0.0.1:8788 (set HTTP_PROXY=http://127.0.0.1:8788 + trust _ca CA)
+time="2026-12-09T19:49:44Z" level=info msg="Proxy start listen at 127.0.0.1:8788\n"
+2026/12/09 19:49:44 [egress] noise profile: off
+2026/12/09 19:49:44 [mcp] browser MCP capture proxy configuration removed
+2026/12/09 19:49:44 [config] skill directory: /home/node/HIVE/skills
+2026/12/09 19:49:44 [config] JWT key directory: /tmp/hive-keys
+2026/12/09 19:49:44 [auth] no admin password is set. Setup token for the /setup page: 335503319281e833297dff31eb0c579b
+2026/12/09 19:49:44 [skill] hive-mcp: frontmatter did not parse (loaded under the directory name; description and mcps are empty) - fix the YAML in /home/node/HIVE/skills/SKILL.md
+2026/12/09 19:49:44 [skills/mcp] first-run defaults: parsed name "SKILL" != written "darkmoon-attack-paths" (frontmatter did not parse; the name fell back to the directory)
+2026/12/09 19:49:44 [engine] no LLM provider configured — engine idle until set via /api/llm or env
+2026/12/09 19:49:45 Hive dev backend listening on 127.0.0.1:8787 (data=/home/node/HIVE/data, workers=3)
+2026/12/09 19:49:45 [llmpool] boot repair: no usable LLM profile: none configured, or every configured profile is disabled, tripped, or invalid — check System → LLM Profiles
+2026/12/09 19:51:44 shutting down...

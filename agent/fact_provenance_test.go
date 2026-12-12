@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ProjectZeroDays/edg-hive/db"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/ProjectZeroDays/edg-hive/db"
 )
 
 // normalizeFactSource: empty is inference, every enum value is kept, case and

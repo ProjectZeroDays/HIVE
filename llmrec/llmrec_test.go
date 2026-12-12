@@ -6,9 +6,9 @@ import (
 	"os"
 	"testing"
 
-	"github.com/ProjectZeroDays/edg-hive/db"
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/transcript"
+	"github.com/ProjectZeroDays/edg-hive/db"
 	"github.com/google/uuid"
 )
 

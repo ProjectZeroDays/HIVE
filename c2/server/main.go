@@ -20,18 +20,18 @@ import (
 
 // Implant represents a compromised host in the field
 type Implant struct {
-	ID          string    `json:"id"`
-	Hostname    string    `json:"hostname"`
-	IP          string    `json:"ip"`
-	OS          string    `json:"os"`
-	Arch        string    `json:"arch"`
-	FirstSeen   time.Time `json:"first_seen"`
-	LastSeen    time.Time `json:"last_seen"`
-	Status      string    `json:"status"` // active, inactive, lost
-	Encryption  string    `json:"encryption"` // encryption key fingerprint
-	BeaconInterval int     `json:"beacon_interval"` // seconds
-	Tasks       []Task    `json:"tasks"`
-	Results     []Result  `json:"results"`
+	ID             string    `json:"id"`
+	Hostname       string    `json:"hostname"`
+	IP             string    `json:"ip"`
+	OS             string    `json:"os"`
+	Arch           string    `json:"arch"`
+	FirstSeen      time.Time `json:"first_seen"`
+	LastSeen       time.Time `json:"last_seen"`
+	Status         string    `json:"status"`          // active, inactive, lost
+	Encryption     string    `json:"encryption"`      // encryption key fingerprint
+	BeaconInterval int       `json:"beacon_interval"` // seconds
+	Tasks          []Task    `json:"tasks"`
+	Results        []Result  `json:"results"`
 }
 
 // Task represents a command to execute on an implant
@@ -46,28 +46,28 @@ type Task struct {
 
 // Result represents output from an implant task execution
 type Result struct {
-	TaskID   string `json:"task_id"`
-	Output   string `json:"output"`
-	Error    string `json:"error"`
-	ExitCode int    `json:"exit_code"`
+	TaskID    string `json:"task_id"`
+	Output    string `json:"output"`
+	Error     string `json:"error"`
+	ExitCode  int    `json:"exit_code"`
 	Timestamp string `json:"timestamp"`
 }
 
 // C2Server manages implants and covert communications
 type C2Server struct {
-	implants    map[string]*Implant
-	implantsMu  sync.RWMutex
-	encryption  *PolymorphicCrypto
-	beaconCh    chan *BeaconRequest
+	implants   map[string]*Implant
+	implantsMu sync.RWMutex
+	encryption *PolymorphicCrypto
+	beaconCh   chan *BeaconRequest
 }
 
 // BeaconRequest represents an implant beacon check-in
 type BeaconRequest struct {
-	ImplantID  string `json:"implant_id"`
-	Version    string `json:"version"`
-	Timestamp  string `json:"timestamp"`
-	Encrypted  bool   `json:"encrypted"`
-	Payload    []byte `json:"payload,omitempty"`
+	ImplantID string `json:"implant_id"`
+	Version   string `json:"version"`
+	Timestamp string `json:"timestamp"`
+	Encrypted bool   `json:"encrypted"`
+	Payload   []byte `json:"payload,omitempty"`
 }
 
 // PolymorphicCrypto handles encryption with rotating keys
@@ -172,18 +172,18 @@ func (s *C2Server) RegisterImplant(hostname, ip, os, arch string) *Implant {
 	id := fmt.Sprintf("%x", sha256.Sum256([]byte(fmt.Sprintf("%s:%s:%d", hostname, ip, time.Now().Unix()))))
 
 	impl := &Implant{
-		ID:            id,
-		Hostname:      hostname,
-		IP:            ip,
-		OS:            os,
-		Arch:          arch,
-		FirstSeen:     time.Now(),
-		LastSeen:      time.Now(),
-		Status:        "active",
-		Encryption:    fmt.Sprintf("%x", sha256.Sum256([]byte(id))),
+		ID:             id,
+		Hostname:       hostname,
+		IP:             ip,
+		OS:             os,
+		Arch:           arch,
+		FirstSeen:      time.Now(),
+		LastSeen:       time.Now(),
+		Status:         "active",
+		Encryption:     fmt.Sprintf("%x", sha256.Sum256([]byte(id))),
 		BeaconInterval: 300, // 5 minutes default
-		Tasks:         make([]Task, 0),
-		Results:       make([]Result, 0),
+		Tasks:          make([]Task, 0),
+		Results:        make([]Result, 0),
 	}
 
 	s.implantsMu.Lock()
@@ -264,11 +264,11 @@ func (s *C2Server) HandleBeacon(req *BeaconRequest) (*BeaconResponse, error) {
 	s.implantsMu.RUnlock()
 
 	response := &BeaconResponse{
-		ImplantID:   impl.ID,
-		Interval:    impl.BeaconInterval,
-		Tasks:       pendingTasks,
-		Encrypted:   true,
-		ServerTime:  time.Now().UTC().Format(time.RFC3339),
+		ImplantID:  impl.ID,
+		Interval:   impl.BeaconInterval,
+		Tasks:      pendingTasks,
+		Encrypted:  true,
+		ServerTime: time.Now().UTC().Format(time.RFC3339),
 	}
 
 	// Encrypt response if there are tasks
@@ -286,12 +286,12 @@ func (s *C2Server) HandleBeacon(req *BeaconRequest) (*BeaconResponse, error) {
 
 // BeaconResponse is sent back to implants
 type BeaconResponse struct {
-	ImplantID   string `json:"implant_id"`
-	Interval    int    `json:"interval"`
-	Tasks       []Task `json:"tasks,omitempty"`
-	Encrypted   bool   `json:"encrypted"`
-	Payload     []byte `json:"payload,omitempty"`
-	ServerTime  string `json:"server_time"`
+	ImplantID  string `json:"implant_id"`
+	Interval   int    `json:"interval"`
+	Tasks      []Task `json:"tasks,omitempty"`
+	Encrypted  bool   `json:"encrypted"`
+	Payload    []byte `json:"payload,omitempty"`
+	ServerTime string `json:"server_time"`
 }
 
 // SubmitResult receives task results from implants
@@ -440,19 +440,19 @@ func (s *C2Server) Start(addr string) error {
 
 // StealthChannel implements covert communication via DNS, HTTP, or ICMP
 type StealthChannel struct {
-	server    *C2Server
-	domain    string
-	interval  time.Duration
-	active    bool
-	mu        sync.Mutex
+	server   *C2Server
+	domain   string
+	interval time.Duration
+	active   bool
+	mu       sync.Mutex
 }
 
 func NewStealthChannel(server *C2Server, domain string) *StealthChannel {
 	return &StealthChannel{
-		server:  server,
-		domain:  domain,
+		server:   server,
+		domain:   domain,
 		interval: 30 * time.Second,
-		active:  false,
+		active:   false,
 	}
 }
 

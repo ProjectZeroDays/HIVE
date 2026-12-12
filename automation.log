@@ -1,0 +1,48 @@
+[2026-12-08 23:07:19] [*] Starting HIVE automation workflow on branch fix/critical-web-dependencies
+[2026-12-08 23:07:19] [C] === Cycle 1/50 ===
+[2026-12-08 23:07:19] [C] Starting automation cycle
+[2026-12-08 23:07:19] [C] Running git pull...
+[2026-12-08 23:07:19] [+] git pull: rc=0
+[2026-12-08 23:07:19] [*] Already up to date.
+
+[2026-12-08 23:07:19] [C] Running smoke checks...
+[2026-12-08 23:07:23] [+]   Built artifact exists for this platform: PASS
+[2026-12-08 23:07:23] [+]   go vet passes: PASS
+[2026-12-08 23:07:23] [+]   Go build compiles: PASS
+[2026-12-08 23:07:23] [x]   Health endpoint reachable: FAIL
+[2026-12-08 23:07:23] [+]   Invite route registered (401/403 expected w/o auth): PASS
+[2026-12-08 23:07:23] [C] Running verification checks...
+[2026-12-08 23:07:23] [+]   Invite migration present: PASS
+[2026-12-08 23:07:23] [+]   Invite handler present: PASS
+[2026-12-08 23:07:23] [x]   docs/PLAN.md present: FAIL
+[2026-12-08 23:07:23] [+]   setup.py present: PASS
+[2026-12-08 23:07:23] [x]   gofmt clean: FAIL
+[2026-12-08 23:07:23] [+]   config.json present: PASS
+[2026-12-08 23:07:23] [C] Running test suite...
+[2026-12-08 23:07:45] [x] Tests: rc=1
+[2026-12-08 23:07:45] [C] Running refactor/format checks...
+[2026-12-08 23:07:45] [!] gofmt: formatting issues found — applying gofmt -w
+[2026-12-08 23:07:46] [C] Building executables...
+[2026-12-08 23:08:29] [+]   windows/amd64: PASS
+[2026-12-08 23:08:38] [+]   linux/amd64: PASS
+[2026-12-08 23:09:24] [*] Starting HIVE automation workflow on branch fix/critical-web-dependencies
+[2026-12-08 23:09:24] [C] === Cycle 1/50 ===
+[2026-12-08 23:09:24] [C] Starting automation cycle
+[2026-12-08 23:09:24] [C] Running git pull...
+[2026-12-08 23:09:24] [+] git pull: rc=0
+[2026-12-08 23:09:24] [*] Already up to date.
+
+[2026-12-08 23:09:24] [C] Running smoke checks...
+[2026-12-08 23:09:38] [+]   Built artifact exists for this platform: PASS
+[2026-12-08 23:09:38] [+]   go vet passes: PASS
+[2026-12-08 23:09:38] [+]   Go build compiles: PASS
+[2026-12-08 23:09:38] [x]   Health endpoint reachable: FAIL
+[2026-12-08 23:09:38] [+]   Invite route registered (401/403 expected w/o auth): PASS
+[2026-12-08 23:09:38] [C] Running verification checks...
+[2026-12-08 23:09:38] [+]   Invite migration present: PASS
+[2026-12-08 23:09:38] [+]   Invite handler present: PASS
+[2026-12-08 23:09:38] [x]   docs/PLAN.md present: FAIL
+[2026-12-08 23:09:38] [+]   setup.py present: PASS
+[2026-12-08 23:09:38] [+]   gofmt clean: PASS
+[2026-12-08 23:09:38] [+]   config.json present: PASS
+[2026-12-08 23:09:38] [C] Running test suite...

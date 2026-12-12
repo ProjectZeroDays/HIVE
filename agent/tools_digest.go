@@ -12,8 +12,8 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/ProjectZeroDays/edg-hive/db"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/ProjectZeroDays/edg-hive/db"
 )
 
 // digestMemberEntry builds the compact per-member view expand_digest returns —

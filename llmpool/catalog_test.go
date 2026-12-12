@@ -11,10 +11,10 @@ import (
 func TestNormalizeModelID(t *testing.T) {
 	cases := map[string]string{
 		"hf.co/taddymason/UMBASA-gemma-4-E2B-it-GGUF:Q4_K_M": "hf-co-taddymason-umbasa-gemma-4-e2b-it-gguf-q4-k-m",
-		"ollama/llama3":                                      "llama3",
-		"openrouter/anthropic/claude-3.5-sonnet":             "anthropic-claude-3-5-sonnet",
-		"  Llama3:8B-Instruct  ":                             "llama3-8b-instruct",
-		"gpt-4o":                                             "gpt-4o",
+		"ollama/llama3":                          "llama3",
+		"openrouter/anthropic/claude-3.5-sonnet": "anthropic-claude-3-5-sonnet",
+		"  Llama3:8B-Instruct  ":                 "llama3-8b-instruct",
+		"gpt-4o":                                 "gpt-4o",
 	}
 	for in, want := range cases {
 		if got := NormalizeModelID(in); got != want {

@@ -9,10 +9,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ProjectZeroDays/edg-hive/agent"
-	"github.com/ProjectZeroDays/edg-hive/llmrec"
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/transcript"
+	"github.com/ProjectZeroDays/edg-hive/agent"
+	"github.com/ProjectZeroDays/edg-hive/llmrec"
 )
 
 // Full chain against a real PG: Recorder → norma provider → capturing transport

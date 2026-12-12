@@ -54,8 +54,8 @@ func TestTeamCRUD(t *testing.T) {
 
 	// Create a team.
 	req, err := authReq(http.MethodPost, "/api/teams", map[string]any{
-		"name":  "Red Team",
-		"slug":  "red-team",
+		"name": "Red Team",
+		"slug": "red-team",
 	}, s.jwtKey)
 	if err != nil {
 		t.Fatal(err)
@@ -177,10 +177,10 @@ func TestCampaignCRUD(t *testing.T) {
 
 	// Create a campaign.
 	req, err = authReq(http.MethodPost, "/api/campaigns", map[string]any{
-		"team_id":   teamID,
-		"name":      "Q3 External Pentest",
-		"goal":      "Map and test the external attack surface",
-		"status":    "active",
+		"team_id": teamID,
+		"name":    "Q3 External Pentest",
+		"goal":    "Map and test the external attack surface",
+		"status":  "active",
 	}, s.jwtKey)
 	if err != nil {
 		t.Fatal(err)

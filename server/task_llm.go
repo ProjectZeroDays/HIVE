@@ -13,11 +13,11 @@ import (
 	"sync"
 	"time"
 
+	"github.com/Autumn-27/norma/llm"
+	"github.com/Autumn-27/norma/transcript"
 	"github.com/ProjectZeroDays/edg-hive/agent"
 	"github.com/ProjectZeroDays/edg-hive/db"
 	"github.com/ProjectZeroDays/edg-hive/llmrec"
-	"github.com/Autumn-27/norma/llm"
-	"github.com/Autumn-27/norma/transcript"
 )
 
 type taskAgentBundle struct {

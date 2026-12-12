@@ -22,8 +22,7 @@ import (
 // defaults (e.g. the init_install Ollama bundle); everything else resolves
 // through the catalog by normalized/suffix matching.
 var LegacyAliases = map[string]string{
-	"umbasa-gemma-4-e2b-it-ultra-uncensored-heretic":
-	"hf.co/taddymason/UMBASA-gemma-4-E2B-it-ultra-uncensored-heretic-GGUF:Q4_K_M",
+	"umbasa-gemma-4-e2b-it-ultra-uncensored-heretic": "hf.co/taddymason/UMBASA-gemma-4-E2B-it-ultra-uncensored-heretic-GGUF:Q4_K_M",
 }
 
 // NormalizeModelID canonicalizes a model id for comparison: lower case, provider
@@ -190,8 +189,8 @@ type catalogEntry struct {
 // mid-flight 404 re-resolve share one fetch. A failed fetch is NOT cached —
 // the next caller retries it.
 type Catalogs struct {
-	mu   sync.Mutex
-	m    map[string]catalogEntry
+	mu    sync.Mutex
+	m     map[string]catalogEntry
 	fetch func(ctx context.Context, baseURL, apiKey, format string) ([]string, error)
 }
 

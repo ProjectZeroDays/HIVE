@@ -16,48 +16,48 @@ import (
 
 // TeamMember represents a team member with their resources and status
 type TeamMember struct {
-	ID             string    `json:"id"`
-	Username       string    `json:"username"`
-	Email          string    `json:"email"`
-	Role           string    `json:"role"` // admin, member, operator
-	Status         string    `json:"status"` // active, inactive, offline, busy
-	CPU            int       `json:"cpuCores"`
-	RAM            int       `json:"ramGB"`
-	GPU            int       `json:"gpuMemoryGB"`
-	Network        int       `json:"networkMbps"`
-	CurrentTasks   int       `json:"currentTasks"`
-	MaxTasks       int       `json:"maxTasks"`
-	LastHeartbeat  time.Time `json:"lastHeartbeat"`
-	JoinedAt       time.Time `json:"joinedAt"`
-	APIKey         string    `json:"apiKey"`
-	StealthMode    string    `json:"stealthMode"`
-	IsOnline       bool      `json:"isOnline"`
-	EvasiveStatus  string    `json:"evasiveStatus"` // idle, active, completed
+	ID            string    `json:"id"`
+	Username      string    `json:"username"`
+	Email         string    `json:"email"`
+	Role          string    `json:"role"`   // admin, member, operator
+	Status        string    `json:"status"` // active, inactive, offline, busy
+	CPU           int       `json:"cpuCores"`
+	RAM           int       `json:"ramGB"`
+	GPU           int       `json:"gpuMemoryGB"`
+	Network       int       `json:"networkMbps"`
+	CurrentTasks  int       `json:"currentTasks"`
+	MaxTasks      int       `json:"maxTasks"`
+	LastHeartbeat time.Time `json:"lastHeartbeat"`
+	JoinedAt      time.Time `json:"joinedAt"`
+	APIKey        string    `json:"apiKey"`
+	StealthMode   string    `json:"stealthMode"`
+	IsOnline      bool      `json:"isOnline"`
+	EvasiveStatus string    `json:"evasiveStatus"` // idle, active, completed
 }
 
 // TaskAssignment represents a task assigned to a team member
 type TaskAssignment struct {
-	ID             string    `json:"id"`
-	TaskType       string    `json:"taskType"`
-	Command        string    `json:"command"`
-	Payload        string    `json:"payload,omitempty"`
-	AssignedTo     string    `json:"assignedTo"`
-	Status         string    `json:"status"` // pending, in-progress, completed, failed
-	CreatedAt      time.Time `json:"createdAt"`
-	StartedAt      *time.Time `json:"startedAt,omitempty"`
-	CompletedAt    *time.Time `json:"completedAt,omitempty"`
-	Result         string    `json:"result,omitempty"`
-	Error          string    `json:"error,omitempty"`
-	Priority       int       `json:"priority"` // 1-5, 5 being highest
-	ResourceReq    TaskResource `json:"resourceReq"`
+	ID          string       `json:"id"`
+	TaskType    string       `json:"taskType"`
+	Command     string       `json:"command"`
+	Payload     string       `json:"payload,omitempty"`
+	AssignedTo  string       `json:"assignedTo"`
+	Status      string       `json:"status"` // pending, in-progress, completed, failed
+	CreatedAt   time.Time    `json:"createdAt"`
+	StartedAt   *time.Time   `json:"startedAt,omitempty"`
+	CompletedAt *time.Time   `json:"completedAt,omitempty"`
+	Result      string       `json:"result,omitempty"`
+	Error       string       `json:"error,omitempty"`
+	Priority    int          `json:"priority"` // 1-5, 5 being highest
+	ResourceReq TaskResource `json:"resourceReq"`
 }
 
 // TaskResource represents resource requirements for a task
 type TaskResource struct {
-	CPU         int `json:"cpu"`
-	RAM         int `json:"ram"`
-	GPU         int `json:"gpu"`
-	Network     int `json:"network"`
+	CPU          int `json:"cpu"`
+	RAM          int `json:"ram"`
+	GPU          int `json:"gpu"`
+	Network      int `json:"network"`
 	EstimatedMin int `json:"estimatedMin"`
 }
 
@@ -73,17 +73,17 @@ type Orchestrator struct {
 
 // ResourcePool represents the aggregated resources from all team members
 type ResourcePool struct {
-	mu             sync.RWMutex
-	TotalCPU       int       `json:"totalCpuCores"`
-	TotalRAM       int       `json:"totalRamGB"`
-	TotalGPU       int       `json:"totalGpuMemoryGB"`
-	TotalNetwork   int       `json:"totalNetworkMbps"`
-	AvailableCPU   int       `json:"availableCpuCores"`
-	AvailableRAM   int       `json:"availableRamGB"`
-	AvailableGPU   int       `json:"availableGpuMemoryGB"`
-	AvailableNetwork   int     `json:"availableNetworkMbps"`
-	LastUpdated    time.Time `json:"lastUpdated"`
-	MemberCount    int       `json:"memberCount"`
+	mu               sync.RWMutex
+	TotalCPU         int       `json:"totalCpuCores"`
+	TotalRAM         int       `json:"totalRamGB"`
+	TotalGPU         int       `json:"totalGpuMemoryGB"`
+	TotalNetwork     int       `json:"totalNetworkMbps"`
+	AvailableCPU     int       `json:"availableCpuCores"`
+	AvailableRAM     int       `json:"availableRamGB"`
+	AvailableGPU     int       `json:"availableGpuMemoryGB"`
+	AvailableNetwork int       `json:"availableNetworkMbps"`
+	LastUpdated      time.Time `json:"lastUpdated"`
+	MemberCount      int       `json:"memberCount"`
 }
 
 // StealthConfig represents the stealth configuration for the team
@@ -116,22 +116,22 @@ func NewOrchestrator() *Orchestrator {
 			LastUpdated: time.Now(),
 		},
 		stealthConfig: &StealthConfig{
-			Mode:            "medium",
-			BeaconInterval:  600,
-			ProxyChains:     2,
-			TORRouting:      true,
-			DNSEncryption:   true,
-			DNSSEC:          true,
-			PacketFrag:      true,
-			DecoyTraffic:    false,
-			UserAgentRot:    true,
-			MACSp:           true,
-			HostRot:         false,
-			DelayMin:        60,
-			DelayMax:        300,
-			JitterPercent:   30,
-			RiskTolerance:   "medium",
-			LastSynced:      time.Now(),
+			Mode:           "medium",
+			BeaconInterval: 600,
+			ProxyChains:    2,
+			TORRouting:     true,
+			DNSEncryption:  true,
+			DNSSEC:         true,
+			PacketFrag:     true,
+			DecoyTraffic:   false,
+			UserAgentRot:   true,
+			MACSp:          true,
+			HostRot:        false,
+			DelayMin:       60,
+			DelayMax:       300,
+			JitterPercent:  30,
+			RiskTolerance:  "medium",
+			LastSynced:     time.Now(),
 		},
 		logger: log.New(os.Stdout, "[team-orchestrator] ", log.LstdFlags),
 	}
@@ -214,7 +214,7 @@ func (o *Orchestrator) findBestMember(task *TaskAssignment) *TeamMember {
 		// Calculate score based on available resources and current load
 		availableCPU := member.CPU - (member.CurrentTasks * task.ResourceReq.CPU / member.MaxTasks)
 		availableRAM := member.RAM - (member.CurrentTasks * task.ResourceReq.RAM / member.MaxTasks)
-		score := availableCPU*10 + availableRAM*5 + (member.MaxTasks - member.CurrentTasks)*2
+		score := availableCPU*10 + availableRAM*5 + (member.MaxTasks-member.CurrentTasks)*2
 
 		if score > bestScore {
 			bestScore = score
@@ -362,16 +362,16 @@ func (o *Orchestrator) GetTeamStatus() map[string]*TeamMember {
 
 // ResourcePoolSnapshot is a copy of ResourcePool without the mutex for safe return
 type ResourcePoolSnapshot struct {
-	TotalCPU       int       `json:"totalCpuCores"`
-	TotalRAM       int       `json:"totalRamGB"`
-	TotalGPU       int       `json:"totalGpuMemoryGB"`
-	TotalNetwork   int       `json:"totalNetworkMbps"`
-	AvailableCPU   int       `json:"availableCpuCores"`
-	AvailableRAM   int       `json:"availableRamGB"`
-	AvailableGPU   int       `json:"availableGpuMemoryGB"`
-	AvailableNetwork   int     `json:"availableNetworkMbps"`
-	LastUpdated    time.Time `json:"lastUpdated"`
-	MemberCount    int       `json:"memberCount"`
+	TotalCPU         int       `json:"totalCpuCores"`
+	TotalRAM         int       `json:"totalRamGB"`
+	TotalGPU         int       `json:"totalGpuMemoryGB"`
+	TotalNetwork     int       `json:"totalNetworkMbps"`
+	AvailableCPU     int       `json:"availableCpuCores"`
+	AvailableRAM     int       `json:"availableRamGB"`
+	AvailableGPU     int       `json:"availableGpuMemoryGB"`
+	AvailableNetwork int       `json:"availableNetworkMbps"`
+	LastUpdated      time.Time `json:"lastUpdated"`
+	MemberCount      int       `json:"memberCount"`
 }
 
 // GetResourcePool returns the current resource pool status as a snapshot
@@ -380,16 +380,16 @@ func (o *Orchestrator) GetResourcePool() *ResourcePoolSnapshot {
 	defer o.resourcePool.mu.RUnlock()
 
 	return &ResourcePoolSnapshot{
-		TotalCPU:       o.resourcePool.TotalCPU,
-		TotalRAM:       o.resourcePool.TotalRAM,
-		TotalGPU:       o.resourcePool.TotalGPU,
-		TotalNetwork:   o.resourcePool.TotalNetwork,
-		AvailableCPU:   o.resourcePool.AvailableCPU,
-		AvailableRAM:   o.resourcePool.AvailableRAM,
-		AvailableGPU:   o.resourcePool.AvailableGPU,
+		TotalCPU:         o.resourcePool.TotalCPU,
+		TotalRAM:         o.resourcePool.TotalRAM,
+		TotalGPU:         o.resourcePool.TotalGPU,
+		TotalNetwork:     o.resourcePool.TotalNetwork,
+		AvailableCPU:     o.resourcePool.AvailableCPU,
+		AvailableRAM:     o.resourcePool.AvailableRAM,
+		AvailableGPU:     o.resourcePool.AvailableGPU,
 		AvailableNetwork: o.resourcePool.AvailableNetwork,
-		LastUpdated:    o.resourcePool.LastUpdated,
-		MemberCount:    o.resourcePool.MemberCount,
+		LastUpdated:      o.resourcePool.LastUpdated,
+		MemberCount:      o.resourcePool.MemberCount,
 	}
 }
 

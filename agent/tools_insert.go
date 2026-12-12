@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ProjectZeroDays/edg-hive/db"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/ProjectZeroDays/edg-hive/db"
 )
 
 // assetInterceptCandidates extracts the domain/IP/URL candidate strings of an

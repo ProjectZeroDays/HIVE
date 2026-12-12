@@ -44,9 +44,9 @@ func TestInviteCreateAndAccept(t *testing.T) {
 
 	// Create an invite as admin
 	req, err = authReq(http.MethodPost, "/api/invites", map[string]any{
-		"email":    "member@hive.local",
-		"role":     "member",
-		"team_id":  teamID,
+		"email":   "member@hive.local",
+		"role":    "member",
+		"team_id": teamID,
 	}, s.jwtKey)
 	if err != nil {
 		t.Fatal(err)

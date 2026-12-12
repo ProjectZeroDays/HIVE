@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ProjectZeroDays/edg-hive/sidequestion"
 	"github.com/Autumn-27/norma/llm"
+	"github.com/ProjectZeroDays/edg-hive/sidequestion"
 )
 
 func sideFixture(t *testing.T) (*DB, sidequestion.Snapshot) {

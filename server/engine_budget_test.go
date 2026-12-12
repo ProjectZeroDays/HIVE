@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/ProjectZeroDays/edg-hive/agent"
 	"github.com/Autumn-27/norma/llm"
+	"github.com/ProjectZeroDays/edg-hive/agent"
 )
 
 // With the budget env vars unset the engine decides exactly as before (no round

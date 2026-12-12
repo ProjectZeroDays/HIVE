@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ProjectZeroDays/edg-hive/agent"
-	"github.com/ProjectZeroDays/edg-hive/db"
 	"github.com/Autumn-27/norma/harness"
 	"github.com/Autumn-27/norma/llm"
+	"github.com/ProjectZeroDays/edg-hive/agent"
+	"github.com/ProjectZeroDays/edg-hive/db"
 )
 
 type scriptedLLMProvider struct {

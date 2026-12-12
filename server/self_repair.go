@@ -15,12 +15,12 @@ import (
 )
 
 type Diagnosis struct {
-	Component        string   `json:"component"`
-	Status           string   `json:"status"`
-	Details          string   `json:"details,omitempty"`
-	Recommendation   string   `json:"recommendation,omitempty"`
-	AutoReparable    bool     `json:"auto_reparable"`
-	LastChecked      time.Time `json:"last_checked"`
+	Component      string    `json:"component"`
+	Status         string    `json:"status"`
+	Details        string    `json:"details,omitempty"`
+	Recommendation string    `json:"recommendation,omitempty"`
+	AutoReparable  bool      `json:"auto_reparable"`
+	LastChecked    time.Time `json:"last_checked"`
 }
 
 type RepairAction struct {
@@ -136,11 +136,11 @@ func (s *SelfRepairService) diagnosePostgreSQL() Diagnosis {
 	dbConn, err := sql.Open("pgx", dsn)
 	if err != nil {
 		return Diagnosis{
-			Component:     "postgresql",
-			Status:        "critical",
-			Details:       fmt.Sprintf("DSN resolution failed: %v", err),
+			Component:      "postgresql",
+			Status:         "critical",
+			Details:        fmt.Sprintf("DSN resolution failed: %v", err),
 			Recommendation: "Check database credentials in config.json and environment variables",
-			AutoReparable:   false,
+			AutoReparable:  false,
 			LastChecked:    time.Now(),
 		}
 	}
@@ -151,22 +151,22 @@ func (s *SelfRepairService) diagnosePostgreSQL() Diagnosis {
 
 	if err != nil {
 		return Diagnosis{
-			Component:     "postgresql",
-			Status:        "critical",
-			Details:       fmt.Sprintf("Connection failed after %v: %v", latency, err),
+			Component:      "postgresql",
+			Status:         "critical",
+			Details:        fmt.Sprintf("Connection failed after %v: %v", latency, err),
 			Recommendation: s.recommendPostgreSQLFix(err),
-			AutoReparable:   s.isAutoReparableError(err),
+			AutoReparable:  s.isAutoReparableError(err),
 			LastChecked:    time.Now(),
 		}
 	}
 
 	if latency > 1*time.Second {
 		return Diagnosis{
-			Component:     "postgresql",
-			Status:        "warning",
-			Details:       fmt.Sprintf("Slow response: %v", latency),
+			Component:      "postgresql",
+			Status:         "warning",
+			Details:        fmt.Sprintf("Slow response: %v", latency),
 			Recommendation: "Database server may be under heavy load",
-			AutoReparable:   false,
+			AutoReparable:  false,
 			LastChecked:    time.Now(),
 		}
 	}
@@ -175,8 +175,8 @@ func (s *SelfRepairService) diagnosePostgreSQL() Diagnosis {
 		Component:     "postgresql",
 		Status:        "healthy",
 		Details:       fmt.Sprintf("Latency: %v", latency),
-		AutoReparable:   false,
-		LastChecked:    time.Now(),
+		AutoReparable: false,
+		LastChecked:   time.Now(),
 	}
 }
 
@@ -194,11 +194,11 @@ func (s *SelfRepairService) diagnoseFrontend() Diagnosis {
 
 	if err != nil {
 		return Diagnosis{
-			Component:     "frontend",
-			Status:        "warning",
-			Details:       fmt.Sprintf("Local dev server not responding: %v", err),
+			Component:      "frontend",
+			Status:         "warning",
+			Details:        fmt.Sprintf("Local dev server not responding: %v", err),
 			Recommendation: "Start frontend with 'npm --prefix web run dev' or check if bundled binary is running",
-			AutoReparable:   false,
+			AutoReparable:  false,
 			LastChecked:    time.Now(),
 		}
 	}
@@ -206,22 +206,22 @@ func (s *SelfRepairService) diagnoseFrontend() Diagnosis {
 
 	if resp.StatusCode >= 500 {
 		return Diagnosis{
-			Component:     "frontend",
-			Status:        "warning",
-			Details:       fmt.Sprintf("Server error: %d", resp.StatusCode),
+			Component:      "frontend",
+			Status:         "warning",
+			Details:        fmt.Sprintf("Server error: %d", resp.StatusCode),
 			Recommendation: "Restart the frontend or check server logs",
-			AutoReparable:   false,
+			AutoReparable:  false,
 			LastChecked:    time.Now(),
 		}
 	}
 
 	if latency > 500*time.Millisecond {
 		return Diagnosis{
-			Component:     "frontend",
-			Status:        "warning",
-			Details:       fmt.Sprintf("Slow response: %v", latency),
+			Component:      "frontend",
+			Status:         "warning",
+			Details:        fmt.Sprintf("Slow response: %v", latency),
 			Recommendation: "Frontend may be under load or resource constrained",
-			AutoReparable:   false,
+			AutoReparable:  false,
 			LastChecked:    time.Now(),
 		}
 	}
@@ -230,8 +230,8 @@ func (s *SelfRepairService) diagnoseFrontend() Diagnosis {
 		Component:     "frontend",
 		Status:        "healthy",
 		Details:       fmt.Sprintf("Latency: %v", latency),
-		AutoReparable:   false,
-		LastChecked:    time.Now(),
+		AutoReparable: false,
+		LastChecked:   time.Now(),
 	}
 }
 
@@ -239,11 +239,11 @@ func (s *SelfRepairService) diagnoseLLMConnections() Diagnosis {
 	profiles, err := s.db.ListProfiles()
 	if err != nil {
 		return Diagnosis{
-			Component:     "llm-providers",
-			Status:        "warning",
-			Details:       "Could not load LLM profiles",
+			Component:      "llm-providers",
+			Status:         "warning",
+			Details:        "Could not load LLM profiles",
 			Recommendation: "Check LLM configuration in System → LLM",
-			AutoReparable:   false,
+			AutoReparable:  false,
 			LastChecked:    time.Now(),
 		}
 	}
@@ -261,11 +261,11 @@ func (s *SelfRepairService) diagnoseLLMConnections() Diagnosis {
 
 	if len(unhealthy) > 0 {
 		return Diagnosis{
-			Component:     "llm-providers",
-			Status:        "warning",
-			Details:       strings.Join(details, ", "),
+			Component:      "llm-providers",
+			Status:         "warning",
+			Details:        strings.Join(details, ", "),
 			Recommendation: fmt.Sprintf("Check API keys and endpoints for: %s", strings.Join(unhealthy, ", ")),
-			AutoReparable:   len(unhealthy) < 3,
+			AutoReparable:  len(unhealthy) < 3,
 			LastChecked:    time.Now(),
 		}
 	}
@@ -279,20 +279,20 @@ func (s *SelfRepairService) diagnoseLLMConnections() Diagnosis {
 		Component:     "llm-providers",
 		Status:        statusText,
 		Details:       strings.Join(details, ", "),
-		AutoReparable:   len(unhealthy) > 0,
-		LastChecked:    time.Now(),
+		AutoReparable: len(unhealthy) > 0,
+		LastChecked:   time.Now(),
 	}
 }
 
 func (s *SelfRepairService) diagnoseDatabaseConnectivity(ctx context.Context) Diagnosis {
 	if s.db == nil {
 		return Diagnosis{
-			Component:        "database-connection",
-			Status:           "critical",
-			Details:          "Database connection not initialized",
-			Recommendation:   "Check database availability and connection settings",
-			AutoReparable:    false,
-			LastChecked:      time.Now(),
+			Component:      "database-connection",
+			Status:         "critical",
+			Details:        "Database connection not initialized",
+			Recommendation: "Check database availability and connection settings",
+			AutoReparable:  false,
+			LastChecked:    time.Now(),
 		}
 	}
 
@@ -302,35 +302,35 @@ func (s *SelfRepairService) diagnoseDatabaseConnectivity(ctx context.Context) Di
 	// DB.Ping() exists on the embedded *sql.DB - PingContext needs context
 	if err := s.db.Ping(); err != nil {
 		return Diagnosis{
-			Component:        "database-connection",
-			Status:           "warning",
-			Details:          fmt.Sprintf("Ping failed: %v", err),
-			Recommendation:   "Database may be restarting or overloaded",
-			AutoReparable:    false,
-			LastChecked:      time.Now(),
+			Component:      "database-connection",
+			Status:         "warning",
+			Details:        fmt.Sprintf("Ping failed: %v", err),
+			Recommendation: "Database may be restarting or overloaded",
+			AutoReparable:  false,
+			LastChecked:    time.Now(),
 		}
 	}
 
 	return Diagnosis{
-		Component:        "database-connection",
-		Status:           "healthy",
-		Details:          "Connection pool active, ping successful",
-		AutoReparable:    false,
-		LastChecked:      time.Now(),
+		Component:     "database-connection",
+		Status:        "healthy",
+		Details:       "Connection pool active, ping successful",
+		AutoReparable: false,
+		LastChecked:   time.Now(),
 	}
 }
 
 func (s *SelfRepairService) diagnoseTrafficProxy() Diagnosis {
 	client := &http.Client{Timeout: 5 * time.Second}
-	
+
 	resp, err := client.Get("http://127.0.0.1:8788/health")
 	if err != nil {
 		return Diagnosis{
-			Component:     "traffic-proxy",
-			Status:        "warning",
-			Details:       fmt.Sprintf("Proxy not responding: %v", err),
+			Component:      "traffic-proxy",
+			Status:         "warning",
+			Details:        fmt.Sprintf("Proxy not responding: %v", err),
 			Recommendation: "Restart the traffic proxy (exit HIVE and restart, or restart systemd service)",
-			AutoReparable:   true,
+			AutoReparable:  true,
 			LastChecked:    time.Now(),
 		}
 	}
@@ -340,8 +340,8 @@ func (s *SelfRepairService) diagnoseTrafficProxy() Diagnosis {
 		Component:     "traffic-proxy",
 		Status:        "healthy",
 		Details:       "Proxy responding",
-		AutoReparable:   false,
-		LastChecked:    time.Now(),
+		AutoReparable: false,
+		LastChecked:   time.Now(),
 	}
 }
 
@@ -349,11 +349,11 @@ func (s *SelfRepairService) diagnoseMCPServices() Diagnosis {
 	services, err := s.db.ListMCP()
 	if err != nil {
 		return Diagnosis{
-			Component:     "mcp-services",
-			Status:        "warning",
-			Details:       "Could not enumerate MCP services: " + err.Error(),
+			Component:      "mcp-services",
+			Status:         "warning",
+			Details:        "Could not enumerate MCP services: " + err.Error(),
 			Recommendation: "Check database connectivity and MCP configuration table",
-			AutoReparable:   false,
+			AutoReparable:  false,
 			LastChecked:    time.Now(),
 		}
 	}
@@ -367,31 +367,31 @@ func (s *SelfRepairService) diagnoseMCPServices() Diagnosis {
 
 	if len(unhealthy) > 0 {
 		return Diagnosis{
-			Component:        "mcp-services",
-			Status:           "warning",
-			Details:          fmt.Sprintf("%d/%d services unhealthy: %s", len(unhealthy), len(services), strings.Join(unhealthy, ", ")),
-			Recommendation:   "Check MCP service configurations and restart unhealthy services",
-			AutoReparable:    len(unhealthy) < 3,
-			LastChecked:      time.Now(),
+			Component:      "mcp-services",
+			Status:         "warning",
+			Details:        fmt.Sprintf("%d/%d services unhealthy: %s", len(unhealthy), len(services), strings.Join(unhealthy, ", ")),
+			Recommendation: "Check MCP service configurations and restart unhealthy services",
+			AutoReparable:  len(unhealthy) < 3,
+			LastChecked:    time.Now(),
 		}
 	}
 
 	if len(services) == 0 {
 		return Diagnosis{
-			Component:        "mcp-services",
-			Status:           "healthy",
-			Details:          "No MCP services configured",
-			AutoReparable:    false,
-			LastChecked:      time.Now(),
+			Component:     "mcp-services",
+			Status:        "healthy",
+			Details:       "No MCP services configured",
+			AutoReparable: false,
+			LastChecked:   time.Now(),
 		}
 	}
 
 	return Diagnosis{
-		Component:        "mcp-services",
-		Status:           "healthy",
-		Details:          fmt.Sprintf("%d services active", len(services)),
-		AutoReparable:    false,
-		LastChecked:      time.Now(),
+		Component:     "mcp-services",
+		Status:        "healthy",
+		Details:       fmt.Sprintf("%d services active", len(services)),
+		AutoReparable: false,
+		LastChecked:   time.Now(),
 	}
 }
 
@@ -421,11 +421,11 @@ func (s *SelfRepairService) diagnoseSystemResources() Diagnosis {
 
 	if len(warnings) > 0 {
 		return Diagnosis{
-			Component:     "system-resources",
-			Status:        "warning",
-			Details:       strings.Join(details, ", "),
+			Component:      "system-resources",
+			Status:         "warning",
+			Details:        strings.Join(details, ", "),
 			Recommendation: "Consider reducing concurrent workers or scaling resources",
-			AutoReparable:   false,
+			AutoReparable:  false,
 			LastChecked:    time.Now(),
 		}
 	}
@@ -434,8 +434,8 @@ func (s *SelfRepairService) diagnoseSystemResources() Diagnosis {
 		Component:     "system-resources",
 		Status:        "healthy",
 		Details:       strings.Join(details, ", "),
-		AutoReparable:   false,
-		LastChecked:    time.Now(),
+		AutoReparable: false,
+		LastChecked:   time.Now(),
 	}
 }
 
@@ -554,13 +554,13 @@ func WithSelfRepair(autoApply bool) Option {
 
 func (h *SelfRepairHandler) Diagnose(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	
+
 	diagnoses, err := h.service.Diagnose(ctx)
 	if err != nil {
 		writeErr(w, 500, "diagnosis failed: "+err.Error())
 		return
 	}
-	
+
 	writeJSON(w, 200, map[string]any{
 		"diagnoses": diagnoses,
 		"timestamp": time.Now().Format(time.RFC3339),
@@ -571,37 +571,37 @@ func (h *SelfRepairHandler) Repair(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Auto bool `json:"auto"`
 	}
-	
+
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeErr(w, 400, "invalid JSON")
 		return
 	}
-	
+
 	ctx := r.Context()
-	
+
 	actions, err := h.service.Repair(ctx, req.Auto)
 	if err != nil {
 		writeErr(w, 500, "repair failed: "+err.Error())
 		return
 	}
-	
+
 	writeJSON(w, 200, map[string]any{
 		"actions":   actions,
-		"timestamp":  time.Now().Format(time.RFC3339),
+		"timestamp": time.Now().Format(time.RFC3339),
 	})
 }
 
 func (h *SelfRepairHandler) RunAllFixes(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	
+
 	actions, err := h.service.RunAllFixes(ctx)
 	if err != nil {
 		writeErr(w, 500, "auto-repair failed: "+err.Error())
 		return
 	}
-	
+
 	writeJSON(w, 200, map[string]any{
 		"actions":   actions,
-		"timestamp":  time.Now().Format(time.RFC3339),
+		"timestamp": time.Now().Format(time.RFC3339),
 	})
 }

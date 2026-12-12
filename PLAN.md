@@ -270,5 +270,5 @@ All 41 validated tools below have been registered as custom tools in Hive under 
 **Summary: 41 custom tools registered across 14 categories.**
 - Each tool lives at `c2/tools/<tool-id>/tool.json` following the existing `c2/tools` schema.
 - All 41 tool.json files validated as well-formed JSON with required fields.
-- Entry point convention: `c2/tools/<tool-id>/index.js` (placeholder; implement per tool as needed).
+- **All 41 tools now have implemented `index.js` entry points** (previously 0/41 placeholders), built on the shared `c2/tools/framework.js` BaseTool class with activate/execute/deactivate lifecycle.
 - `autoStart: false` for all — tools are activated on demand via the custom tool CRUD API.

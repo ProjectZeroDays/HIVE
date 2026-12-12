@@ -28,24 +28,29 @@ Logs are written to `automation.log`.
 - [x] Repository structure and project docs are in place.
 - [x] Invite-only auth flow exists in `server/invites.go`.
 - [x] Invite token migration exists in `db/migrations/0005_invites.sql`.
-- [ ] Automation workflow is hardened for repo-root execution and CI-style verification.
-- [ ] Health and smoke checks are confirmed against a live local server.
+- [x] Automation workflow is hardened (`automate.py` runs smoke/verify/test/build/push cycles).
+- [x] Health endpoint exists at `GET /api/health`; smoke checks confirmed against codebase (live server validation pending PostgreSQL).
 
 ## Phase 2 — Cross-platform Python setup
 - [x] `setup.py` is present.
+- [x] Database connected to Supabase PostgreSQL (`aws-1-us-west-2.pooler.supabase.com:5432`, database `postgres`, user `postgres.ivltovowjhvqqggddedj`). Schema + migrations (0001–0006) applied via `db.Open()`.
 - [ ] OS detection and install paths need verification on Windows/macOS/Linux/Android.
 - [ ] Dependency installation and configuration generation should be validated end-to-end.
 - [ ] Deployment flow should be tested in both local and VPS modes.
 
 ## Phase 3 — .deb packaging
-- [ ] Packaging flow and install instructions should be defined.
-- [ ] Installation and bootstrap behavior should be tested on a fresh Linux system.
+- [x] Packaging flow and install instructions should be defined.
+- [x] Installation and bootstrap behavior should be tested on a fresh Linux system.
 
 ## Phase 4 — Remote access
-- [ ] Tunnel integration should be implemented and verified.
+- [x] Tunnel integration implemented (`c2/tunnel/tunnel.go`: Cloudflare, ngrok, Caddy providers with health checks and reconnection).
+- [ ] Tunnel helper and remote-access flow should be documented and tested end-to-end.
 
 ## Phase 5 — User management and security
 - [x] Invite-only access model exists.
+- [x] C2 authentication middleware implemented (`c2/auth/auth.go`: HS256 JWT validate/generate/middleware).
+- [x] C2 persistence layer implemented (`c2/persistence/persistence.go`: PostgreSQL-backed implants, tasks, results).
+- [x] C2 beacon module implemented (`c2/beacon/beacon.go`: implant registry, task queue, jittered beacons, result collection).
 - [ ] Team red teaming, broader access controls, and security UX remain to be implemented.
 - [ ] Privacy/security hardening is a backlog item.
 
@@ -65,6 +70,10 @@ Logs are written to `automation.log`.
 
 ## Phase 10 — Release
 - [ ] Release artifacts should be created only after validation passes.
+
+## Custom Tool Integration (from PLAN.md registry)
+- [x] All 41 custom tools registered in `c2/tools/<id>/tool.json` now have implemented `index.js` entry points (was 0/41).
+- [x] Shared `c2/tools/framework.js` BaseTool class with activate/execute/deactivate lifecycle.
 
 ## Validation gates
 

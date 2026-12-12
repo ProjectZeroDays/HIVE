@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ProjectZeroDays/edg-hive/db"
 	actool "github.com/Autumn-27/norma/tool"
+	"github.com/ProjectZeroDays/edg-hive/db"
 )
 
 // guardTaskStore creates a throwaway task (PG) and returns its exploration store.

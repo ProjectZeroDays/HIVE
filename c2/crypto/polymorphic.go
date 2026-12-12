@@ -206,21 +206,21 @@ func (mt *MetamorphicTransformer) Transform(shellcode []byte) ([]byte, error) {
 // EnvironmentalKey derives an encryption key from system characteristics
 // so the payload only decrypts on the target machine
 type EnvironmentalKey struct {
-	hostname    string
-	username    string
-	domain      string
-	osVersion   string
-	machineID   string
+	hostname  string
+	username  string
+	domain    string
+	osVersion string
+	machineID string
 }
 
 // NewEnvironmentalKey creates an environmental key from system data
 func NewEnvironmentalKey(hostname, username, domain, osVersion, machineID string) *EnvironmentalKey {
 	return &EnvironmentalKey{
-		hostname:   hostname,
-		username:   username,
-		domain:     domain,
-		osVersion:  osVersion,
-		machineID:  machineID,
+		hostname:  hostname,
+		username:  username,
+		domain:    domain,
+		osVersion: osVersion,
+		machineID: machineID,
 	}
 }
 

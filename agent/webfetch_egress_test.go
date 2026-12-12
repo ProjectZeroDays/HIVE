@@ -6,9 +6,9 @@ import (
 	"sync/atomic"
 	"testing"
 
+	actool "github.com/Autumn-27/norma/tool"
 	"github.com/ProjectZeroDays/edg-hive/egress"
 	"github.com/ProjectZeroDays/edg-hive/intercept"
-	actool "github.com/Autumn-27/norma/tool"
 )
 
 // pinNoiseOff runs t with the off noise profile, whatever HIVE_NOISE_PROFILE says.

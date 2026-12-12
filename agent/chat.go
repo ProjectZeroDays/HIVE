@@ -6,14 +6,14 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/ProjectZeroDays/edg-hive/db"
-	"github.com/ProjectZeroDays/edg-hive/guard"
-	"github.com/ProjectZeroDays/edg-hive/intercept"
 	"github.com/Autumn-27/norma/agentcore"
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/permission"
 	actool "github.com/Autumn-27/norma/tool"
 	"github.com/Autumn-27/norma/transcript"
+	"github.com/ProjectZeroDays/edg-hive/db"
+	"github.com/ProjectZeroDays/edg-hive/guard"
+	"github.com/ProjectZeroDays/edg-hive/intercept"
 )
 
 // ChatAgent is the generic, task-independent conversational runner behind the chat

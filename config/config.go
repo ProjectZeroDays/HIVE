@@ -30,6 +30,29 @@ type Database struct {
 type Config struct {
 	Database Database `json:"database"`
 	SkillDir string   `json:"skill_dir"`
+	Auth     Auth     `json:"auth"`
+}
+
+// Auth contains authentication configuration options.
+type Auth struct {
+	// Mode determines the authentication backend: "local" (default) or "supabase".
+	Mode string `json:"mode"`
+
+	// Supabase settings (required when mode is "supabase").
+	Supabase Supabase `json:"supabase"`
+}
+
+// Supabase contains Supabase-specific authentication settings.
+type Supabase struct {
+	// URL is the Supabase project URL (e.g., https://project.supabase.co).
+	URL string `json:"url"`
+
+	// AnonKey is the Supabase anon/publishable key.
+	AnonKey string `json:"anon_key"`
+
+	// ServiceKey is the Supabase service_role key (for server-side operations).
+	// Required for user info lookup during token validation.
+	ServiceKey string `json:"service_key"`
 }
 
 // BaseDir is the directory that anchors all runtime artifacts (config.json and

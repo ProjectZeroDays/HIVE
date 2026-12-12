@@ -19,13 +19,13 @@ import (
 // =====================================================================
 
 type Team struct {
-	ID        int64     `json:"id"`
-	Name      string    `json:"name"`
-	Slug      string    `json:"slug"`
-	OwnerID   int64     `json:"owner_id"`
-	MemberCount int    `json:"member_count"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	ID          int64     `json:"id"`
+	Name        string    `json:"name"`
+	Slug        string    `json:"slug"`
+	OwnerID     int64     `json:"owner_id"`
+	MemberCount int       `json:"member_count"`
+	CreatedAt   time.Time `json:"created_at"`
+	UpdatedAt   time.Time `json:"updated_at"`
 }
 
 type TeamMember struct {
@@ -58,11 +58,11 @@ type CampaignTask struct {
 }
 
 type CampaignStats struct {
-	TotalTasks     int `json:"total_tasks"`
-	RunningTasks   int `json:"running_tasks"`
-	DoneTasks      int `json:"done_tasks"`
-	FailedTasks    int `json:"failed_tasks"`
-	TotalFindings  int `json:"total_findings"`
+	TotalTasks    int `json:"total_tasks"`
+	RunningTasks  int `json:"running_tasks"`
+	DoneTasks     int `json:"done_tasks"`
+	FailedTasks   int `json:"failed_tasks"`
+	TotalFindings int `json:"total_findings"`
 }
 
 // =====================================================================
@@ -113,8 +113,8 @@ func (s *Server) createTeam(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		Name  string `json:"name"`
-		Slug  string `json:"slug"`
+		Name string `json:"name"`
+		Slug string `json:"slug"`
 	}
 	body := json.NewDecoder(r.Body)
 	body.DisallowUnknownFields()
@@ -220,8 +220,8 @@ func (s *Server) updateTeam(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		Name  string `json:"name,omitempty"`
-		Slug  string `json:"slug,omitempty"`
+		Name string `json:"name,omitempty"`
+		Slug string `json:"slug,omitempty"`
 	}
 	if !decodeJSON(w, r, &req) {
 		return

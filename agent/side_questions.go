@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ProjectZeroDays/edg-hive/sidequestion"
 	"github.com/Autumn-27/norma/agentcore"
+	"github.com/ProjectZeroDays/edg-hive/sidequestion"
 )
 
 func attachSideCapture(ctx context.Context, opts *agentcore.Options) context.Context {

@@ -19,13 +19,13 @@ import (
 
 // MessageChannel represents a configured messaging integration.
 type MessageChannel struct {
-	ID        int64     `json:"id"`
-	Type      string    `json:"type"` // telegram, discord, signal, imessage
-	Name      string    `json:"name"`
-	Enabled   bool      `json:"enabled"`
+	ID        int64           `json:"id"`
+	Type      string          `json:"type"` // telegram, discord, signal, imessage
+	Name      string          `json:"name"`
+	Enabled   bool            `json:"enabled"`
 	Config    json.RawMessage `json:"config"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	CreatedAt time.Time       `json:"created_at"`
+	UpdatedAt time.Time       `json:"updated_at"`
 }
 
 // Telegram config
@@ -42,9 +42,9 @@ type DiscordConfig struct {
 
 // Signal config
 type SignalConfig struct {
-	SignalCli  string `json:"signal_cli"` // path to signal-cli binary
-	Number     string `json:"number"`     // our signal number
-	Recipient  string `json:"recipient"`  // recipient number
+	SignalCli string `json:"signal_cli"` // path to signal-cli binary
+	Number    string `json:"number"`     // our signal number
+	Recipient string `json:"recipient"`  // recipient number
 }
 
 // iMessage config (via AppleScript on macOS)
@@ -56,8 +56,8 @@ type IMessageConfig struct {
 func sendToTelegram(cfg TelegramConfig, text string) error {
 	url := fmt.Sprintf("https://api.telegram.org/bot%s/sendMessage", cfg.BotToken)
 	payload := map[string]any{
-		"chat_id": cfg.ChatID,
-		"text":    text,
+		"chat_id":    cfg.ChatID,
+		"text":       text,
 		"parse_mode": "Markdown",
 	}
 	data, _ := json.Marshal(payload)
@@ -168,8 +168,8 @@ func (s *Server) deleteMessagingChannel(w http.ResponseWriter, r *http.Request) 
 // POST /api/messaging/test — send a test message
 func (s *Server) testMessagingChannel(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		Type  string `json:"type"`
-		Text  string `json:"text"`
+		Type string `json:"type"`
+		Text string `json:"text"`
 	}
 	if !decodeJSON(w, r, &req) {
 		return

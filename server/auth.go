@@ -297,7 +297,8 @@ func (s *Server) requireAuth(h http.Handler) http.Handler {
 	})
 }
 
-// GET /api/auth/status — reports whether the admin password has been initialised.
+// GET /api/auth/status — reports whether the admin password has been initialised
+// and whether Supabase auth is configured.
 // A read failure must answer 503, not initialized:false: on initialized:false the
 // frontend ships the user to /setup to set a password (login/page.tsx); wrapping a
 // database outage in a 200 pushes the user toward overwriting the existing password.
@@ -311,7 +312,19 @@ func (s *Server) authStatus(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 503, errDataSourceUnavailable)
 		return
 	}
-	writeJSON(w, 200, map[string]any{"initialized": hash != ""})
+
+	status := map[string]any{
+		"initialized": hash != "",
+	}
+
+	if s.supabaseAuth.Supabase.URL != "" {
+		status["supabase"] = map[string]any{
+			"url":                   s.supabaseAuth.Supabase.URL,
+			"supabase_auth_enabled": true,
+		}
+	}
+
+	writeJSON(w, 200, status)
 }
 
 // initSetupToken generates the one-time setup token when no admin password is set
