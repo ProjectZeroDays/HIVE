@@ -1,0 +1,62 @@
+# Defense Framework Configuration
+# Copy to config.yaml or config.json and adjust for your environment.
+
+framework:
+  log_level: INFO
+  data_dir: ./data
+  logs_dir: ./logs
+
+modules:
+  vulnerability_scanner:
+    enabled: true
+    auto_execute: false
+    target: http://127.0.0.1:3000
+    scan_type: web
+    aggressive: false
+    output_format: json
+
+  detection_rules:
+    enabled: true
+    auto_execute: false
+    rule_dirs:
+      - rules/sigma
+      - rules/yara
+    generate_from_findings: true
+    target: /var/log
+
+  hardening:
+    enabled: true
+    auto_execute: false
+    target: localhost
+    check_ssh: true
+    check_firewall: true
+    check_headers: true
+    apply_fixes: false
+
+  log_analysis:
+    enabled: true
+    auto_execute: false
+    log_paths:
+      - /var/log/auth.log
+      - /var/log/syslog
+      - /var/log/messages
+    lookback_hours: 24
+    detect_bruteforce: true
+
+  honeypot:
+    enabled: true
+    auto_execute: false
+    bind_address: 127.0.0.1
+    log_connections: true
+    services:
+      - name: http-decoy
+        port: 8080
+        banner: HTTP/1.1 200 OK - decoy
+      - name: ssh-decoy
+        port: 2222
+        banner: SSH-2.0-decoy
+
+ai_orchestrator:
+  default_context: routine
+  default_threat_level: medium
+  default_target: http://127.0.0.1:3000

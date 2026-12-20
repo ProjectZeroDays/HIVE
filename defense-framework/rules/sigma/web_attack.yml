@@ -1,0 +1,15 @@
+title: Potential Web Application Attack
+id: sigma-web-001
+status: experimental
+description: Detects common web attack patterns in HTTP logs
+author: Defense Framework
+date: 2026-12-20
+logsource:
+  category: webserver
+detection:
+  selection: {'method': ['GET', 'POST'], 'uri|contains': ['../', 'exec(', 'cmd=', 'select ', 'union ']}
+  condition: selection
+level: medium
+tags:
+  - attack.web
+  - attack.t1190

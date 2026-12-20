@@ -1,0 +1,17 @@
+title: Potential Brute Force Authentication Attempts
+id: sigma-bruteforce-001
+status: experimental
+description: Detects multiple failed authentication attempts from a single source
+author: Defense Framework
+date: 2026-12-20
+logsource:
+  category: authentication
+  service: ssh
+detection:
+  selection: {'event_type': 'failed_login'}
+  timeframe: 5m
+  condition: selection | count() > 5
+level: high
+tags:
+  - attack.bruteforce
+  - attack.t1110
